@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Logwatch - Advanced Monitoring and Error Tracking for Laravel Applications.">
+        <meta name="keywords" content="laravel, monitoring, error tracking, performance, dashboard">
+        <meta name="robots" content="noindex, nofollow">
+
+        <style>
+            html { background-color: oklch(1 0 0); }
+            html.dark { background-color: oklch(0.145 0 0); }
+        </style>
+
+        <link rel="icon" type="image/png" href="/logo.png">
+        <link rel="apple-touch-icon" href="/logo.png">
+
+        <title>Logwatch</title>
+
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body class="font-sans antialiased">
+        {{ inertia }}
+    </body>
+</html>
