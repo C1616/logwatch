@@ -6,6 +6,7 @@ pub mod findings;
 pub mod home;
 pub mod ingest;
 pub mod issues;
+pub mod notifications;
 pub mod onboarding;
 pub mod pr_reviews;
 pub mod projects;

@@ -20,6 +20,7 @@ pub struct User {
     pub onboarded_at: Option<Timestamp>,
     #[default]
     pub is_super_admin: bool,
+    pub notification_preferences: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -44,6 +45,13 @@ impl User {
 
     pub async fn team_role(&self, team: &Team) -> laravel::Result<Option<TeamRole>> {
         Ok(self.teams().joined().find(team.id).await?.map(|team| team.join.role))
+    }
+
+    /// Raw JSON preferences (see `notification_service::NotificationPreferences` for the parsed,
+    /// defaulted shape) — kept as a loose `Value` here, same pattern as `Project::settings_value`,
+    /// so this model doesn't need to know about notification-specific types.
+    pub fn notification_preferences_value(&self) -> serde_json::Value {
+        self.notification_preferences.as_deref().and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| serde_json::json!({}))
     }
 
     pub async fn personal_team(&self) -> laravel::Result<Option<Team>> {

@@ -1,3 +1,4 @@
+mod codeql_scan;
 mod connected_repository;
 mod container_scan;
 mod finding;
@@ -6,6 +7,7 @@ mod instance_setting;
 mod issue;
 mod issue_activity;
 mod membership;
+mod notification;
 mod plan;
 mod pr_review;
 mod project;
@@ -18,6 +20,7 @@ mod team;
 mod team_invitation;
 mod user;
 
+pub use codeql_scan::CodeqlScan;
 pub use connected_repository::ConnectedRepository;
 pub use container_scan::ContainerScan;
 pub use finding::Finding;
@@ -26,6 +29,7 @@ pub use instance_setting::InstanceSetting;
 pub use issue::Issue;
 pub use issue_activity::IssueActivity;
 pub use membership::{Membership, TeamPermission, TeamRole};
+pub use notification::Notification;
 pub use plan::Plan;
 pub use pr_review::PrReview;
 pub use project::Project;

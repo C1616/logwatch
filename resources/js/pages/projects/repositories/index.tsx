@@ -136,6 +136,18 @@ type SecretScan = {
     findings: SecretFinding[];
 };
 
+type CodeqlScan = {
+    status: 'queued' | 'running' | 'completed' | 'failed';
+    language: string | null;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+    error: string | null;
+    scanned_at: string;
+    findings_count: number;
+};
+
 type Repository = {
     id: number;
     provider: Provider;
@@ -143,17 +155,23 @@ type Repository = {
     html_url: string | null;
     status: 'not_tested' | 'low' | 'medium' | 'high' | 'critical' | 'passed';
     last_tested_at: string | null;
+    last_scanned_at: string | null;
+    open_findings_count: number;
     pr_reviews_enabled: boolean;
     block_merge_on_findings: boolean;
     auto_scan_on_push: boolean;
+    auto_scan_daily: boolean;
+    auto_scan_weekly: boolean;
     auto_patch_enabled: boolean;
     auto_patch_prs: number;
     auto_patch_latest_url: string | null;
     auto_patch_latest_error: string | null;
+    production_facing: boolean;
     supply_chain: (SupplyChain & { sbom_available: boolean }) | null;
     code_scan: CodeScan | null;
     container_scan: ContainerScan | null;
     secret_scan: SecretScan | null;
+    codeql_scan: CodeqlScan | null;
     rule_exceptions: RuleExceptionRow[];
 };
 
@@ -221,6 +239,17 @@ export default function RepositoriesIndex({
     const [secretDetailsFor, setSecretDetailsFor] = useState<Repository | null>(
         null,
     );
+    const [scanNowFor, setScanNowFor] = useState<Repository | null>(null);
+    const [scanNowSelection, setScanNowSelection] = useState<Set<string>>(
+        new Set(['code', 'secrets', 'supply_chain', 'container']),
+    );
+    const [autoScanFor, setAutoScanFor] = useState<Repository | null>(null);
+    const [autoScanDraft, setAutoScanDraft] = useState({
+        push: false,
+        daily: false,
+        weekly: false,
+        productionFacing: false,
+    });
 
     const isProviderReady =
         provider === 'github' ? githubConnected : gitlabConnected;
@@ -307,6 +336,21 @@ export default function RepositoriesIndex({
         setIsAddOpen(true);
         loadAvailable(initial);
     };
+
+    // When the dialog is open and the user comes back from granting the GitHub App access to
+    // more repositories (a separate tab — GitHub itself requires that consent step, it can't
+    // happen inside Logwatch), refresh the list the moment this tab regains focus, so the newly
+    // granted repos just appear without the user having to close and reopen the dialog.
+    useEffect(() => {
+        if (!isAddOpen) {
+            return;
+        }
+
+        const onFocus = () => loadAvailable(provider);
+        window.addEventListener('focus', onFocus);
+
+        return () => window.removeEventListener('focus', onFocus);
+    }, [isAddOpen, provider]);
 
     const switchProvider = (next: Provider) => {
         setProvider(next);
@@ -414,6 +458,76 @@ export default function RepositoriesIndex({
         );
     };
 
+    const openScanNow = (repo: Repository) => {
+        setScanNowSelection(
+            new Set(['code', 'secrets', 'supply_chain', 'container']),
+        );
+        setScanNowFor(repo);
+    };
+
+    const toggleScanNowScanner = (key: string) => {
+        setScanNowSelection((prev) => {
+            const next = new Set(prev);
+            if (next.has(key)) {
+                next.delete(key);
+            } else {
+                next.add(key);
+            }
+            return next;
+        });
+    };
+
+    const submitScanNow = () => {
+        if (!scanNowFor || scanNowSelection.size === 0) {
+            return;
+        }
+
+        router.post(
+            `${base}/repositories/${scanNowFor.id}/scan-now`,
+            { scanners: Array.from(scanNowSelection) },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Scan(s) started');
+                    setScanNowFor(null);
+                },
+            },
+        );
+    };
+
+    const openAutoScan = (repo: Repository) => {
+        setAutoScanDraft({
+            push: repo.auto_scan_on_push,
+            daily: repo.auto_scan_daily,
+            weekly: repo.auto_scan_weekly,
+            productionFacing: repo.production_facing,
+        });
+        setAutoScanFor(repo);
+    };
+
+    const submitAutoScan = () => {
+        if (!autoScanFor) {
+            return;
+        }
+
+        router.patch(
+            `${base}/repositories/${autoScanFor.id}`,
+            {
+                auto_scan_on_push: autoScanDraft.push,
+                auto_scan_daily: autoScanDraft.daily,
+                auto_scan_weekly: autoScanDraft.weekly,
+                production_facing: autoScanDraft.productionFacing,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Automatic scanning updated');
+                    setAutoScanFor(null);
+                },
+            },
+        );
+    };
+
     const toggleBlockMerge = (repo: Repository) => {
         router.patch(
             `${base}/repositories/${repo.id}`,
@@ -439,412 +553,49 @@ export default function RepositoriesIndex({
         );
     };
 
-    const scanDependencies = (repo: Repository) => {
-        router.post(
-            `${base}/repositories/${repo.id}/supply-chain`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Dependency scan started'),
-            },
-        );
-    };
-
-    const scanRepoCode = (repo: Repository) => {
-        router.post(
-            `${base}/repositories/${repo.id}/scan`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Full-repository scan started'),
-            },
-        );
-    };
-
-    const scanContainer = (repo: Repository) => {
-        router.post(
-            `${base}/repositories/${repo.id}/container-scan`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Container scan started'),
-            },
-        );
-    };
-
-    const scanSecrets = (repo: Repository) => {
-        router.post(
-            `${base}/repositories/${repo.id}/secret-scan`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Secret history scan started'),
-            },
-        );
-    };
-
-    const renderSupplyChain = (repo: Repository) => {
-        const scan = repo.supply_chain;
-
-        if (!scan) {
+    const ScanLabel = ({
+        scan,
+        label,
+        count,
+        onClick,
+    }: {
+        scan: { status: string; error: string | null } | null;
+        label: string;
+        count: number;
+        onClick: () => void;
+    }) => {
+        if (scan && (scan.status === 'queued' || scan.status === 'running')) {
             return (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => scanDependencies(repo)}
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <Loader2 className="size-3 animate-spin" />
+                    {label}: Scanning…
+                </span>
+            );
+        }
+
+        if (scan && scan.status === 'failed') {
+            return (
+                <button
+                    type="button"
+                    onClick={onClick}
+                    title={scan.error ?? ''}
+                    className="text-red-500 hover:underline"
                 >
-                    Scan
-                </Button>
-            );
-        }
-
-        if (scan.status === 'queued' || scan.status === 'running') {
-            return (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin" />
-                    Scanning…
-                </span>
-            );
-        }
-
-        if (scan.status === 'failed') {
-            return (
-                <span className="inline-flex items-center gap-2">
-                    <Badge variant="destructive" title={scan.error ?? ''}>
-                        Failed
-                    </Badge>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanDependencies(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
-            );
-        }
-
-        if (scan.manifests.length === 0) {
-            return (
-                <span className="inline-flex items-center gap-2 text-muted-foreground">
-                    No lockfile
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanDependencies(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
+                    {label}: Failed
+                </button>
             );
         }
 
         return (
-            <span className="inline-flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={() => setDetailsFor(repo)}
-                    className="text-left hover:underline"
-                >
-                    <span
-                        className={
-                            scan.vulnerable_packages_count > 0
-                                ? 'text-red-500'
-                                : 'text-foreground'
-                        }
-                    >
-                        {scan.vulnerable_packages_count > 0
-                            ? `${scan.vulnerable_packages_count} vulnerable`
-                            : 'No known vulnerabilities'}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                        {' '}
-                        · {scan.packages_count} packages
-                    </span>
-                </button>
-                {scan.license_risk_count > 0 && (
-                    <Badge
-                        variant="outline"
-                        className="cursor-pointer text-yellow-500"
-                        onClick={() => setDetailsFor(repo)}
-                    >
-                        {scan.license_risk_count} license risk
-                        {scan.license_risk_count === 1 ? '' : 's'}
-                    </Badge>
-                )}
-                {scan.sbom_available && (
-                    <a
-                        href={`${base}/repositories/${repo.id}/sbom`}
-                        className="text-xs text-muted-foreground underline hover:text-foreground"
-                    >
-                        SBOM
-                    </a>
-                )}
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    onClick={() => scanDependencies(repo)}
-                >
-                    <RefreshCw className="size-3.5" />
-                </Button>
-            </span>
-        );
-    };
-
-    const renderCodeScan = (repo: Repository) => {
-        const scan = repo.code_scan;
-
-        if (!scan) {
-            return (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => scanRepoCode(repo)}
-                >
-                    Scan
-                </Button>
-            );
-        }
-
-        if (scan.status === 'queued' || scan.status === 'running') {
-            return (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin" />
-                    Scanning…
-                </span>
-            );
-        }
-
-        if (scan.status === 'failed') {
-            return (
-                <span className="inline-flex items-center gap-2">
-                    <Badge variant="destructive" title={scan.error ?? ''}>
-                        Failed
-                    </Badge>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanRepoCode(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
-            );
-        }
-
-        const findingsCount = scan.findings.length;
-
-        return (
-            <span className="inline-flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={() => setCodeScanDetailsFor(repo)}
-                    className="text-left hover:underline"
-                >
-                    <span
-                        className={
-                            findingsCount > 0
-                                ? 'text-red-500'
-                                : 'text-foreground'
-                        }
-                    >
-                        {findingsCount > 0
-                            ? `${findingsCount} finding${findingsCount === 1 ? '' : 's'}`
-                            : 'No findings'}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                        {' '}
-                        · {scan.files_scanned_count} files
-                    </span>
-                </button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    onClick={() => scanRepoCode(repo)}
-                >
-                    <RefreshCw className="size-3.5" />
-                </Button>
-            </span>
-        );
-    };
-
-    const renderContainerScan = (repo: Repository) => {
-        const scan = repo.container_scan;
-
-        if (!scan) {
-            return (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => scanContainer(repo)}
-                >
-                    Scan
-                </Button>
-            );
-        }
-
-        if (scan.status === 'queued' || scan.status === 'running') {
-            return (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin" />
-                    Scanning…
-                </span>
-            );
-        }
-
-        if (scan.status === 'failed') {
-            return (
-                <span className="inline-flex items-center gap-2">
-                    <Badge variant="destructive" title={scan.error ?? ''}>
-                        Failed
-                    </Badge>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanContainer(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
-            );
-        }
-
-        if (scan.dockerfiles_scanned_count === 0) {
-            return (
-                <span className="inline-flex items-center gap-2 text-muted-foreground">
-                    No Dockerfile
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanContainer(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
-            );
-        }
-
-        const findingsCount = scan.findings.length;
-
-        return (
-            <span className="inline-flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={() => setContainerDetailsFor(repo)}
-                    className="text-left hover:underline"
-                >
-                    <span
-                        className={
-                            findingsCount > 0
-                                ? 'text-red-500'
-                                : 'text-foreground'
-                        }
-                    >
-                        {findingsCount > 0
-                            ? `${findingsCount} finding${findingsCount === 1 ? '' : 's'}`
-                            : 'No findings'}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                        {' '}
-                        · {scan.dockerfiles_scanned_count} Dockerfile
-                        {scan.dockerfiles_scanned_count === 1 ? '' : 's'}
-                    </span>
-                </button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    onClick={() => scanContainer(repo)}
-                >
-                    <RefreshCw className="size-3.5" />
-                </Button>
-            </span>
-        );
-    };
-
-    const renderSecretScan = (repo: Repository) => {
-        const scan = repo.secret_scan;
-
-        if (!scan) {
-            return (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => scanSecrets(repo)}
-                >
-                    Scan
-                </Button>
-            );
-        }
-
-        if (scan.status === 'queued' || scan.status === 'running') {
-            return (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin" />
-                    Scanning…
-                </span>
-            );
-        }
-
-        if (scan.status === 'failed') {
-            return (
-                <span className="inline-flex items-center gap-2">
-                    <Badge variant="destructive" title={scan.error ?? ''}>
-                        Failed
-                    </Badge>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => scanSecrets(repo)}
-                    >
-                        <RefreshCw className="size-3.5" />
-                    </Button>
-                </span>
-            );
-        }
-
-        const findingsCount = scan.findings.length;
-
-        return (
-            <span className="inline-flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={() => setSecretDetailsFor(repo)}
-                    className="text-left hover:underline"
-                >
-                    <span
-                        className={
-                            findingsCount > 0
-                                ? 'text-red-500'
-                                : 'text-foreground'
-                        }
-                    >
-                        {findingsCount > 0
-                            ? `${findingsCount} leak${findingsCount === 1 ? '' : 's'}`
-                            : 'No leaks found'}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                        {' '}
-                        · {scan.commits_scanned_count} commits
-                    </span>
-                </button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    onClick={() => scanSecrets(repo)}
-                >
-                    <RefreshCw className="size-3.5" />
-                </Button>
-            </span>
+            <button
+                type="button"
+                onClick={onClick}
+                className={`hover:underline ${
+                    count > 0 ? 'text-red-500' : 'text-muted-foreground'
+                }`}
+            >
+                {label} ({count})
+            </button>
         );
     };
 
@@ -906,6 +657,9 @@ export default function RepositoriesIndex({
                                     Issues
                                 </th>
                                 <th className="px-4 py-3 font-medium">
+                                    Findings
+                                </th>
+                                <th className="px-4 py-3 font-medium">
                                     PR reviews
                                 </th>
                                 <th className="px-4 py-3 font-medium">
@@ -915,22 +669,13 @@ export default function RepositoriesIndex({
                                     Auto-patch
                                 </th>
                                 <th className="px-4 py-3 font-medium">
-                                    Supply chain
+                                    Security scans
                                 </th>
                                 <th className="px-4 py-3 font-medium">
-                                    Code scan
+                                    Auto scan
                                 </th>
                                 <th className="px-4 py-3 font-medium">
-                                    Scan on push
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Container scan
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Secret history
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Last tested
+                                    Last scanned
                                 </th>
                                 <th className="px-4 py-3" />
                             </tr>
@@ -944,6 +689,14 @@ export default function RepositoriesIndex({
                                                 name={repo.provider}
                                             />
                                             {repo.full_name}
+                                            {repo.production_facing && (
+                                                <Badge
+                                                    variant="outline"
+                                                    title="Production-facing — raises this repository's finding priority"
+                                                >
+                                                    Production
+                                                </Badge>
+                                            )}
                                         </div>
                                     </td>
                                     <td className="px-4 py-3">
@@ -956,6 +709,17 @@ export default function RepositoriesIndex({
                                         {repo.status === 'not_tested'
                                             ? '—'
                                             : openIssuesCount}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {repo.open_findings_count > 0 ? (
+                                            <span className="font-medium text-red-500">
+                                                {repo.open_findings_count}
+                                            </span>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                0
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
@@ -1047,51 +811,108 @@ export default function RepositoriesIndex({
                                             )}
                                     </td>
                                     <td className="px-4 py-3">
-                                        {renderSupplyChain(repo)}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        {renderCodeScan(repo)}
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                            <ScanLabel
+                                                scan={repo.code_scan}
+                                                label="Code"
+                                                count={
+                                                    repo.code_scan?.findings
+                                                        .length ?? 0
+                                                }
+                                                onClick={() =>
+                                                    setCodeScanDetailsFor(repo)
+                                                }
+                                            />
+                                            <ScanLabel
+                                                scan={repo.secret_scan}
+                                                label="Secrets"
+                                                count={
+                                                    repo.secret_scan?.findings
+                                                        .length ?? 0
+                                                }
+                                                onClick={() =>
+                                                    setSecretDetailsFor(repo)
+                                                }
+                                            />
+                                            <ScanLabel
+                                                scan={repo.supply_chain}
+                                                label="Supply chain"
+                                                count={
+                                                    repo.supply_chain
+                                                        ?.vulnerable_packages_count ??
+                                                    0
+                                                }
+                                                onClick={() =>
+                                                    setDetailsFor(repo)
+                                                }
+                                            />
+                                            <ScanLabel
+                                                scan={repo.container_scan}
+                                                label="Container"
+                                                count={
+                                                    repo.container_scan
+                                                        ?.findings.length ?? 0
+                                                }
+                                                onClick={() =>
+                                                    setContainerDetailsFor(
+                                                        repo,
+                                                    )
+                                                }
+                                            />
+                                        </div>
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
                                             variant={
-                                                repo.auto_scan_on_push
+                                                repo.auto_scan_on_push ||
+                                                repo.auto_scan_daily ||
+                                                repo.auto_scan_weekly
                                                     ? 'default'
                                                     : 'outline'
                                             }
                                             size="sm"
-                                            title="Automatically run a Code Scan whenever new commits are pushed to the default branch (needs the GitHub App's webhook subscribed to Push events)"
-                                            onClick={() =>
-                                                toggleAutoScanOnPush(repo)
-                                            }
+                                            onClick={() => openAutoScan(repo)}
                                         >
-                                            {repo.auto_scan_on_push
-                                                ? 'On'
-                                                : 'Off'}
+                                            {[
+                                                repo.auto_scan_on_push &&
+                                                    'Push',
+                                                repo.auto_scan_daily &&
+                                                    'Daily',
+                                                repo.auto_scan_weekly &&
+                                                    'Weekly',
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' + ') || 'Off'}
                                         </Button>
                                     </td>
-                                    <td className="px-4 py-3">
-                                        {renderContainerScan(repo)}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        {renderSecretScan(repo)}
-                                    </td>
                                     <td className="px-4 py-3 text-muted-foreground">
-                                        {repo.last_tested_at
+                                        {repo.last_scanned_at
                                             ? new Date(
-                                                  repo.last_tested_at,
-                                              ).toLocaleDateString()
+                                                  repo.last_scanned_at,
+                                              ).toLocaleString()
                                             : '—'}
                                     </td>
                                     <td className="px-4 py-3 text-right">
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-8 text-red-500 hover:bg-red-500/10"
-                                            onClick={() => removeRepo(repo)}
-                                        >
-                                            <Trash2 className="size-3.5" />
-                                        </Button>
+                                        <div className="flex items-center justify-end gap-1">
+                                            <Button
+                                                size="sm"
+                                                onClick={() =>
+                                                    openScanNow(repo)
+                                                }
+                                            >
+                                                Scan now
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="size-8 text-red-500 hover:bg-red-500/10"
+                                                onClick={() =>
+                                                    removeRepo(repo)
+                                                }
+                                            >
+                                                <Trash2 className="size-3.5" />
+                                            </Button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -1218,6 +1039,34 @@ export default function RepositoriesIndex({
                                 <p className="text-xs text-muted-foreground">
                                     Connected as @{gitlabAccount}
                                 </p>
+                            )}
+                            {provider === 'github' && githubInstallationId && (
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                    <button
+                                        type="button"
+                                        className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                                        onClick={() =>
+                                            window.open(
+                                                `https://github.com/settings/installations/${githubInstallationId}`,
+                                                '_blank',
+                                                'noopener,noreferrer',
+                                            )
+                                        }
+                                    >
+                                        Don&apos;t see a repo? Manage GitHub access
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                                        onClick={() => loadAvailable(provider)}
+                                        disabled={loadingAvailable}
+                                    >
+                                        <RefreshCw
+                                            className={`size-3 ${loadingAvailable ? 'animate-spin' : ''}`}
+                                        />
+                                        Refresh
+                                    </button>
+                                </div>
                             )}
                             <div className="relative">
                                 <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -1795,6 +1644,188 @@ export default function RepositoriesIndex({
                             </div>
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
+                open={scanNowFor !== null}
+                onOpenChange={(open) => !open && setScanNowFor(null)}
+            >
+                <DialogContent className="border-border bg-background text-foreground">
+                    <DialogHeader>
+                        <DialogTitle>Start security scan</DialogTitle>
+                        <DialogDescription>
+                            Select what you want to scan on{' '}
+                            {scanNowFor?.full_name}.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-3">
+                        {[
+                            {
+                                key: 'code',
+                                label: 'Code Scans (SAST – Static Application Security Testing)',
+                                description:
+                                    'Native rules, Semgrep, Gitleaks and CodeQL together.',
+                            },
+                            {
+                                key: 'secrets',
+                                label: 'Secret Scanning',
+                                description:
+                                    'Credentials and API keys committed to repository history.',
+                            },
+                            {
+                                key: 'supply_chain',
+                                label: 'Supply Chain (SCA – Software Composition Analysis)',
+                                description:
+                                    'Vulnerable dependencies, license risk and the SBOM.',
+                            },
+                            {
+                                key: 'container',
+                                label: 'Container & IaC Security',
+                                description:
+                                    'Dockerfiles, Kubernetes manifests and Terraform.',
+                            },
+                        ].map((scanner) => (
+                            <label
+                                key={scanner.key}
+                                className="flex cursor-pointer items-start gap-3"
+                            >
+                                <Checkbox
+                                    className="mt-0.5"
+                                    checked={scanNowSelection.has(
+                                        scanner.key,
+                                    )}
+                                    onCheckedChange={() =>
+                                        toggleScanNowScanner(scanner.key)
+                                    }
+                                />
+                                <span>
+                                    <span className="block text-sm text-foreground">
+                                        {scanner.label}
+                                    </span>
+                                    <span className="block text-xs text-muted-foreground">
+                                        {scanner.description}
+                                    </span>
+                                </span>
+                            </label>
+                        ))}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            variant="ghost"
+                            onClick={() => setScanNowFor(null)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            disabled={scanNowSelection.size === 0}
+                            onClick={submitScanNow}
+                        >
+                            Start selected scans
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
+                open={autoScanFor !== null}
+                onOpenChange={(open) => !open && setAutoScanFor(null)}
+            >
+                <DialogContent className="border-border bg-background text-foreground">
+                    <DialogHeader>
+                        <DialogTitle>Automatic scanning settings</DialogTitle>
+                        <DialogDescription>
+                            When should scans run automatically for{' '}
+                            {autoScanFor?.full_name}?
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-3">
+                        <label className="flex cursor-pointer items-center gap-3">
+                            <Checkbox
+                                checked={autoScanDraft.productionFacing}
+                                onCheckedChange={() =>
+                                    setAutoScanDraft((prev) => ({
+                                        ...prev,
+                                        productionFacing: !prev.productionFacing,
+                                    }))
+                                }
+                            />
+                            <span className="text-sm text-foreground">
+                                This repository is production-facing
+                            </span>
+                        </label>
+                        <p className="-mt-2 pl-7 text-xs text-muted-foreground">
+                            Raises the Logwatch Priority of findings here — it&apos;s a weighting
+                            signal, not a CVSS score.
+                        </p>
+                        <label className="flex cursor-pointer items-center gap-3">
+                            <Checkbox
+                                checked={autoScanDraft.push}
+                                onCheckedChange={() =>
+                                    setAutoScanDraft((prev) => ({
+                                        ...prev,
+                                        push: !prev.push,
+                                    }))
+                                }
+                            />
+                            <span className="text-sm text-foreground">
+                                When code is pushed to the default branch
+                            </span>
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-3">
+                            <Checkbox
+                                checked={autoScanDraft.daily}
+                                onCheckedChange={() =>
+                                    setAutoScanDraft((prev) => ({
+                                        ...prev,
+                                        daily: !prev.daily,
+                                        weekly: prev.daily
+                                            ? prev.weekly
+                                            : false,
+                                    }))
+                                }
+                            />
+                            <span className="text-sm text-foreground">
+                                Daily security scan
+                            </span>
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-3">
+                            <Checkbox
+                                checked={autoScanDraft.weekly}
+                                disabled={autoScanDraft.daily}
+                                onCheckedChange={() =>
+                                    setAutoScanDraft((prev) => ({
+                                        ...prev,
+                                        weekly: !prev.weekly,
+                                    }))
+                                }
+                            />
+                            <span className="text-sm text-foreground">
+                                Weekly security scan (roughly every 7 days)
+                            </span>
+                        </label>
+                        <p className="text-xs text-muted-foreground">
+                            Pull requests are always reviewed automatically
+                            when PR reviews are switched on for this
+                            repository — that&apos;s configured separately,
+                            in the PR reviews column.
+                        </p>
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            variant="ghost"
+                            onClick={() => setAutoScanFor(null)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button onClick={submitAutoScan}>
+                            Use these settings
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </>

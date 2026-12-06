@@ -383,6 +383,15 @@ pub async fn complete_check_run(
     Ok(response.successful())
 }
 
+/// An authenticated HTTPS clone URL for the repository, good for the same ~50-minute window as
+/// the installation token it embeds — for tools (Semgrep, Gitleaks, OSV-Scanner) that need an
+/// actual working tree on disk rather than file-by-file API reads.
+pub async fn clone_url(installation_id: &str, full_name: &str) -> laravel::Result<String> {
+    let token = installation_access_token(installation_id).await?;
+
+    Ok(format!("https://x-access-token:{token}@github.com/{full_name}.git"))
+}
+
 /// Exchanges the App's signed JWT for a short-lived (1 hour) installation access token, scoped
 /// to what that installation was granted. Cached for 50 minutes so repeated calls within that
 /// window don't re-authenticate.

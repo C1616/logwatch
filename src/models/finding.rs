@@ -25,6 +25,10 @@ pub struct Finding {
     pub line: Option<i32>,
     #[default]
     pub status: String,
+    #[default]
+    pub confidence: String,
+    pub cvss_score: Option<f32>,
+    pub cvss_vector: Option<String>,
     pub assigned_to: Option<i64>,
     pub resolution_reason: Option<String>,
     pub accepted_until: Option<Timestamp>,
@@ -32,6 +36,7 @@ pub struct Finding {
     pub first_seen_at: Timestamp,
     pub last_seen_at: Timestamp,
     pub resolved_at: Option<Timestamp>,
+    pub reminder_sent_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 

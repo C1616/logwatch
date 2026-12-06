@@ -5,9 +5,10 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::jobs::{RunPrReview, RunRepoScan};
-use crate::models::{ConnectedRepository, PrReview, Project, RepoScan};
-use crate::support::get_setting;
+use crate::jobs::RunPrReview;
+use crate::models::{ConnectedRepository, PrReview, Project};
+use crate::support::repository_scan_service::Scanner;
+use crate::support::{get_setting, repository_scan_service};
 
 /// Pull request actions that put new code in front of a reviewer.
 const REVIEWABLE_ACTIONS: [&str; 4] = ["opened", "reopened", "synchronize", "ready_for_review"];
@@ -156,26 +157,13 @@ async fn handle_push(payload: &Value) -> laravel::Result<Json<Value>> {
     let mut queued = 0;
 
     for repository in repositories {
-        let in_progress = RepoScan::query()
-            .filter(
-                RepoScan::connected_repository_id.eq(repository.id)
-                    & (RepoScan::status.eq("queued") | RepoScan::status.eq("running")),
-            )
-            .exists()
-            .await?;
-
-        if in_progress {
-            continue;
-        }
-
         let Some(project) = Project::find(repository.project_id).await? else {
             continue;
         };
 
-        let scan = create!(RepoScan { project: &project, repository: &repository, status: "queued".to_string() }).await?;
-
-        RunRepoScan { scan }.dispatch().await?;
-        queued += 1;
+        if repository_scan_service::queue(&project, &repository, Scanner::Code, "push").await? {
+            queued += 1;
+        }
     }
 
     Ok(Json(json!({ "message": "Accepted.", "queued": queued })))

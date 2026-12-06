@@ -11,6 +11,8 @@ pub struct SupplyChainScan {
     #[default]
     pub status: String,
     #[default]
+    pub triggered_by: String,
+    #[default]
     pub packages_count: i32,
     #[default]
     pub vulnerable_packages_count: i32,
@@ -28,6 +30,8 @@ pub struct SupplyChainScan {
     pub manifests: Option<String>,
     pub packages: Option<String>,
     pub licenses: Option<String>,
+    pub sbom: Option<String>,
+    pub dependency_graph: Option<String>,
     pub error: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

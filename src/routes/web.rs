@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin, code_scans, coming_soon, dashboard, findings, home, issues, onboarding, pr_reviews, projects,
+    admin, code_scans, coming_soon, dashboard, findings, home, issues, notifications, onboarding, pr_reviews, projects,
     registrations, repositories, rule_exceptions, sessions, supply_chain, team_invitations, team_members, teams,
 };
 use crate::http::middleware::{ensure_instance_operator, ensure_team_membership};
@@ -21,6 +21,12 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", sessions::destroy);
 
         route.get("/dashboard", dashboard::show);
+
+        route.get("/notifications", notifications::index);
+        route.get("/notifications/recent", notifications::recent);
+        route.post("/notifications/{notification}/read", notifications::mark_read);
+        route.post("/notifications/read-all", notifications::mark_all_read);
+        route.patch("/notifications/preferences", notifications::update_preferences);
 
         route.get("/teams", teams::index);
         route.get("/teams/create", teams::create);
@@ -67,6 +73,8 @@ pub fn routes(route: &mut Router) {
             route.post("/repositories/{connected_repository}/scan", repositories::scan_repo);
             route.post("/repositories/{connected_repository}/container-scan", repositories::scan_container);
             route.post("/repositories/{connected_repository}/secret-scan", repositories::scan_secrets);
+            route.post("/repositories/{connected_repository}/scan-now", repositories::scan_now);
+            route.get("/repositories/{connected_repository}/sbom", repositories::sbom);
             route.post("/repositories/{connected_repository}/rule-exceptions", rule_exceptions::store);
             route.delete("/repositories/{connected_repository}/rule-exceptions/{rule_exception}", rule_exceptions::destroy);
 

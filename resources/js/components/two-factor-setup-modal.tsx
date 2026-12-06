@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import DOMPurify from 'dompurify';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -65,6 +66,19 @@ function TwoFactorSetupStep({
     const [copiedText, copy] = useClipboard();
     const IconComponent = copiedText === manualSetupKey ? Check : Copy;
 
+    // The QR code is server-generated, but it's still rendered through
+    // dangerouslySetInnerHTML, so it's sanitized the same as any other HTML
+    // injection point would be, restricted to the SVG profile it actually needs.
+    const sanitizedQrCodeSvg = useMemo(
+        () =>
+            qrCodeSvg
+                ? DOMPurify.sanitize(qrCodeSvg, {
+                      USE_PROFILES: { svg: true, svgFilters: true },
+                  })
+                : null,
+        [qrCodeSvg],
+    );
+
     return (
         <>
             {errors?.length ? (
@@ -74,11 +88,11 @@ function TwoFactorSetupStep({
                     <div className="mx-auto flex max-w-md overflow-hidden">
                         <div className="mx-auto aspect-square w-64 rounded-lg border border-border">
                             <div className="z-10 flex h-full w-full items-center justify-center p-5">
-                                {qrCodeSvg ? (
+                                {sanitizedQrCodeSvg ? (
                                     <div
                                         className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
                                         dangerouslySetInnerHTML={{
-                                            __html: qrCodeSvg,
+                                            __html: sanitizedQrCodeSvg,
                                         }}
                                         style={{
                                             filter:

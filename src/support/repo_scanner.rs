@@ -50,6 +50,11 @@ pub struct StoredFinding {
     /// rather than something the change introduced, so callers treat them as informational only
     /// (never a reason to fail a check or block a merge).
     pub introduced: bool,
+    /// How reliable this specific pattern match is, independent of severity — a distinctive
+    /// signature (a private key header, a known token prefix) is high confidence; a heuristic
+    /// like "a line assigns something that looks like a secret" is medium, since it can catch
+    /// non-secrets shaped the same way.
+    pub confidence: &'static str,
 }
 
 struct Rule {
@@ -58,6 +63,11 @@ struct Rule {
     title: &'static str,
     detail: &'static str,
     remediation: &'static str,
+    /// One of the security domains the Code Scans page groups and filters by: secrets,
+    /// injection, authentication, authorization, xss, ssrf, cryptography, file_security,
+    /// deserialization, or misconfiguration.
+    category: &'static str,
+    confidence: &'static str,
     matches: fn(&str) -> bool,
 }
 
@@ -77,6 +87,8 @@ const RULES: &[Rule] = &[
         title: "Private key committed",
         detail: "A private key was added to the repository. Anyone with read access can use it.",
         remediation: "Remove it from the commit history, rotate the key, and load it from a secret store or environment variable.",
+        category: "secrets",
+        confidence: "high",
         matches: |line| {
             line.contains("-----BEGIN RSA PRIVATE KEY-----")
                 || line.contains("-----BEGIN EC PRIVATE KEY-----")
@@ -92,6 +104,8 @@ const RULES: &[Rule] = &[
         title: "AWS access key committed",
         detail: "A string shaped like an AWS access key ID was added.",
         remediation: "Revoke the key in AWS, remove it from history, and use IAM roles or environment variables.",
+        category: "secrets",
+        confidence: "high",
         matches: |line| find_akia_key(line).is_some(),
     },
     Rule {
@@ -100,6 +114,8 @@ const RULES: &[Rule] = &[
         title: "API token committed",
         detail: "A string shaped like a GitHub, Slack, Stripe or Google API token was added.",
         remediation: "Revoke the token with its provider, remove it from history, and load it from configuration.",
+        category: "secrets",
+        confidence: "high",
         matches: |line| find_api_token(line),
     },
     Rule {
@@ -108,6 +124,8 @@ const RULES: &[Rule] = &[
         title: "Hard-coded credential",
         detail: "A password, secret or key appears to be assigned a literal value.",
         remediation: "Read it from an environment variable or secret manager instead of source code.",
+        category: "secrets",
+        confidence: "medium",
         matches: find_secret_assignment,
     },
     Rule {
@@ -116,6 +134,8 @@ const RULES: &[Rule] = &[
         title: "SQL query built with string concatenation or interpolation",
         detail: "A variable is placed directly inside the SQL text (PHP string concatenation, a Python f-string/%-format, a JS template literal, Ruby interpolation, or Java string concatenation), which allows SQL injection if it holds user input.",
         remediation: "Use bound parameters — `?` placeholders or named bindings — instead of building the query text with the variable.",
+        category: "injection",
+        confidence: "medium",
         matches: find_sql_raw_variable,
     },
     Rule {
@@ -124,6 +144,8 @@ const RULES: &[Rule] = &[
         title: "Shell command execution",
         detail: "Code executes a shell command — PHP `shell_exec`/`exec`, Python `os.system`/`subprocess(shell=True)`, Node `child_process.exec`, Ruby `system` with interpolation, Java `Runtime.exec`/`ProcessBuilder`, or Go `exec.Command` — possibly with a variable in it.",
         remediation: "Avoid the shell where possible (use an argument-array form that does not invoke it). If unavoidable, escape arguments and never pass user input straight through.",
+        category: "injection",
+        confidence: "medium",
         matches: find_command_exec,
     },
     Rule {
@@ -132,6 +154,8 @@ const RULES: &[Rule] = &[
         title: "Dynamic code evaluation",
         detail: "`eval` or `new Function` runs a string as code, in any language that has them (PHP, Python, JavaScript, Ruby).",
         remediation: "Replace it with a fixed function, a lookup table or a safe parser.",
+        category: "injection",
+        confidence: "medium",
         matches: |line| contains_call(line, "eval") || line.contains("new Function(") || line.contains("new Function (") || line.contains("new Function  ("),
     },
     Rule {
@@ -140,6 +164,8 @@ const RULES: &[Rule] = &[
         title: "Unsafe deserialization",
         detail: "Deserializing untrusted data can execute attacker-controlled object code — PHP `unserialize`, Python `pickle.load(s)`/`yaml.load`, Ruby `Marshal.load`, and Java `readObject` all carry this risk.",
         remediation: "Use a plain data format such as JSON instead. If the language provides a safe/restricted loader (PHP's `allowed_classes`, PyYAML's `safe_load`), use that.",
+        category: "deserialization",
+        confidence: "medium",
         matches: find_unsafe_deserialization,
     },
     Rule {
@@ -148,6 +174,8 @@ const RULES: &[Rule] = &[
         title: "TLS verification disabled",
         detail: "Certificate verification is turned off, which allows man-in-the-middle attacks.",
         remediation: "Leave verification on. If a private CA is needed, configure the CA bundle instead.",
+        category: "cryptography",
+        confidence: "high",
         matches: find_tls_verify_off,
     },
     Rule {
@@ -156,6 +184,8 @@ const RULES: &[Rule] = &[
         title: "Unescaped output",
         detail: "Content is rendered as raw HTML — React/Vue, Blade's `{!! !!}`, Django's `mark_safe`, Jinja2's `|safe`, or Rails' `.html_safe` — which allows cross-site scripting if it contains user input.",
         remediation: "Render as text, or sanitize with a vetted library such as DOMPurify before output.",
+        category: "xss",
+        confidence: "medium",
         matches: find_unescaped_output,
     },
     Rule {
@@ -164,6 +194,8 @@ const RULES: &[Rule] = &[
         title: "CORS allows any origin",
         detail: "Any website can call this endpoint from a browser.",
         remediation: "List the specific origins you trust.",
+        category: "misconfiguration",
+        confidence: "high",
         matches: find_cors_wildcard,
     },
     Rule {
@@ -172,6 +204,8 @@ const RULES: &[Rule] = &[
         title: "Model accepts every attribute",
         detail: "An empty Laravel `$guarded` array, or Rails' `params.permit!`, lets a request set any attribute, including privileged ones.",
         remediation: "Declare an explicit allow-list of attributes (Laravel's `$fillable`, or Rails' `permit(:name, ...)`).",
+        category: "authorization",
+        confidence: "high",
         matches: |line| {
             let normalized = line.replace(' ', "");
             normalized.contains("$guarded=[]") || line.contains("permit!") || line.contains("permit! (") || line.contains("permit! ()")
@@ -183,6 +217,8 @@ const RULES: &[Rule] = &[
         title: "Debug mode enabled",
         detail: "Debug output can leak stack traces, environment values and queries.",
         remediation: "Keep debug off outside local development.",
+        category: "misconfiguration",
+        confidence: "medium",
         matches: find_debug_enabled,
     },
 ];
@@ -565,7 +601,7 @@ pub fn analyze_file(path: &str, content: &str) -> Vec<StoredFinding> {
     for (index, line) in content.lines().enumerate() {
         for rule in matching_rules(line) {
             findings.push(StoredFinding {
-                category: "code",
+                category: rule.category,
                 severity: rule.severity,
                 title: rule.title,
                 detail: rule.detail,
@@ -575,6 +611,7 @@ pub fn analyze_file(path: &str, content: &str) -> Vec<StoredFinding> {
                 file: Some(path.to_string()),
                 line: index + 1,
                 introduced: true,
+                confidence: rule.confidence,
             });
         }
     }
@@ -627,7 +664,7 @@ pub fn analyze_diff(diff: &str) -> Vec<StoredFinding> {
 
         for rule in matching_rules(content) {
             findings.push(StoredFinding {
-                category: "code",
+                category: rule.category,
                 severity: rule.severity,
                 title: rule.title,
                 detail: rule.detail,
@@ -637,6 +674,7 @@ pub fn analyze_diff(diff: &str) -> Vec<StoredFinding> {
                 file: file.clone(),
                 line,
                 introduced,
+                confidence: rule.confidence,
             });
         }
 

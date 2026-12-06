@@ -11,6 +11,8 @@ pub struct SecretScan {
     #[default]
     pub status: String,
     #[default]
+    pub triggered_by: String,
+    #[default]
     pub commits_scanned_count: i32,
     #[default]
     pub critical_count: i32,

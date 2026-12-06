@@ -4,7 +4,8 @@ use laravel::model::{create, update};
 use laravel::time::Timestamp;
 use serde_json::{Value, json};
 
-use crate::models::{ConnectedRepository, Finding, FindingActivity, Team, User};
+use crate::models::{ConnectedRepository, Finding, FindingActivity, Project, Team, User};
+use crate::support::notification_service::{self, NotifyInput};
 
 pub async fn team_members_json(team: &Team) -> laravel::Result<Vec<Value>> {
     let members = team.members().joined().get().await?;
@@ -29,7 +30,9 @@ pub async fn for_project(project_id: i64, source: &str) -> laravel::Result<Vec<V
     Ok(findings
         .iter()
         .map(|finding| {
-            let repository_name = repositories_by_id.get(&finding.connected_repository_id).map(|repository| repository.full_name.clone()).unwrap_or_default();
+            let repository = repositories_by_id.get(&finding.connected_repository_id);
+            let repository_name = repository.map(|repository| repository.full_name.clone()).unwrap_or_default();
+            let production_facing = repository.is_some_and(|repository| repository.production_facing);
 
             json!({
                 "id": finding.id,
@@ -43,6 +46,10 @@ pub async fn for_project(project_id: i64, source: &str) -> laravel::Result<Vec<V
                 "remediation": finding.remediation,
                 "rule": finding.rule,
                 "category": finding.category,
+                "confidence": finding.confidence,
+                "cvss_score": finding.cvss_score,
+                "cvss_vector": finding.cvss_vector,
+                "priority": priority_label(finding, production_facing),
                 "file": finding.file,
                 "line": finding.line,
                 "assigned_to": finding.assigned_to,
@@ -56,6 +63,37 @@ pub async fn for_project(project_id: i64, source: &str) -> laravel::Result<Vec<V
             })
         })
         .collect())
+}
+
+/// Logwatch's own prioritisation heuristic — explicitly not CVSS, and never presented as CVSS.
+/// Weighs severity, detection confidence, whether a real CVSS score backs it, and whether the
+/// repository has been marked production-facing, into Urgent/High/Medium/Low so severity alone
+/// isn't the only signal for what to work on first.
+fn priority_label(finding: &Finding, production_facing: bool) -> &'static str {
+    let severity_weight = match finding.severity.as_str() {
+        "critical" => 40,
+        "high" => 25,
+        "medium" => 10,
+        _ => 3,
+    };
+
+    let confidence_weight = match finding.confidence.as_str() {
+        "high" => 15,
+        "medium" => 8,
+        _ => 2,
+    };
+
+    let production_weight = if production_facing { 15 } else { 0 };
+    let cvss_weight = finding.cvss_score.map(|score| (score * 2.0) as i64).unwrap_or(0);
+
+    let score = severity_weight + confidence_weight + production_weight + cvss_weight;
+
+    match score {
+        s if s >= 55 => "urgent",
+        s if s >= 35 => "high",
+        s if s >= 15 => "medium",
+        _ => "low",
+    }
 }
 
 /// Severity counts over only the findings still outstanding (open, confirmed or reopened) — what
@@ -128,7 +166,8 @@ pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_u
     }
 
     if let Some(accepted_until) = update.accepted_until {
-        update!(finding { accepted_until }).await?;
+        // A new (or cleared) review date means any past expiry reminder no longer applies.
+        update!(finding { accepted_until, reminder_sent_at: None::<Timestamp> }).await?;
     }
 
     if let Some(assigned_to) = update.assigned_to {
@@ -150,6 +189,28 @@ pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_u
         };
 
         log_activity(finding.id, actor_user_id, "assignment", format!("assigned this finding to {assignee_name}")).await?;
+
+        if let Some(assignee_id) = assigned_to
+            && let Some(project) = Project::find(finding.project_id).await?
+            && let Some(team) = Team::find(project.team_id).await?
+        {
+            let url = format!("{}/{}/{}/code-scans", laravel::config().app.url, team.slug, project.slug);
+
+            let _ = notification_service::notify_user(
+                assignee_id,
+                &project,
+                NotifyInput {
+                    kind: "finding_assigned",
+                    severity: Some(finding.severity.as_str()),
+                    title: format!("You were assigned a {} finding", finding.severity.to_uppercase()),
+                    body: format!("{} was assigned to you.\n\nFile: {}\n\n{}", finding.title, finding.file.as_deref().unwrap_or("—"), finding.detail),
+                    url: Some(url),
+                    related_type: Some("finding_assignment"),
+                    related_id: Some(finding.id),
+                },
+            )
+            .await;
+        }
     }
 
     Ok(())

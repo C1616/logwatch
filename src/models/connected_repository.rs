@@ -21,6 +21,12 @@ pub struct ConnectedRepository {
     pub block_merge_on_findings: bool,
     #[default]
     pub auto_scan_on_push: bool,
+    #[default]
+    pub auto_scan_daily: bool,
+    #[default]
+    pub auto_scan_weekly: bool,
+    #[default]
+    pub production_facing: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 

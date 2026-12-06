@@ -2,7 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
-use crate::models::{Project, Team, User};
+use crate::models::{Notification, Project, Team, User};
 use crate::support::UserTeam;
 
 pub struct HandleInertiaRequests;
@@ -50,6 +50,13 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         let is_instance_operator = user.as_ref().is_some_and(User::is_instance_operator);
 
+        let unread_notifications_count = match &user {
+            Some(user) => {
+                Notification::query().filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null()).count().await.unwrap_or(0)
+            }
+            None => 0,
+        };
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
@@ -59,6 +66,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             teams,
             projects,
             currentProject => current_project,
+            unreadNotificationsCount => unread_notifications_count,
         })
     }
 

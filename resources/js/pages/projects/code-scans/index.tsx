@@ -52,6 +52,11 @@ type Finding = {
     evidence: string;
     remediation: string;
     rule: string;
+    category?: string;
+    confidence?: 'high' | 'medium' | 'low';
+    cvss_score?: number | null;
+    cvss_vector?: string | null;
+    priority?: 'urgent' | 'high' | 'medium' | 'low';
     file: string | null;
     line: number | null;
     status?: FindingStatus;
@@ -87,6 +92,28 @@ const statusVariant: Record<FindingStatus, 'outline' | 'secondary' | 'destructiv
     fixed: 'secondary',
     accepted: 'secondary',
     false_positive: 'outline',
+};
+
+const categoryLabel: Record<string, string> = {
+    secrets: 'Secrets',
+    injection: 'Injection',
+    authentication: 'Authentication',
+    authorization: 'Authorization',
+    xss: 'XSS',
+    ssrf: 'SSRF',
+    cryptography: 'Cryptography',
+    file_security: 'File security',
+    deserialization: 'Deserialization',
+    misconfiguration: 'Misconfiguration',
+    dependency: 'Dependency',
+    container: 'Container',
+};
+
+const priorityClass: Record<string, string> = {
+    urgent: 'bg-red-500/15 text-red-500',
+    high: 'bg-orange-500/15 text-orange-500',
+    medium: 'bg-yellow-500/15 text-yellow-500',
+    low: 'bg-muted text-muted-foreground',
 };
 
 type ScanRun = {
@@ -189,6 +216,35 @@ function FindingRow({
                     <Badge variant={statusVariant[finding.status]}>
                         {statusLabel[finding.status]}
                     </Badge>
+                )}
+                {finding.priority && (
+                    <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${priorityClass[finding.priority]}`}
+                        title="Logwatch's own priority heuristic (severity + confidence + production exposure) — not a CVSS score"
+                    >
+                        {finding.priority}
+                    </span>
+                )}
+                {finding.category && (
+                    <Badge variant="outline">
+                        {categoryLabel[finding.category] ?? finding.category}
+                    </Badge>
+                )}
+                {finding.confidence && (
+                    <span
+                        className="text-[11px] text-muted-foreground"
+                        title="How reliable this specific detection is, independent of severity"
+                    >
+                        {finding.confidence} confidence
+                    </span>
+                )}
+                {typeof finding.cvss_score === 'number' && (
+                    <span
+                        className="text-[11px] text-muted-foreground"
+                        title={finding.cvss_vector ?? ''}
+                    >
+                        CVSS {finding.cvss_score.toFixed(1)}
+                    </span>
                 )}
                 {finding.file && (
                     <code className="text-xs text-muted-foreground">
@@ -305,6 +361,7 @@ export default function CodeScansIndex({
 
     const [repositoryFilter, setRepositoryFilter] = useState<string>('all');
     const [severityFilter, setSeverityFilter] = useState<string>('all');
+    const [categoryFilter, setCategoryFilter] = useState<string>('all');
     const [expandedScan, setExpandedScan] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState('findings');
 
@@ -312,6 +369,18 @@ export default function CodeScansIndex({
         setSeverityFilter(severity);
         setActiveTab('findings');
     };
+
+    const categories = useMemo(
+        () =>
+            Array.from(
+                new Set(
+                    findings
+                        .map((finding) => finding.category)
+                        .filter((category): category is string => Boolean(category)),
+                ),
+            ),
+        [findings],
+    );
 
     const filteredFindings = useMemo(() => {
         return findings
@@ -325,12 +394,17 @@ export default function CodeScansIndex({
                     severityFilter === 'all' ||
                     finding.severity === severityFilter,
             )
+            .filter(
+                (finding) =>
+                    categoryFilter === 'all' ||
+                    finding.category === categoryFilter,
+            )
             .sort(
                 (a, b) =>
                     severityOrder.indexOf(a.severity) -
                     severityOrder.indexOf(b.severity),
             );
-    }, [findings, repositoryFilter, severityFilter]);
+    }, [findings, repositoryFilter, severityFilter, categoryFilter]);
 
     const filteredScans = useMemo(() => {
         return scans.filter(
@@ -376,11 +450,15 @@ export default function CodeScansIndex({
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                         Code Scans
+                        <span className="ml-2 text-base font-normal text-muted-foreground">
+                            SAST – Static Application Security Testing
+                        </span>
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Static analysis across every connected repository —
-                        secrets, SQL injection, insecure coding practices and
-                        more.
+                        native rules, Semgrep, Gitleaks and CodeQL together,
+                        covering SQL injection, insecure coding practices,
+                        exposed secrets and more.
                     </p>
                 </div>
 
@@ -459,6 +537,20 @@ export default function CodeScansIndex({
                             {severityOrder.map((severity) => (
                                 <SelectItem key={severity} value={severity}>
                                     {severity}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                        <SelectTrigger className="w-48">
+                            <SelectValue placeholder="All categories" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All categories</SelectItem>
+                            {categories.map((category) => (
+                                <SelectItem key={category} value={category}>
+                                    {categoryLabel[category] ?? category}
                                 </SelectItem>
                             ))}
                         </SelectContent>

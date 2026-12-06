@@ -51,7 +51,14 @@ pub async fn index(team: Team, project: Project) -> laravel::Result<Page> {
     // detects first is the same finding either way — is the source of truth for "what's
     // currently wrong," with its own lifecycle (open/confirmed/fixed/accepted/false positive).
     // The Scan History tab below still reads each scan's own historical JSON, unchanged.
-    let findings = finding_service::for_project(project.id, "code_scan").await?;
+    //
+    // CodeQL keeps its own separate source/table (`codeql_scans` — see `run_codeql_scan`) so its
+    // reconcile-and-close-missing lifecycle never gets tangled with this native/Semgrep/Gitleaks
+    // "code_scan" run, but its findings still belong on the same page: both are code-level
+    // security analysis, just from a 5th, independently-scheduled scanner.
+    let mut findings = finding_service::for_project(project.id, "code_scan").await?;
+    findings.extend(finding_service::for_project(project.id, "codeql").await?);
+    findings.sort_by(|a, b| b.get("last_seen_at").and_then(Value::as_str).cmp(&a.get("last_seen_at").and_then(Value::as_str)));
     let overview_counts = finding_service::open_severity_counts(&findings);
     let team_members = finding_service::team_members_json(&team).await?;
 

@@ -26,7 +26,7 @@ const MAX_DETAIL_LOOKUPS: usize = 150;
 /// of file-read API calls.
 const MAX_MANIFESTS: usize = 25;
 
-const LOCKFILE_NAMES: [&str; 7] =
+pub(crate) const LOCKFILE_NAMES: [&str; 7] =
     ["composer.lock", "package-lock.json", "yarn.lock", "requirements.txt", "Gemfile.lock", "go.sum", "Cargo.lock"];
 
 #[derive(Clone, Serialize)]
@@ -46,6 +46,9 @@ pub struct Vulnerability {
     pub severity: String,
     pub summary: String,
     pub fixed_in: Option<String>,
+    /// The real CVSS vector OSV.dev reports for this advisory, if any — never computed or
+    /// invented here, just passed through.
+    pub cvss_vector: Option<String>,
 }
 
 pub struct ScanResult {
@@ -328,23 +331,49 @@ struct OsvVulnId {
     id: String,
 }
 
+/// `pub(crate)`, along with `severity_of` and `fixed_version` below, so `scanner_tools`'s
+/// OSV-Scanner adapter can reuse the exact same severity/fixed-version logic against the
+/// osv-scanner CLI's embedded vulnerability objects — the same OSV schema either way.
 #[derive(Deserialize)]
-struct OsvVulnDetail {
+pub(crate) struct OsvVulnDetail {
+    pub(crate) id: Option<String>,
     #[serde(default)]
-    aliases: Vec<String>,
-    summary: Option<String>,
+    pub(crate) aliases: Vec<String>,
+    pub(crate) summary: Option<String>,
     #[serde(default)]
-    affected: Vec<OsvAffected>,
-    database_specific: Option<OsvDatabaseSpecific>,
+    pub(crate) affected: Vec<OsvAffected>,
+    pub(crate) database_specific: Option<OsvDatabaseSpecific>,
+    /// OSV's own top-level CVSS entries — a real vector string, never computed here.
+    #[serde(default)]
+    pub(crate) severity: Vec<OsvSeverityEntry>,
 }
 
 #[derive(Deserialize)]
-struct OsvDatabaseSpecific {
+pub(crate) struct OsvSeverityEntry {
+    #[serde(rename = "type")]
+    kind: String,
+    score: String,
+}
+
+#[derive(Deserialize)]
+pub(crate) struct OsvDatabaseSpecific {
     severity: Option<String>,
 }
 
+/// The real CVSS vector OSV.dev reports (preferring the newer CVSS_V4 over CVSS_V3 when both are
+/// present), or `None` when the advisory has no CVSS entry at all.
+pub(crate) fn cvss_vector_of(detail: &OsvVulnDetail) -> Option<String> {
+    detail
+        .severity
+        .iter()
+        .find(|entry| entry.kind == "CVSS_V4")
+        .or_else(|| detail.severity.iter().find(|entry| entry.kind == "CVSS_V3"))
+        .or_else(|| detail.severity.first())
+        .map(|entry| entry.score.clone())
+}
+
 #[derive(Deserialize)]
-struct OsvAffected {
+pub(crate) struct OsvAffected {
     package: Option<OsvAffectedPackage>,
     #[serde(default)]
     ranges: Vec<OsvRange>,
@@ -366,25 +395,34 @@ struct OsvEvent {
     fixed: Option<String>,
 }
 
+/// OSV.dev's `querybatch` endpoint rejects a request with too many queries at once; a real
+/// repository's lockfile (this app's own `package-lock.json`, say) easily has more packages than
+/// that in one go, so the request is chunked well under the documented limit.
+const OSV_BATCH_CHUNK_SIZE: usize = 500;
+
 async fn find_vulnerabilities(packages: &[Package]) -> laravel::Result<Vec<Vulnerability>> {
-    let queries: Vec<OsvQuery> = packages
-        .iter()
-        .map(|package| OsvQuery { package: OsvPackage { name: &package.name, ecosystem: &package.ecosystem }, version: &package.version })
-        .collect();
-
-    let response = client::post(OSV_BATCH_URL).json(serde_json::json!({ "queries": queries })).await?;
-
-    if !response.successful() {
-        return Err(laravel::Error::msg("The vulnerability database (OSV.dev) could not be reached."));
-    }
-
-    let body: OsvBatchResponse = response.json()?;
-
     let mut hits: Vec<(&Package, String)> = Vec::new();
 
-    for (package, result) in packages.iter().zip(body.results) {
-        for vuln in result.vulns {
-            hits.push((package, vuln.id));
+    for chunk in packages.chunks(OSV_BATCH_CHUNK_SIZE) {
+        let queries: Vec<OsvQuery> = chunk
+            .iter()
+            .map(|package| OsvQuery { package: OsvPackage { name: &package.name, ecosystem: &package.ecosystem }, version: &package.version })
+            .collect();
+
+        let response = client::post(OSV_BATCH_URL).json(serde_json::json!({ "queries": queries })).await?;
+
+        if !response.successful() {
+            let status = response.status().as_u16();
+            let snippet: String = response.text().chars().take(300).collect();
+            return Err(laravel::Error::msg(format!("The vulnerability database (OSV.dev) returned {status}: {snippet}")));
+        }
+
+        let body: OsvBatchResponse = response.json()?;
+
+        for (package, result) in chunk.iter().zip(body.results) {
+            for vuln in result.vulns {
+                hits.push((package, vuln.id));
+            }
         }
     }
 
@@ -413,6 +451,7 @@ async fn find_vulnerabilities(packages: &[Package]) -> laravel::Result<Vec<Vulne
                 severity: detail.map(severity_of).unwrap_or_else(|| "medium".to_string()),
                 summary: detail.and_then(|d| d.summary.clone()).unwrap_or_else(|| id.clone()),
                 fixed_in: detail.and_then(|d| fixed_version(d, &package.name)),
+                cvss_vector: detail.and_then(cvss_vector_of),
                 id,
             }
         })
@@ -435,7 +474,7 @@ async fn fetch_details(ids: &[&str]) -> HashMap<String, OsvVulnDetail> {
     details
 }
 
-fn severity_of(detail: &OsvVulnDetail) -> String {
+pub(crate) fn severity_of(detail: &OsvVulnDetail) -> String {
     match detail.database_specific.as_ref().and_then(|d| d.severity.as_deref()).map(str::to_uppercase).as_deref() {
         Some("CRITICAL") => "critical",
         Some("HIGH") => "high",
@@ -445,7 +484,7 @@ fn severity_of(detail: &OsvVulnDetail) -> String {
     .to_string()
 }
 
-fn fixed_version(detail: &OsvVulnDetail, package: &str) -> Option<String> {
+pub(crate) fn fixed_version(detail: &OsvVulnDetail, package: &str) -> Option<String> {
     for affected in &detail.affected {
         let matches = affected.package.as_ref().and_then(|p| p.name.as_deref()).is_some_and(|name| name.eq_ignore_ascii_case(package));
 

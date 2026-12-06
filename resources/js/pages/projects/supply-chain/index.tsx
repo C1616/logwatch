@@ -38,6 +38,7 @@ type Overview = {
     repositories_scanned: number;
     repositories_connected: number;
     last_scan_at: string | null;
+    license_risk_count: number;
 };
 
 type FindingStatus = 'open' | 'confirmed' | 'fixed' | 'accepted' | 'false_positive' | 'reopened';
@@ -55,6 +56,11 @@ type Vulnerability = {
     remediation: string;
     rule: string;
     file: string | null;
+    cvss_score?: number | null;
+    cvss_vector?: string | null;
+    priority?: 'urgent' | 'high' | 'medium' | 'low';
+    is_direct?: boolean;
+    depended_on_by?: string[];
     status?: FindingStatus;
     assigned_to?: number | null;
     resolution_reason?: string | null;
@@ -62,6 +68,13 @@ type Vulnerability = {
     occurrences_count?: number;
     first_seen_at?: string;
     scanned_at?: string;
+};
+
+const priorityClass: Record<string, string> = {
+    urgent: 'bg-red-500/15 text-red-500',
+    high: 'bg-orange-500/15 text-orange-500',
+    medium: 'bg-yellow-500/15 text-yellow-500',
+    low: 'bg-muted text-muted-foreground',
 };
 
 type TeamMember = {
@@ -88,11 +101,18 @@ const statusVariant: Record<FindingStatus, 'outline' | 'secondary' | 'destructiv
     false_positive: 'outline',
 };
 
+type SbomDiff = {
+    added: string[];
+    removed: string[];
+    updated: string[];
+};
+
 type ScanRun = {
     id: number;
     repository: string | null;
     repository_id: number;
     status: 'queued' | 'running' | 'completed' | 'failed';
+    triggered_by?: string;
     critical: number;
     high: number;
     medium: number;
@@ -102,6 +122,13 @@ type ScanRun = {
     error: string | null;
     created_at: string;
     vulnerabilities: Vulnerability[];
+    sbom_diff?: SbomDiff | null;
+};
+
+type LicenseEntry = {
+    package: string;
+    license: string;
+    restrictive: boolean;
 };
 
 function VulnerabilityRow({
@@ -171,6 +198,27 @@ function VulnerabilityRow({
                         {statusLabel[vulnerability.status]}
                     </Badge>
                 )}
+                {vulnerability.priority && (
+                    <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${priorityClass[vulnerability.priority]}`}
+                        title="Logwatch's own priority heuristic — not a CVSS score"
+                    >
+                        {vulnerability.priority}
+                    </span>
+                )}
+                {typeof vulnerability.cvss_score === 'number' && (
+                    <span
+                        className="text-[11px] text-muted-foreground"
+                        title={vulnerability.cvss_vector ?? ''}
+                    >
+                        CVSS {vulnerability.cvss_score.toFixed(1)}
+                    </span>
+                )}
+                {typeof vulnerability.is_direct === 'boolean' && (
+                    <Badge variant="outline">
+                        {vulnerability.is_direct ? 'Direct dependency' : 'Transitive dependency'}
+                    </Badge>
+                )}
             </div>
             <p className="text-xs text-muted-foreground">{vulnerability.detail}</p>
             {vulnerability.evidence && (
@@ -178,6 +226,11 @@ function VulnerabilityRow({
             )}
             {vulnerability.remediation && (
                 <p className="text-xs text-foreground">Fix: {vulnerability.remediation}</p>
+            )}
+            {vulnerability.depended_on_by && vulnerability.depended_on_by.length > 0 && (
+                <p className="text-xs text-muted-foreground">
+                    Depended on by: {vulnerability.depended_on_by.join(', ')}
+                </p>
             )}
             {vulnerability.resolution_reason && (
                 <p className="text-xs text-muted-foreground italic">
@@ -257,12 +310,14 @@ export default function SupplyChainIndex({
     scans,
     repositories,
     team_members: teamMembers,
+    licenses,
 }: {
     overview: Overview;
     vulnerabilities: Vulnerability[];
     scans: ScanRun[];
     repositories: Repository[];
     team_members: TeamMember[];
+    licenses: LicenseEntry[];
 }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || '';
@@ -342,6 +397,12 @@ export default function SupplyChainIndex({
             icon: ShieldCheck,
             onClick: () => router.visit(`${base}/repositories`),
         },
+        {
+            label: 'Restrictive Licenses',
+            value: overview.license_risk_count,
+            icon: Boxes,
+            onClick: () => setActiveTab('licenses'),
+        },
     ];
 
     return (
@@ -352,11 +413,15 @@ export default function SupplyChainIndex({
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                         Supply Chain Scans
+                        <span className="ml-2 text-base font-normal text-muted-foreground">
+                            SCA – Software Composition Analysis
+                        </span>
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Dependency vulnerabilities across every connected
                         repository's lockfiles — outdated and vulnerable
-                        packages, checked against OSV.dev.
+                        packages, license risk and the SBOM, checked against
+                        OSV.dev, Grype and Syft.
                     </p>
                 </div>
 
@@ -451,6 +516,10 @@ export default function SupplyChainIndex({
                             <History className="mr-1.5 size-3.5" />
                             Scan History
                         </TabsTrigger>
+                        <TabsTrigger value="licenses">
+                            <Boxes className="mr-1.5 size-3.5" />
+                            Licenses
+                        </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="vulnerabilities">
@@ -514,6 +583,28 @@ export default function SupplyChainIndex({
                                                             {scan.error && (
                                                                 <p className="text-xs text-red-500">{scan.error}</p>
                                                             )}
+                                                            {scan.sbom_diff &&
+                                                                (scan.sbom_diff.added.length > 0 ||
+                                                                    scan.sbom_diff.removed.length > 0 ||
+                                                                    scan.sbom_diff.updated.length > 0) && (
+                                                                    <p className="text-xs text-muted-foreground">
+                                                                        {scan.sbom_diff.added.length > 0 && (
+                                                                            <span className="text-emerald-500">
+                                                                                +{scan.sbom_diff.added.length} added{' '}
+                                                                            </span>
+                                                                        )}
+                                                                        {scan.sbom_diff.removed.length > 0 && (
+                                                                            <span className="text-red-500">
+                                                                                -{scan.sbom_diff.removed.length} removed{' '}
+                                                                            </span>
+                                                                        )}
+                                                                        {scan.sbom_diff.updated.length > 0 && (
+                                                                            <span>
+                                                                                {scan.sbom_diff.updated.length} updated
+                                                                            </span>
+                                                                        )}
+                                                                    </p>
+                                                                )}
                                                         </div>
                                                     </button>
                                                     <div className="flex items-center gap-2">
@@ -558,6 +649,37 @@ export default function SupplyChainIndex({
                                             </li>
                                         );
                                     })}
+                                </ul>
+                            )}
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="licenses">
+                        <Card className="overflow-hidden border-border bg-card shadow-2xl">
+                            {licenses.length === 0 ? (
+                                <div className="flex flex-col items-center gap-2 p-12 text-center text-sm text-muted-foreground">
+                                    <Boxes className="size-6" />
+                                    No license data yet — run a scan to generate an SBOM.
+                                </div>
+                            ) : (
+                                <ul className="divide-y divide-border">
+                                    {licenses.map((entry, index) => (
+                                        <li
+                                            key={`${entry.package}-${index}`}
+                                            className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm"
+                                        >
+                                            <span className="font-medium text-foreground">{entry.package}</span>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-muted-foreground">{entry.license || 'Unknown'}</span>
+                                                {entry.restrictive && (
+                                                    <Badge variant="destructive">
+                                                        <AlertTriangle className="mr-1 size-3" />
+                                                        Restrictive
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        </li>
+                                    ))}
                                 </ul>
                             )}
                         </Card>
