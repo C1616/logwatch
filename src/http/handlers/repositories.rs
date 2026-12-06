@@ -180,13 +180,17 @@ fn scan_status(scan: &Option<Value>) -> Option<&str> {
 /// than a stale verdict), then any failure, then whether there's anything open to act on.
 fn repository_status(
     code_scan: &Option<Value>,
-    codeql_scan: &Option<Value>,
     secret_scan: &Option<Value>,
     supply_chain: &Option<Value>,
     container_scan: &Option<Value>,
     open_findings_count: i64,
 ) -> &'static str {
-    let statuses = [scan_status(code_scan), scan_status(codeql_scan), scan_status(secret_scan), scan_status(supply_chain), scan_status(container_scan)];
+    // CodeQL is deliberately left out here: it's currently disabled (see
+    // `repository_scan_service::queue`'s comment on `Scanner::Code`), so a repository's last
+    // CodeQL attempt — if it ever ran one before being disabled — would otherwise sit there
+    // forever as a stale "failed" scan, permanently poisoning the repo's overall status even
+    // after every active scanner genuinely passes.
+    let statuses = [scan_status(code_scan), scan_status(secret_scan), scan_status(supply_chain), scan_status(container_scan)];
 
     if statuses.iter().any(|status| matches!(status, Some("queued") | Some("running"))) {
         return "scanning";
@@ -248,7 +252,7 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         let rule_exceptions = rule_exceptions_summary(repo.id).await?;
         let last_scanned_at = repository_scan_service::last_scanned_at(repo.id).await?;
 
-        let status = repository_status(&code_scan, &codeql_scan, &secret_scan, &supply_chain, &container_scan, total_open_count);
+        let status = repository_status(&code_scan, &secret_scan, &supply_chain, &container_scan, total_open_count);
 
         repositories.push(json!({
             "id": repo.id,

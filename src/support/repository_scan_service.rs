@@ -61,11 +61,13 @@ pub async fn queue(project: &Project, repository: &ConnectedRepository, scanner:
 
             RunRepoScan { scan }.dispatch().await?;
 
-            // Best-effort and silent: CodeQL is part of Code Scans, not a separate pass/fail for
-            // the caller to worry about. If it's already busy elsewhere on this box (only one
-            // CodeQL run is ever allowed at a time — see its own comment below), the native/
-            // Semgrep/Gitleaks code scan above still goes ahead regardless.
-            let _ = queue_codeql_alongside_code(project, repository, triggered_by).await;
+            // CodeQL is disabled for now: its own hard-coded minimum heap (2048MB, enforced by
+            // CodeQL itself regardless of the `--ram` flag passed to it) exceeds this box's
+            // entire 1.9GB of RAM, so every attempt fails partway through query evaluation rather
+            // than completing — which only pollutes the repository's status with a false
+            // "Scan failed" even when Code/Secrets/Supply Chain/Container all genuinely passed.
+            // Re-enable by restoring this call once the server has more memory to work with.
+            // let _ = queue_codeql_alongside_code(project, repository, triggered_by).await;
         }
         Scanner::Secrets => {
             if SecretScan::query()
@@ -140,6 +142,11 @@ pub async fn queue(project: &Project, repository: &ConnectedRepository, scanner:
 /// is heavy enough on this small, shared box that two of them running at once (even for different
 /// repositories) is the actual resource risk, not just two scans of the same repository
 /// overlapping — so if one is already queued or running anywhere, this one is skipped outright.
+///
+/// Currently unused — its call site above is commented out because CodeQL's own 2048MB minimum
+/// heap exceeds this box's entire RAM (see that comment). Kept ready to re-enable with a one-line
+/// change once the server has more memory.
+#[allow(dead_code)]
 async fn queue_codeql_alongside_code(project: &Project, repository: &ConnectedRepository, triggered_by: &str) -> laravel::Result<bool> {
     if CodeqlScan::query().filter(CodeqlScan::status.eq("queued") | CodeqlScan::status.eq("running")).exists().await? {
         return Ok(false);

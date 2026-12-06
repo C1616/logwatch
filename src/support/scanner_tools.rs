@@ -155,6 +155,20 @@ fn truncate(text: &str, max_chars: usize) -> String {
     }
 }
 
+/// Keeps the *end* of a long message rather than the start — for tools like CodeQL that print a
+/// multi-stage progress log before the actual error, where `truncate` would keep only "still
+/// loading query packs" and throw away the one line that says why it actually failed.
+fn truncate_tail(text: &str, max_chars: usize) -> String {
+    let trimmed = text.trim();
+    let char_count = trimmed.chars().count();
+
+    if char_count <= max_chars {
+        trimmed.to_string()
+    } else {
+        format!("…{}", trimmed.chars().skip(char_count - max_chars).collect::<String>())
+    }
+}
+
 #[derive(Default, Deserialize)]
 struct SemgrepOutput {
     #[serde(default)]
@@ -903,7 +917,7 @@ pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<
         .map_err(|error| laravel::Error::msg(format!("Could not run codeql: {error}")))?;
 
     if !create_output.status.success() {
-        return Err(laravel::Error::msg(format!("CodeQL database creation failed: {}", truncate(&String::from_utf8_lossy(&create_output.stderr), 500))));
+        return Err(laravel::Error::msg(format!("CodeQL database creation failed: {}", truncate_tail(&String::from_utf8_lossy(&create_output.stderr), 1000))));
     }
 
     let sarif_path = repo_path.join(".logwatch-codeql-results.sarif");
@@ -934,7 +948,7 @@ pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<
         .map_err(|error| laravel::Error::msg(format!("Could not run codeql: {error}")))?;
 
     if !analyze_output.status.success() {
-        return Err(laravel::Error::msg(format!("CodeQL analysis failed: {}", truncate(&String::from_utf8_lossy(&analyze_output.stderr), 500))));
+        return Err(laravel::Error::msg(format!("CodeQL analysis failed: {}", truncate_tail(&String::from_utf8_lossy(&analyze_output.stderr), 1000))));
     }
 
     let sarif_contents =
