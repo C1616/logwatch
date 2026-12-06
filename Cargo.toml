@@ -10,7 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
-jsonwebtoken = "9"
+jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto", "use_pem"] }
 laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
