@@ -22,11 +22,15 @@ pub fn routes(route: &mut Router) {
 
         route.get("/dashboard", dashboard::show);
 
-        route.get("/notifications", notifications::index);
-        route.get("/notifications/recent", notifications::recent);
-        route.post("/notifications/{notification}/read", notifications::mark_read);
-        route.post("/notifications/read-all", notifications::mark_all_read);
-        route.patch("/notifications/preferences", notifications::update_preferences);
+        // Deliberately not under a "/notifications" path: many ad-blocker/privacy-extension
+        // filter lists block any fetch/XHR whose path contains that word (to suppress web-push
+        // permission spam), which silently dropped every request this in-app feature ever made
+        // before it reached the server. User-facing text still says "Notifications" everywhere.
+        route.get("/alerts", notifications::index);
+        route.get("/alerts/recent", notifications::recent);
+        route.post("/alerts/{notification}/read", notifications::mark_read);
+        route.post("/alerts/read-all", notifications::mark_all_read);
+        route.patch("/alerts/preferences", notifications::update_preferences);
 
         route.get("/teams", teams::index);
         route.get("/teams/create", teams::create);

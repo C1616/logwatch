@@ -55,7 +55,7 @@ export default function NotificationsIndex({
 
     const openNotification = (notification: NotificationRow) => {
         router.post(
-            `/notifications/${notification.id}/read`,
+            `/alerts/${notification.id}/read`,
             {},
             { preserveScroll: true },
         );
@@ -67,7 +67,7 @@ export default function NotificationsIndex({
 
     const markAllRead = () => {
         router.post(
-            '/notifications/read-all',
+            '/alerts/read-all',
             {},
             { preserveScroll: true },
         );
@@ -75,7 +75,7 @@ export default function NotificationsIndex({
 
     const savePreferences = (next: Preferences) => {
         setPreferences(next);
-        router.patch('/notifications/preferences', next, {
+        router.patch('/alerts/preferences', next, {
             preserveScroll: true,
             onSuccess: () => toast.success('Notification preferences saved'),
         });

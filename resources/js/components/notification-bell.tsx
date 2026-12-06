@@ -36,17 +36,25 @@ export function NotificationBell() {
     const { props } = usePage<SharedData>();
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [notifications, setNotifications] = useState<NotificationRow[]>([]);
     const unreadCount = props.unreadNotificationsCount ?? 0;
 
     const load = () => {
         setLoading(true);
+        setLoadError(false);
 
-        fetch('/notifications/recent', {
+        fetch('/alerts/recent', {
             headers: { Accept: 'application/json' },
         })
-            .then((res) => res.json())
+            .then((res) => {
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return res.json();
+            })
             .then((json) => setNotifications(json.notifications ?? []))
+            .catch(() => setLoadError(true))
             .finally(() => setLoading(false));
     };
 
@@ -59,7 +67,7 @@ export function NotificationBell() {
 
     const openNotification = (notification: NotificationRow) => {
         router.post(
-            `/notifications/${notification.id}/read`,
+            `/alerts/${notification.id}/read`,
             {},
             { preserveScroll: true, preserveState: true },
         );
@@ -73,7 +81,7 @@ export function NotificationBell() {
 
     const markAllRead = () => {
         router.post(
-            '/notifications/read-all',
+            '/alerts/read-all',
             {},
             {
                 preserveScroll: true,
@@ -126,6 +134,12 @@ export function NotificationBell() {
                     {loading ? (
                         <p className="p-6 text-center text-sm text-muted-foreground">
                             Loading…
+                        </p>
+                    ) : loadError ? (
+                        <p className="p-6 text-center text-sm text-red-500">
+                            Couldn't load notifications — if you have an
+                            ad-blocker or privacy extension enabled, try
+                            allowlisting this site.
                         </p>
                     ) : notifications.length === 0 ? (
                         <p className="p-6 text-center text-sm text-muted-foreground">
@@ -187,7 +201,7 @@ export function NotificationBell() {
                         type="button"
                         onClick={() => {
                             setOpen(false);
-                            router.visit('/notifications');
+                            router.visit('/alerts');
                         }}
                         className="text-xs text-muted-foreground hover:text-foreground hover:underline"
                     >
