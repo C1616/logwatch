@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { NotificationBell } from '@/components/notification-bell';
 import { TimeFilter } from '@/components/time-filter';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
@@ -24,6 +25,7 @@ export function AppSidebarHeader({
             </div>
             <div className="flex items-center gap-3">
                 <TimeFilter />
+                <NotificationBell />
                 <WorkspaceSwitcher inHeader />
             </div>
         </header>

@@ -1,5 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import {
+    AlertTriangle,
+    CheckCircle2,
     CircleDashed,
     Github,
     Gitlab,
@@ -8,6 +10,7 @@ import {
     RefreshCw,
     Search,
     Trash2,
+    XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -60,6 +63,7 @@ type SupplyChain = {
     vulnerabilities: Vulnerability[];
     license_risk_count: number;
     licenses: LicenseRisk[];
+    open_findings_count: number;
 };
 
 type CodeFinding = {
@@ -89,6 +93,7 @@ type CodeScan = {
     error: string | null;
     scanned_at: string;
     findings: CodeFinding[];
+    open_findings_count: number;
 };
 
 type ContainerFinding = {
@@ -111,6 +116,7 @@ type ContainerScan = {
     error: string | null;
     scanned_at: string;
     findings: ContainerFinding[];
+    open_findings_count: number;
 };
 
 type SecretFinding = {
@@ -134,6 +140,7 @@ type SecretScan = {
     error: string | null;
     scanned_at: string;
     findings: SecretFinding[];
+    open_findings_count: number;
 };
 
 type CodeqlScan = {
@@ -145,7 +152,7 @@ type CodeqlScan = {
     low: number;
     error: string | null;
     scanned_at: string;
-    findings_count: number;
+    open_findings_count: number;
 };
 
 type Repository = {
@@ -153,7 +160,7 @@ type Repository = {
     provider: Provider;
     full_name: string;
     html_url: string | null;
-    status: 'not_tested' | 'low' | 'medium' | 'high' | 'critical' | 'passed';
+    status: 'not_tested' | 'scanning' | 'scan_failed' | 'needs_attention' | 'clean';
     last_tested_at: string | null;
     last_scanned_at: string | null;
     open_findings_count: number;
@@ -183,11 +190,18 @@ type AvailableRepo = {
 
 const statusLabel: Record<Repository['status'], string> = {
     not_tested: 'Not tested',
-    passed: 'Passed',
-    low: 'Low risk',
-    medium: 'Medium risk',
-    high: 'High risk',
-    critical: 'Critical',
+    scanning: 'Scanning…',
+    scan_failed: 'Scan failed',
+    needs_attention: 'Needs attention',
+    clean: 'Scanned – clean',
+};
+
+const statusClass: Record<Repository['status'], string> = {
+    not_tested: 'text-muted-foreground',
+    scanning: 'text-muted-foreground',
+    scan_failed: 'text-red-500',
+    needs_attention: 'text-yellow-500',
+    clean: 'text-emerald-500',
 };
 
 const severityClass: Record<Vulnerability['severity'], string> = {
@@ -199,7 +213,6 @@ const severityClass: Record<Vulnerability['severity'], string> = {
 
 export default function RepositoriesIndex({
     repositories,
-    openIssuesCount,
     githubConnected,
     githubInstallationId,
     gitlabConfigured,
@@ -208,7 +221,6 @@ export default function RepositoriesIndex({
     githubWebhookConfigured,
 }: {
     repositories: Repository[];
-    openIssuesCount: number;
     githubConnected: boolean;
     githubInstallationId: string | null;
     gitlabConfigured: boolean;
@@ -272,17 +284,7 @@ export default function RepositoriesIndex({
         [available, availableSearch],
     );
 
-    const scanning = repositories.some(
-        (repo) =>
-            repo.supply_chain?.status === 'queued' ||
-            repo.supply_chain?.status === 'running' ||
-            repo.code_scan?.status === 'queued' ||
-            repo.code_scan?.status === 'running' ||
-            repo.container_scan?.status === 'queued' ||
-            repo.container_scan?.status === 'running' ||
-            repo.secret_scan?.status === 'queued' ||
-            repo.secret_scan?.status === 'running',
-    );
+    const scanning = repositories.some((repo) => repo.status === 'scanning');
 
     // Refresh while a dependency scan is still running.
     useEffect(() => {
@@ -536,6 +538,29 @@ export default function RepositoriesIndex({
         );
     };
 
+    const recommendBlockMerge = (repo: Repository) => {
+        if (
+            !confirm(
+                `${repo.full_name} has exposed secrets and merging isn't blocked on findings. Turn on "Block merge" (and PR reviews, if not already on) now?`,
+            )
+        ) {
+            return;
+        }
+
+        router.patch(
+            `${base}/repositories/${repo.id}`,
+            {
+                pr_reviews_enabled: true,
+                block_merge_on_findings: true,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () =>
+                    toast.success('Block merge enabled for this repository'),
+            },
+        );
+    };
+
     const toggleAutoPatch = (repo: Repository) => {
         if (
             !repo.auto_patch_enabled &&
@@ -654,9 +679,6 @@ export default function RepositoriesIndex({
                                     Status
                                 </th>
                                 <th className="px-4 py-3 font-medium">
-                                    Issues
-                                </th>
-                                <th className="px-4 py-3 font-medium">
                                     Findings
                                 </th>
                                 <th className="px-4 py-3 font-medium">
@@ -700,15 +722,22 @@ export default function RepositoriesIndex({
                                         </div>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                            <CircleDashed className="size-3.5" />
+                                        <span
+                                            className={`inline-flex items-center gap-1.5 ${statusClass[repo.status]}`}
+                                        >
+                                            {repo.status === 'scanning' ? (
+                                                <Loader2 className="size-3.5 animate-spin" />
+                                            ) : repo.status === 'scan_failed' ? (
+                                                <XCircle className="size-3.5" />
+                                            ) : repo.status === 'needs_attention' ? (
+                                                <AlertTriangle className="size-3.5" />
+                                            ) : repo.status === 'clean' ? (
+                                                <CheckCircle2 className="size-3.5" />
+                                            ) : (
+                                                <CircleDashed className="size-3.5" />
+                                            )}
                                             {statusLabel[repo.status]}
                                         </span>
-                                    </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
-                                        {repo.status === 'not_tested'
-                                            ? '—'
-                                            : openIssuesCount}
                                     </td>
                                     <td className="px-4 py-3">
                                         {repo.open_findings_count > 0 ? (
@@ -816,22 +845,28 @@ export default function RepositoriesIndex({
                                                 scan={repo.code_scan}
                                                 label="Code"
                                                 count={
-                                                    repo.code_scan?.findings
-                                                        .length ?? 0
+                                                    repo.code_scan
+                                                        ?.open_findings_count ??
+                                                    0
                                                 }
                                                 onClick={() =>
-                                                    setCodeScanDetailsFor(repo)
+                                                    router.visit(
+                                                        `${base}/code-scans?repository=${repo.id}`,
+                                                    )
                                                 }
                                             />
                                             <ScanLabel
                                                 scan={repo.secret_scan}
                                                 label="Secrets"
                                                 count={
-                                                    repo.secret_scan?.findings
-                                                        .length ?? 0
+                                                    repo.secret_scan
+                                                        ?.open_findings_count ??
+                                                    0
                                                 }
                                                 onClick={() =>
-                                                    setSecretDetailsFor(repo)
+                                                    router.visit(
+                                                        `${base}/code-scans?repository=${repo.id}&category=secrets`,
+                                                    )
                                                 }
                                             />
                                             <ScanLabel
@@ -839,11 +874,13 @@ export default function RepositoriesIndex({
                                                 label="Supply chain"
                                                 count={
                                                     repo.supply_chain
-                                                        ?.vulnerable_packages_count ??
+                                                        ?.open_findings_count ??
                                                     0
                                                 }
                                                 onClick={() =>
-                                                    setDetailsFor(repo)
+                                                    router.visit(
+                                                        `${base}/supply-chain?repository=${repo.id}`,
+                                                    )
                                                 }
                                             />
                                             <ScanLabel
@@ -851,7 +888,8 @@ export default function RepositoriesIndex({
                                                 label="Container"
                                                 count={
                                                     repo.container_scan
-                                                        ?.findings.length ?? 0
+                                                        ?.open_findings_count ??
+                                                    0
                                                 }
                                                 onClick={() =>
                                                     setContainerDetailsFor(
@@ -860,6 +898,25 @@ export default function RepositoriesIndex({
                                                 }
                                             />
                                         </div>
+                                        {repo.secret_scan &&
+                                            repo.secret_scan
+                                                .open_findings_count > 0 &&
+                                            !repo.block_merge_on_findings && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        recommendBlockMerge(
+                                                            repo,
+                                                        )
+                                                    }
+                                                    className="mt-1 flex items-center gap-1 text-[11px] text-yellow-500 hover:underline"
+                                                    title="Exposed credentials are the worst thing to let merge. Turn on Block merge for this repository?"
+                                                >
+                                                    <AlertTriangle className="size-3" />
+                                                    Secrets found — block
+                                                    merge is off
+                                                </button>
+                                            )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button

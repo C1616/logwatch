@@ -16,6 +16,7 @@ export interface SharedData {
     teams: Team[];
     version: string;
     update: Release | null;
+    unreadNotificationsCount: number;
     [key: string]: unknown;
 }
 

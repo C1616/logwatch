@@ -359,9 +359,20 @@ export default function CodeScansIndex({
     const projectSlug = props.currentProject?.slug || '';
     const base = `/${teamSlug}/${projectSlug}`;
 
-    const [repositoryFilter, setRepositoryFilter] = useState<string>('all');
+    // Lets the Connected Repositories page link straight into a filtered view (e.g. clicking
+    // "Secrets (4)" on a repo row) instead of just showing problems with no route into triage.
+    const initialParams =
+        typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search)
+            : null;
+
+    const [repositoryFilter, setRepositoryFilter] = useState<string>(
+        initialParams?.get('repository') ?? 'all',
+    );
     const [severityFilter, setSeverityFilter] = useState<string>('all');
-    const [categoryFilter, setCategoryFilter] = useState<string>('all');
+    const [categoryFilter, setCategoryFilter] = useState<string>(
+        initialParams?.get('category') ?? 'all',
+    );
     const [expandedScan, setExpandedScan] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState('findings');
 

@@ -324,7 +324,17 @@ export default function SupplyChainIndex({
     const projectSlug = props.currentProject?.slug || '';
     const base = `/${teamSlug}/${projectSlug}`;
 
-    const [repositoryFilter, setRepositoryFilter] = useState<string>('all');
+    // Lets the Connected Repositories page link straight into a filtered view (e.g. clicking
+    // "Supply chain (1)" on a repo row) instead of just showing problems with no route into triage.
+    const initialRepositoryFilter =
+        typeof window !== 'undefined'
+            ? (new URLSearchParams(window.location.search).get('repository') ??
+              'all')
+            : 'all';
+
+    const [repositoryFilter, setRepositoryFilter] = useState<string>(
+        initialRepositoryFilter,
+    );
     const [severityFilter, setSeverityFilter] = useState<string>('all');
     const [expandedScan, setExpandedScan] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState('vulnerabilities');

@@ -215,13 +215,16 @@ pub async fn scanned_within_days(connected_repository_id: i64, days: i64) -> lar
     Ok(false)
 }
 
-/// Open (open/confirmed/reopened) finding counts for every repository of a project, keyed by
-/// `connected_repository_id` — the consolidated "Findings" count the repositories table shows
-/// instead of making users check four separate scan summaries.
-pub async fn open_findings_counts(project_id: i64) -> laravel::Result<HashMap<i64, i64>> {
+/// Open (open/confirmed/reopened) finding counts for every repository of a project, broken down
+/// by source and keyed by `connected_repository_id` — the single source of truth both the
+/// per-scanner labels ("Code (3)", "Secrets (4)", ...) and the consolidated "Findings" column on
+/// the repositories table read, so the two can never disagree the way they would if one counted
+/// each scan's own raw (non-deduplicated, possibly-stale) result snapshot instead.
+pub async fn open_findings_breakdown(project_id: i64) -> laravel::Result<HashMap<i64, HashMap<String, i64>>> {
     #[derive(db::FromRow)]
     struct Row {
         connected_repository_id: i64,
+        source: String,
         count: i64,
     }
 
@@ -230,10 +233,27 @@ pub async fn open_findings_counts(project_id: i64) -> laravel::Result<HashMap<i6
             col("project_id").eq(project_id)
                 & (col("status").eq("open") | col("status").eq("confirmed") | col("status").eq("reopened")),
         )
-        .select([col("connected_repository_id").alias("connected_repository_id"), col("id").count().alias("count")])
-        .group_by([col("connected_repository_id")])
+        .select([
+            col("connected_repository_id").alias("connected_repository_id"),
+            col("source").alias("source"),
+            col("id").count().alias("count"),
+        ])
+        .group_by([col("connected_repository_id"), col("source")])
         .get::<Row>()
         .await?;
 
-    Ok(rows.into_iter().map(|row| (row.connected_repository_id, row.count)).collect())
+    let mut breakdown: HashMap<i64, HashMap<String, i64>> = HashMap::new();
+    for row in rows {
+        breakdown.entry(row.connected_repository_id).or_default().insert(row.source, row.count);
+    }
+
+    Ok(breakdown)
+}
+
+/// The total open-finding count per repository — just the per-source breakdown above, summed, so
+/// it's guaranteed to equal the sum of whatever per-scanner counts the UI shows next to it.
+pub async fn open_findings_counts(project_id: i64) -> laravel::Result<HashMap<i64, i64>> {
+    let breakdown = open_findings_breakdown(project_id).await?;
+
+    Ok(breakdown.into_iter().map(|(repository_id, by_source)| (repository_id, by_source.values().sum())).collect())
 }

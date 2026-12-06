@@ -24,7 +24,7 @@ fn github_installation_id(project: &Project) -> Option<String> {
     project.settings_value().get("github")?.get("installation_id")?.as_str().map(str::to_string)
 }
 
-async fn supply_chain_summary(connected_repository_id: i64) -> laravel::Result<Option<Value>> {
+async fn supply_chain_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
     let scan = SupplyChainScan::query()
         .filter(SupplyChainScan::connected_repository_id.eq(connected_repository_id))
         .latest(SupplyChainScan::id)
@@ -57,10 +57,11 @@ async fn supply_chain_summary(connected_repository_id: i64) -> laravel::Result<O
         "sbom_available": sbom_available,
         "license_risk_count": scan.license_risk_count,
         "licenses": licenses,
+        "open_findings_count": open_count,
     })))
 }
 
-async fn repo_scan_summary(connected_repository_id: i64) -> laravel::Result<Option<Value>> {
+async fn repo_scan_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
     let scan = RepoScan::query()
         .filter(RepoScan::connected_repository_id.eq(connected_repository_id))
         .latest(RepoScan::id)
@@ -85,10 +86,11 @@ async fn repo_scan_summary(connected_repository_id: i64) -> laravel::Result<Opti
         "error": scan.error,
         "scanned_at": scan.created_at,
         "findings": findings,
+        "open_findings_count": open_count,
     })))
 }
 
-async fn container_scan_summary(connected_repository_id: i64) -> laravel::Result<Option<Value>> {
+async fn container_scan_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
     let scan = ContainerScan::query()
         .filter(ContainerScan::connected_repository_id.eq(connected_repository_id))
         .latest(ContainerScan::id)
@@ -113,10 +115,11 @@ async fn container_scan_summary(connected_repository_id: i64) -> laravel::Result
         "error": scan.error,
         "scanned_at": scan.created_at,
         "findings": findings,
+        "open_findings_count": open_count,
     })))
 }
 
-async fn secret_scan_summary(connected_repository_id: i64) -> laravel::Result<Option<Value>> {
+async fn secret_scan_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
     let scan = SecretScan::query()
         .filter(SecretScan::connected_repository_id.eq(connected_repository_id))
         .latest(SecretScan::id)
@@ -140,10 +143,11 @@ async fn secret_scan_summary(connected_repository_id: i64) -> laravel::Result<Op
         "error": scan.error,
         "scanned_at": scan.created_at,
         "findings": findings,
+        "open_findings_count": open_count,
     })))
 }
 
-async fn codeql_scan_summary(connected_repository_id: i64) -> laravel::Result<Option<Value>> {
+async fn codeql_scan_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
     let scan = CodeqlScan::query()
         .filter(CodeqlScan::connected_repository_id.eq(connected_repository_id))
         .latest(CodeqlScan::id)
@@ -151,13 +155,6 @@ async fn codeql_scan_summary(connected_repository_id: i64) -> laravel::Result<Op
         .await?;
 
     let Some(scan) = scan else { return Ok(None) };
-
-    let findings_count = scan
-        .findings
-        .as_deref()
-        .and_then(|text| serde_json::from_str::<Value>(text).ok())
-        .and_then(|value| value.as_array().map(|array| array.len()))
-        .unwrap_or(0);
 
     Ok(Some(json!({
         "status": scan.status,
@@ -168,8 +165,46 @@ async fn codeql_scan_summary(connected_repository_id: i64) -> laravel::Result<Op
         "low": scan.low_count,
         "error": scan.error,
         "scanned_at": scan.created_at,
-        "findings_count": findings_count,
+        "open_findings_count": open_count,
     })))
+}
+
+/// One scan's status, as every `*_scan_summary` reports it — used to roll four separate scan
+/// types (plus CodeQL, folded into "code") up into one overall repository status.
+fn scan_status(scan: &Option<Value>) -> Option<&str> {
+    scan.as_ref().and_then(|scan| scan.get("status")).and_then(Value::as_str)
+}
+
+/// The repository's overall status: a real scan result instead of the permanent placeholder this
+/// used to show. Any scan currently running takes priority (so the row says "Scanning" rather
+/// than a stale verdict), then any failure, then whether there's anything open to act on.
+fn repository_status(
+    code_scan: &Option<Value>,
+    codeql_scan: &Option<Value>,
+    secret_scan: &Option<Value>,
+    supply_chain: &Option<Value>,
+    container_scan: &Option<Value>,
+    open_findings_count: i64,
+) -> &'static str {
+    let statuses = [scan_status(code_scan), scan_status(codeql_scan), scan_status(secret_scan), scan_status(supply_chain), scan_status(container_scan)];
+
+    if statuses.iter().any(|status| matches!(status, Some("queued") | Some("running"))) {
+        return "scanning";
+    }
+
+    if statuses.iter().any(|status| *status == Some("failed")) {
+        return "scan_failed";
+    }
+
+    if statuses.iter().all(Option::is_none) {
+        return "not_tested";
+    }
+
+    if open_findings_count > 0 {
+        "needs_attention"
+    } else {
+        "clean"
+    }
 }
 
 pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
@@ -189,29 +224,41 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         .get()
         .await?;
 
-    let findings_counts = repository_scan_service::open_findings_counts(project.id).await?;
+    let findings_breakdown = repository_scan_service::open_findings_breakdown(project.id).await?;
 
     let mut repositories: Vec<Value> = Vec::with_capacity(connected_repositories.len());
 
     for repo in connected_repositories {
-        let supply_chain = supply_chain_summary(repo.id).await?;
-        let code_scan = repo_scan_summary(repo.id).await?;
-        let container_scan = container_scan_summary(repo.id).await?;
-        let secret_scan = secret_scan_summary(repo.id).await?;
-        let codeql_scan = codeql_scan_summary(repo.id).await?;
+        let by_source = findings_breakdown.get(&repo.id);
+        let count_of = |source: &str| by_source.and_then(|map| map.get(source)).copied().unwrap_or(0);
+
+        // CodeQL's open findings count toward "Code", not a count of its own — it's presented as
+        // part of Code Scans (SAST), not a separate scanner, everywhere else in this UI.
+        let code_count = count_of("code_scan") + count_of("codeql");
+        let secret_count = count_of("secret_scan");
+        let supply_chain_count = count_of("supply_chain");
+        let container_count = count_of("container_scan");
+        let total_open_count = code_count + secret_count + supply_chain_count + container_count;
+
+        let supply_chain = supply_chain_summary(repo.id, supply_chain_count).await?;
+        let code_scan = repo_scan_summary(repo.id, code_count).await?;
+        let container_scan = container_scan_summary(repo.id, container_count).await?;
+        let secret_scan = secret_scan_summary(repo.id, secret_count).await?;
+        let codeql_scan = codeql_scan_summary(repo.id, code_count).await?;
         let rule_exceptions = rule_exceptions_summary(repo.id).await?;
         let last_scanned_at = repository_scan_service::last_scanned_at(repo.id).await?;
+
+        let status = repository_status(&code_scan, &codeql_scan, &secret_scan, &supply_chain, &container_scan, total_open_count);
 
         repositories.push(json!({
             "id": repo.id,
             "provider": repo.provider,
             "full_name": repo.full_name,
             "html_url": repo.html_url,
-            // Pentest scans (what the original app reads this from) aren't built yet.
-            "status": "not_tested",
+            "status": status,
             "last_tested_at": Value::Null,
             "last_scanned_at": last_scanned_at,
-            "open_findings_count": findings_counts.get(&repo.id).copied().unwrap_or(0),
+            "open_findings_count": total_open_count,
             "pr_reviews_enabled": repo.pr_reviews_enabled,
             "auto_patch_enabled": repo.auto_patch_enabled,
             "block_merge_on_findings": repo.block_merge_on_findings,
@@ -219,7 +266,7 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
             "auto_scan_daily": repo.auto_scan_daily,
             "auto_scan_weekly": repo.auto_scan_weekly,
             "production_facing": repo.production_facing,
-            // Auto-patch PRs, and every scan type below except supply_chain, are later modules.
+            // Auto-patch PRs are a later module.
             "auto_patch_prs": 0,
             "auto_patch_latest_url": Value::Null,
             "auto_patch_latest_error": Value::Null,
@@ -236,7 +283,6 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         "projects/repositories/index",
         props! {
             repositories,
-            openIssuesCount => 0,
             githubConnected => github_connected,
             githubInstallationId => installation_id,
             gitlabConfigured => false,
