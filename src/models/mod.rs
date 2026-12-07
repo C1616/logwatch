@@ -1,3 +1,4 @@
+mod asset;
 mod codeql_scan;
 mod connected_repository;
 mod container_scan;
@@ -21,6 +22,7 @@ mod team_invitation;
 mod threshold;
 mod user;
 
+pub use asset::Asset;
 pub use codeql_scan::CodeqlScan;
 pub use connected_repository::ConnectedRepository;
 pub use container_scan::ContainerScan;

@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod assets;
 pub mod code_scans;
 pub mod coming_soon;
 pub mod dashboard;

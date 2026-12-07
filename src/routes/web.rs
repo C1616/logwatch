@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin, code_scans, coming_soon, dashboard, findings, home, issues, notifications, onboarding, pr_reviews, projects,
+    admin, assets, code_scans, coming_soon, dashboard, findings, home, issues, notifications, onboarding, pr_reviews, projects,
     registrations, repositories, rule_exceptions, sessions, supply_chain, team_invitations, team_members, teams, thresholds,
 };
 use crate::http::middleware::{ensure_instance_operator, ensure_team_membership};
@@ -67,6 +67,11 @@ pub fn routes(route: &mut Router) {
             route.get("/dashboard", dashboard::project_show);
             route.get("/settings", projects::settings);
             route.get("/coming-soon", coming_soon::show);
+
+            route.get("/assets", assets::index);
+            route.post("/assets", assets::store);
+            route.patch("/assets/{asset}", assets::update);
+            route.delete("/assets/{asset}", assets::destroy);
 
             route.get("/repositories", repositories::index);
             route.get("/repositories/available", repositories::available);

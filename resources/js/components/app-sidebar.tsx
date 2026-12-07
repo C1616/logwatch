@@ -96,7 +96,7 @@ export function AppSidebar() {
     const platformNavItems: NavItem[] = [
         {
             title: 'Assets',
-            href: comingSoon('Assets'),
+            href: `/${teamSlug}/${projectSlug}/assets`,
             icon: Building2,
         },
         {
