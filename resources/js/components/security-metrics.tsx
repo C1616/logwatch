@@ -10,11 +10,7 @@ export type SecurityMetricsData = {
     has_data: boolean;
 };
 
-export function SecurityMetrics({
-    security,
-}: {
-    security?: SecurityMetricsData;
-}) {
+export function SecurityMetrics({ security }: { security?: SecurityMetricsData }) {
     if (!security) {
         return null;
     }
@@ -51,9 +47,7 @@ export function SecurityMetrics({
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
                 {tiles.map((tile) => (
                     <div key={tile.label}>
-                        <p className="text-2xl font-bold text-foreground">
-                            {tile.value}
-                        </p>
+                        <p className="text-2xl font-bold text-foreground">{tile.value}</p>
                         <p className="mt-1 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                             {tile.label}
                         </p>
@@ -62,8 +56,7 @@ export function SecurityMetrics({
             </div>
             {!security.has_data && (
                 <p className="mt-4 text-xs text-muted-foreground">
-                    Your security metrics appear here after your first pentest
-                    or PR security review.
+                    Your security metrics appear here after your first pentest or PR security review.
                 </p>
             )}
         </Card>

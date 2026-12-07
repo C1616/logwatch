@@ -1,25 +1,10 @@
 ﻿import { Head, Link, usePage } from '@inertiajs/react';
 import { Terminal, ArrowUpRight, XCircle, LayoutGrid } from 'lucide-react';
-import {
-    BarChart,
-    Bar,
-    ResponsiveContainer,
-    AreaChart,
-    Area,
-    Tooltip,
-    XAxis,
-} from 'recharts';
+import { BarChart, Bar, ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { monitoringQuery } from '@/lib/monitoring-query';
@@ -44,8 +29,7 @@ export default function CommandsIndex({
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     useLiveReload(currentProject?.id);
 
@@ -82,21 +66,15 @@ export default function CommandsIndex({
                                 </div>
                                 <div className="flex gap-4 text-[10px] font-bold tracking-tighter uppercase">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-red-500"></span>{' '}
-                                        Unsuccessful{' '}
+                                        <span className="h-2 w-2 rounded-full bg-red-500"></span> Unsuccessful{' '}
                                         <span className="ml-1 text-foreground">
-                                            {formatCompactNumber(
-                                                overview.failed,
-                                            )}
+                                            {formatCompactNumber(overview.failed)}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-muted-foreground"></span>{' '}
-                                        Successful{' '}
+                                        <span className="h-2 w-2 rounded-full bg-muted-foreground"></span> Successful{' '}
                                         <span className="ml-1 text-foreground">
-                                            {formatCompactNumber(
-                                                overview.success,
-                                            )}
+                                            {formatCompactNumber(overview.success)}
                                         </span>
                                     </div>
                                 </div>
@@ -107,54 +85,32 @@ export default function CommandsIndex({
                                         <XAxis dataKey="minute" hide />
                                         <Tooltip
                                             content={({ active, payload }) => {
-                                                if (
-                                                    active &&
-                                                    payload &&
-                                                    payload.length
-                                                ) {
+                                                if (active && payload && payload.length) {
                                                     return (
                                                         <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                             <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                                {
-                                                                    payload[0]
-                                                                        .payload
-                                                                        .minute
-                                                                }
+                                                                {payload[0].payload.minute}
                                                             </div>
                                                             <div className="grid gap-1">
-                                                                {payload.map(
-                                                                    (
-                                                                        entry: any,
-                                                                        index: number,
-                                                                    ) => (
+                                                                {payload.map((entry: any, index: number) => (
+                                                                    <div
+                                                                        key={index}
+                                                                        className="flex items-center gap-2"
+                                                                    >
                                                                         <div
-                                                                            key={
-                                                                                index
-                                                                            }
-                                                                            className="flex items-center gap-2"
-                                                                        >
-                                                                            <div
-                                                                                className="h-2 w-2 rounded-full"
-                                                                                style={{
-                                                                                    backgroundColor:
-                                                                                        entry.color,
-                                                                                }}
-                                                                            />
-                                                                            <span className="text-[10px] font-medium text-muted-foreground uppercase">
-                                                                                {
-                                                                                    entry.name
-                                                                                }
-
-                                                                                :
-                                                                            </span>
-                                                                            <span className="text-[10px] font-bold text-foreground">
-                                                                                {formatCompactNumber(
-                                                                                    entry.value,
-                                                                                )}
-                                                                            </span>
-                                                                        </div>
-                                                                    ),
-                                                                )}
+                                                                            className="h-2 w-2 rounded-full"
+                                                                            style={{
+                                                                                backgroundColor: entry.color,
+                                                                            }}
+                                                                        />
+                                                                        <span className="text-[10px] font-medium text-muted-foreground uppercase">
+                                                                            {entry.name}:
+                                                                        </span>
+                                                                        <span className="text-[10px] font-bold text-foreground">
+                                                                            {formatCompactNumber(entry.value)}
+                                                                        </span>
+                                                                    </div>
+                                                                ))}
                                                             </div>
                                                         </div>
                                                     );
@@ -188,9 +144,7 @@ export default function CommandsIndex({
                             <div className="mb-6 flex items-start justify-between">
                                 <div>
                                     <div className="text-3xl font-bold text-foreground">
-                                        {formatMicroSeconds(
-                                            overview.avg_duration,
-                                        )}
+                                        {formatMicroSeconds(overview.avg_duration)}
                                     </div>
                                 </div>
                             </div>
@@ -200,19 +154,11 @@ export default function CommandsIndex({
                                         <XAxis dataKey="minute" hide />
                                         <Tooltip
                                             content={({ active, payload }) => {
-                                                if (
-                                                    active &&
-                                                    payload &&
-                                                    payload.length
-                                                ) {
+                                                if (active && payload && payload.length) {
                                                     return (
                                                         <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                             <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                                {
-                                                                    payload[0]
-                                                                        .payload
-                                                                        .minute
-                                                                }
+                                                                {payload[0].payload.minute}
                                                             </div>
                                                             <div className="flex items-center gap-2">
                                                                 <div className="h-2 w-2 rounded-full bg-orange-500" />
@@ -220,10 +166,7 @@ export default function CommandsIndex({
                                                                     Calls:
                                                                 </span>
                                                                 <span className="text-[10px] font-bold text-foreground">
-                                                                    {formatCompactNumber(
-                                                                        payload[0]
-                                                                            .value,
-                                                                    )}
+                                                                    {formatCompactNumber(payload[0].value)}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -264,24 +207,12 @@ export default function CommandsIndex({
                                 <Table>
                                     <TableHeader className="bg-muted/30">
                                         <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
-                                            <TableHead className="pl-6">
-                                                Command
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Success
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Failed
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Total
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Avg
-                                            </TableHead>
-                                            <TableHead className="pr-6 text-right">
-                                                P95
-                                            </TableHead>
+                                            <TableHead className="pl-6">Command</TableHead>
+                                            <TableHead className="text-right">Success</TableHead>
+                                            <TableHead className="text-right">Failed</TableHead>
+                                            <TableHead className="text-right">Total</TableHead>
+                                            <TableHead className="text-right">Avg</TableHead>
+                                            <TableHead className="pr-6 text-right">P95</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -291,60 +222,38 @@ export default function CommandsIndex({
                                                 className="group border-border transition-colors hover:bg-muted/30"
                                             >
                                                 <TableCell className="pl-6">
-                                                    <Link
-                                                        href={commandDetailsHref(
-                                                            cmd.hash,
-                                                        )}
-                                                    >
+                                                    <Link href={commandDetailsHref(cmd.hash)}>
                                                         <div className="flex cursor-pointer items-center gap-2 transition-opacity hover:opacity-80">
                                                             <Terminal className="h-3 w-3 text-muted-foreground/50" />
                                                             <span className="font-mono text-xs text-foreground/90">
-                                                                {
-                                                                    cmd.command_name
-                                                                }
+                                                                {cmd.command_name}
                                                             </span>
                                                         </div>
                                                     </Link>
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs text-foreground/60">
-                                                    {formatCompactNumber(
-                                                        cmd.success_count || 0,
-                                                    )}
+                                                    {formatCompactNumber(cmd.success_count || 0)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-red-500">
                                                     {cmd.failed_count > 0 ? (
                                                         <div className="flex items-center justify-end gap-1.5">
                                                             <XCircle className="h-3 w-3" />
-                                                            {formatCompactNumber(
-                                                                cmd.failed_count,
-                                                            )}
+                                                            {formatCompactNumber(cmd.failed_count)}
                                                         </div>
                                                     ) : (
                                                         '0'
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-foreground">
-                                                    {formatCompactNumber(
-                                                        cmd.total || 0,
-                                                    )}
+                                                    {formatCompactNumber(cmd.total || 0)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                                    {formatMicroSeconds(
-                                                        cmd.avg_duration,
-                                                    )}
+                                                    {formatMicroSeconds(cmd.avg_duration)}
                                                 </TableCell>
                                                 <TableCell className="pr-6 text-right font-mono text-xs font-bold text-foreground">
                                                     <div className="flex items-center justify-end gap-2">
-                                                        <span>
-                                                            {formatMicroSeconds(
-                                                                cmd.p95_duration,
-                                                            )}
-                                                        </span>
-                                                        <Link
-                                                            href={commandDetailsHref(
-                                                                cmd.hash,
-                                                            )}
-                                                        >
+                                                        <span>{formatMicroSeconds(cmd.p95_duration)}</span>
+                                                        <Link href={commandDetailsHref(cmd.hash)}>
                                                             <div className="cursor-pointer rounded border border-border bg-muted p-1 transition-all group-hover:border-border">
                                                                 <ArrowUpRight className="h-3 w-3" />
                                                             </div>
@@ -355,10 +264,7 @@ export default function CommandsIndex({
                                         ))}
                                     </TableBody>
                                 </Table>
-                                <Pagination
-                                    links={commands.links}
-                                    meta={commands}
-                                />
+                                <Pagination links={commands.links} meta={commands} />
                             </>
                         ) : (
                             <div className="p-12">
@@ -376,9 +282,4 @@ export default function CommandsIndex({
     );
 }
 
-CommandsIndex.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Commands', href: '#' }]}
-    />
-);
+CommandsIndex.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Commands', href: '#' }]} />;

@@ -10,11 +10,7 @@ export default function ConfirmPassword() {
         <>
             <Head title="Confirm password" />
 
-            <Form
-                action="/user/confirm-password"
-                method="post"
-                resetOnSuccess={['password']}
-            >
+            <Form action="/user/confirm-password" method="post" resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
@@ -31,11 +27,7 @@ export default function ConfirmPassword() {
                         </div>
 
                         <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
+                            <Button className="w-full" disabled={processing} data-test="confirm-password-button">
                                 {processing && <Spinner />}
                                 Confirm password
                             </Button>
@@ -49,6 +41,5 @@ export default function ConfirmPassword() {
 
 ConfirmPassword.layout = {
     title: 'Confirm your password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+    description: 'This is a secure area of the application. Please confirm your password before continuing.',
 };

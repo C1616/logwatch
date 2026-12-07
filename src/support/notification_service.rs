@@ -60,8 +60,15 @@ impl NotificationPreferences {
             return false;
         }
 
-        let Some(threshold_index) = SEVERITY_ORDER.iter().position(|level| *level == self.email_severity_threshold) else { return true };
-        let Some(severity_index) = SEVERITY_ORDER.iter().position(|level| *level == severity) else { return true };
+        let Some(threshold_index) = SEVERITY_ORDER
+            .iter()
+            .position(|level| *level == self.email_severity_threshold)
+        else {
+            return true;
+        };
+        let Some(severity_index) = SEVERITY_ORDER.iter().position(|level| *level == severity) else {
+            return true;
+        };
 
         severity_index <= threshold_index
     }
@@ -70,7 +77,9 @@ impl NotificationPreferences {
     /// sites just supply a kind/severity and never need to know the gating rule themselves.
     fn should_email(&self, kind: &str, severity: Option<&str>) -> bool {
         match kind {
-            "finding_critical" | "finding_reopened" | "finding_fixed" | "pr_review_failed" => self.email_for_severity(severity),
+            "finding_critical" | "finding_reopened" | "finding_fixed" | "pr_review_failed" => {
+                self.email_for_severity(severity)
+            }
             "finding_assigned" => self.email_assignments,
             "scan_failed" => self.email_scan_failures,
             "scan_completed" => self.email_scan_completion,
@@ -95,8 +104,15 @@ pub struct NotifyInput<'a> {
     pub related_id: Option<i64>,
 }
 
-async fn already_notified(user_id: i64, kind: &str, related_type: Option<&str>, related_id: Option<i64>) -> laravel::Result<bool> {
-    let (Some(related_type), Some(related_id)) = (related_type, related_id) else { return Ok(false) };
+async fn already_notified(
+    user_id: i64,
+    kind: &str,
+    related_type: Option<&str>,
+    related_id: Option<i64>,
+) -> laravel::Result<bool> {
+    let (Some(related_type), Some(related_id)) = (related_type, related_id) else {
+        return Ok(false);
+    };
 
     Notification::query()
         .filter(
@@ -109,7 +125,12 @@ async fn already_notified(user_id: i64, kind: &str, related_type: Option<&str>, 
         .await
 }
 
-async fn notify_one(user: &User, team: &Team, project: Option<&Project>, input: &NotifyInput<'_>) -> laravel::Result<()> {
+async fn notify_one(
+    user: &User,
+    team: &Team,
+    project: Option<&Project>,
+    input: &NotifyInput<'_>,
+) -> laravel::Result<()> {
     if already_notified(user.id, input.kind, input.related_type, input.related_id).await? {
         return Ok(());
     }
@@ -135,7 +156,9 @@ async fn notify_one(user: &User, team: &Team, project: Option<&Project>, input: 
             text.push_str(&format!("\n\nView it in Logwatch:\n{url}"));
         }
 
-        let _ = mail::to(&user.email).send(Message::new().subject(input.title.clone()).text(text)).await;
+        let _ = mail::to(&user.email)
+            .send(Message::new().subject(input.title.clone()).text(text))
+            .await;
     }
 
     Ok(())
@@ -144,7 +167,9 @@ async fn notify_one(user: &User, team: &Team, project: Option<&Project>, input: 
 /// Notifies every member of the project's team — the default for team-wide security events
 /// (a new critical finding, a failed scan, a failed PR review) that anyone on the team should see.
 pub async fn notify_team(project: &Project, input: NotifyInput<'_>) -> laravel::Result<()> {
-    let Some(team) = Team::find(project.team_id).await? else { return Ok(()) };
+    let Some(team) = Team::find(project.team_id).await? else {
+        return Ok(());
+    };
     let members = team.members().joined().get().await?;
 
     for member in members {
@@ -157,8 +182,12 @@ pub async fn notify_team(project: &Project, input: NotifyInput<'_>) -> laravel::
 /// Notifies exactly one user — used for assignment-specific events, where only the assignee (not
 /// the whole team) needs to know.
 pub async fn notify_user(user_id: i64, project: &Project, input: NotifyInput<'_>) -> laravel::Result<()> {
-    let Some(user) = User::find(user_id).await? else { return Ok(()) };
-    let Some(team) = Team::find(project.team_id).await? else { return Ok(()) };
+    let Some(user) = User::find(user_id).await? else {
+        return Ok(());
+    };
+    let Some(team) = Team::find(project.team_id).await? else {
+        return Ok(());
+    };
 
     notify_one(&user, &team, Some(project), &input).await
 }
@@ -168,11 +197,26 @@ pub async fn notify_user(user_id: i64, project: &Project, input: NotifyInput<'_>
 /// same project/team lookup and notification shape. `related_id` should be the scan row's own id,
 /// not the repository's, so a repository that fails scan after scan still gets a fresh alert each
 /// time rather than being deduplicated against its first-ever failure.
-pub async fn notify_scan_failed(project_id: i64, scanner_label: &str, repository_name: &str, scan_id: i64, error: &str) {
-    let Ok(Some(project)) = Project::find(project_id).await else { return };
-    let Ok(Some(team)) = Team::find(project.team_id).await else { return };
+pub async fn notify_scan_failed(
+    project_id: i64,
+    scanner_label: &str,
+    repository_name: &str,
+    scan_id: i64,
+    error: &str,
+) {
+    let Ok(Some(project)) = Project::find(project_id).await else {
+        return;
+    };
+    let Ok(Some(team)) = Team::find(project.team_id).await else {
+        return;
+    };
 
-    let url = format!("{}/{}/{}/repositories", laravel::config().app.url, team.slug, project.slug);
+    let url = format!(
+        "{}/{}/{}/repositories",
+        laravel::config().app.url,
+        team.slug,
+        project.slug
+    );
 
     let _ = notify_team(
         &project,

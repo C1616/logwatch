@@ -1,10 +1,5 @@
 import { Link } from '@inertiajs/react';
-import {
-    ChevronLeft,
-    ChevronRight,
-    ChevronsLeft,
-    ChevronsRight,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 /**
  * `meta` is the Laravel paginator. Its navigation URLs live on the paginator
@@ -17,34 +12,21 @@ export function Pagination({ meta }: { links?: any; meta: any }) {
         return null;
     }
 
-    const numberedLinks = (meta.links || []).filter(
-        (l: any) => !isNaN(Number(l.label)),
-    );
+    const numberedLinks = (meta.links || []).filter((l: any) => !isNaN(Number(l.label)));
 
     const arrow = (url: string | null, icon: React.ReactNode, key: string) => {
-        const className =
-            'rounded p-1.5 transition-colors hover:bg-white/10 flex items-center justify-center';
+        const className = 'rounded p-1.5 transition-colors hover:bg-white/10 flex items-center justify-center';
 
         if (!url) {
             return (
-                <span
-                    key={key}
-                    className={`${className} cursor-not-allowed opacity-30`}
-                    aria-disabled="true"
-                >
+                <span key={key} className={`${className} cursor-not-allowed opacity-30`} aria-disabled="true">
                     {icon}
                 </span>
             );
         }
 
         return (
-            <Link
-                key={key}
-                href={url}
-                preserveScroll
-                preserveState
-                className={className}
-            >
+            <Link key={key} href={url} preserveScroll preserveState className={className}>
                 {icon}
             </Link>
         );
@@ -57,16 +39,8 @@ export function Pagination({ meta }: { links?: any; meta: any }) {
             </div>
 
             <div className="flex items-center gap-1">
-                {arrow(
-                    meta.first_page_url,
-                    <ChevronsLeft className="h-4 w-4" />,
-                    'first',
-                )}
-                {arrow(
-                    meta.prev_page_url,
-                    <ChevronLeft className="h-4 w-4" />,
-                    'prev',
-                )}
+                {arrow(meta.first_page_url, <ChevronsLeft className="h-4 w-4" />, 'first')}
+                {arrow(meta.prev_page_url, <ChevronLeft className="h-4 w-4" />, 'prev')}
 
                 <div className="mx-2 flex items-center gap-1">
                     {numberedLinks.map((link: any) => (
@@ -82,16 +56,8 @@ export function Pagination({ meta }: { links?: any; meta: any }) {
                     ))}
                 </div>
 
-                {arrow(
-                    meta.next_page_url,
-                    <ChevronRight className="h-4 w-4" />,
-                    'next',
-                )}
-                {arrow(
-                    meta.last_page_url,
-                    <ChevronsRight className="h-4 w-4" />,
-                    'last',
-                )}
+                {arrow(meta.next_page_url, <ChevronRight className="h-4 w-4" />, 'next')}
+                {arrow(meta.last_page_url, <ChevronsRight className="h-4 w-4" />, 'last')}
             </div>
         </div>
     );

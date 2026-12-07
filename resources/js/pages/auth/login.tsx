@@ -14,11 +14,7 @@ type Props = {
     canRegister: boolean;
 };
 
-export default function Login({
-    status,
-    canResetPassword,
-    canRegister,
-}: Props) {
+export default function Login({ status, canResetPassword, canRegister }: Props) {
     return (
         <>
             <Head title="Log in" />
@@ -37,12 +33,7 @@ export default function Login({
                 </div>
             )}
 
-            <Form
-                action="/login"
-                method="post"
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-4"
-            >
+            <Form action="/login" method="post" resetOnSuccess={['password']} className="flex flex-col gap-4">
                 {({ processing, errors }) => (
                     <>
                         <div className="space-y-1">
@@ -91,15 +82,8 @@ export default function Login({
                         </div>
 
                         <div className="flex items-center gap-2 pt-1">
-                            <Checkbox
-                                id="remember"
-                                name="remember"
-                                tabIndex={3}
-                            />
-                            <Label
-                                htmlFor="remember"
-                                className="text-xs text-muted-foreground"
-                            >
+                            <Checkbox id="remember" name="remember" tabIndex={3} />
+                            <Label htmlFor="remember" className="text-xs text-muted-foreground">
                                 Keep me signed in
                             </Label>
                         </div>
@@ -127,11 +111,7 @@ export default function Login({
                 <span className="h-px flex-1 bg-border" />
             </div>
 
-            <Button
-                variant="outline"
-                className="h-11 w-full gap-2 rounded-lg"
-                disabled
-            >
+            <Button variant="outline" className="h-11 w-full gap-2 rounded-lg" disabled>
                 <Chrome className="size-4" />
                 Continue with Google
             </Button>
@@ -139,20 +119,13 @@ export default function Login({
             {canRegister && (
                 <p className="mt-7 text-center text-xs text-muted-foreground">
                     New to Logwatch?{' '}
-                    <Link
-                        href="/register"
-                        className="font-semibold text-foreground hover:text-muted-foreground"
-                    >
+                    <Link href="/register" className="font-semibold text-foreground hover:text-muted-foreground">
                         Create an account
                     </Link>
                 </p>
             )}
 
-            {status && (
-                <div className="mt-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            {status && <div className="mt-4 text-center text-sm font-medium text-green-600">{status}</div>}
         </>
     );
 }

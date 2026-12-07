@@ -13,12 +13,8 @@ export default function DashboardPlaceholder() {
         <>
             <Head title="Dashboard" />
             <div className="p-8">
-                <h1 className="text-2xl font-semibold text-foreground">
-                    Welcome, {props.auth.user?.name}
-                </h1>
-                <p className="mt-2 text-muted-foreground">
-                    Current team: {props.currentTeam?.name ?? 'none'}
-                </p>
+                <h1 className="text-2xl font-semibold text-foreground">Welcome, {props.auth.user?.name}</h1>
+                <p className="mt-2 text-muted-foreground">Current team: {props.currentTeam?.name ?? 'none'}</p>
             </div>
         </>
     );

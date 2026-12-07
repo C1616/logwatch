@@ -1,24 +1,8 @@
 ﻿import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Bell,
-    ArrowUpRight,
-    Mail,
-    MessageSquare,
-    Smartphone,
-    Globe,
-    XCircle,
-    Send,
-} from 'lucide-react';
+import { Bell, ArrowUpRight, Mail, MessageSquare, Smartphone, Globe, XCircle, Send } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { monitoringQuery } from '@/lib/monitoring-query';
@@ -39,8 +23,7 @@ export default function NotificationsIndex({
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     useLiveReload(currentProject?.id);
 
@@ -79,10 +62,7 @@ export default function NotificationsIndex({
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 font-bold text-foreground">
                         <Send className="h-4 w-4 text-muted-foreground" />
-                        <span>
-                            {formatCompactNumber(notifications.total || 0)}{' '}
-                            Notification Types
-                        </span>
+                        <span>{formatCompactNumber(notifications.total || 0)} Notification Types</span>
                     </div>
                 </div>
 
@@ -117,16 +97,10 @@ export default function NotificationsIndex({
                                             className="group border-border transition-colors hover:bg-muted/30"
                                         >
                                             <TableCell className="pl-6">
-                                                <Link
-                                                    href={notificationDetailsHref(
-                                                        notif.hash,
-                                                    )}
-                                                >
+                                                <Link href={notificationDetailsHref(notif.hash)}>
                                                     <div className="flex cursor-pointer flex-col gap-0.5">
                                                         <span className="max-w-md truncate font-mono text-xs text-foreground/90 transition-colors group-hover:text-foreground">
-                                                            {
-                                                                notif.notification_class
-                                                            }
+                                                            {notif.notification_class}
                                                         </span>
                                                         <span className="text-[10px] tracking-tighter text-muted-foreground uppercase">
                                                             APP\NOTIFICATIONS
@@ -137,9 +111,7 @@ export default function NotificationsIndex({
                                             <TableCell>
                                                 <div className="flex items-center gap-2">
                                                     <div className="rounded bg-muted p-1 text-muted-foreground">
-                                                        {getChannelIcon(
-                                                            notif.channel,
-                                                        )}
+                                                        {getChannelIcon(notif.channel)}
                                                     </div>
                                                     <span className="text-[10px] font-bold text-foreground/70 uppercase">
                                                         {notif.channel}
@@ -147,33 +119,23 @@ export default function NotificationsIndex({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-center font-mono text-xs font-bold text-emerald-500">
-                                                {formatCompactNumber(
-                                                    notif.sent_count,
-                                                )}
+                                                {formatCompactNumber(notif.sent_count)}
                                             </TableCell>
                                             <TableCell className="text-center font-mono text-xs font-bold text-red-500">
                                                 {notif.failed_count > 0 ? (
                                                     <div className="flex items-center justify-center gap-1.5">
                                                         <XCircle className="h-3 w-3" />
-                                                        {formatCompactNumber(
-                                                            notif.failed_count,
-                                                        )}
+                                                        {formatCompactNumber(notif.failed_count)}
                                                     </div>
                                                 ) : (
                                                     '0'
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-center font-mono text-xs font-bold text-foreground">
-                                                {formatCompactNumber(
-                                                    notif.total,
-                                                )}
+                                                {formatCompactNumber(notif.total)}
                                             </TableCell>
                                             <TableCell className="pr-6">
-                                                <Link
-                                                    href={notificationDetailsHref(
-                                                        notif.hash,
-                                                    )}
-                                                >
+                                                <Link href={notificationDetailsHref(notif.hash)}>
                                                     <div className="cursor-pointer rounded border border-border bg-muted p-1 transition-all group-hover:border-border">
                                                         <ArrowUpRight className="h-3 w-3" />
                                                     </div>
@@ -183,10 +145,7 @@ export default function NotificationsIndex({
                                     ))}
                                 </TableBody>
                             </Table>
-                            <Pagination
-                                links={notifications.links}
-                                meta={notifications}
-                            />
+                            <Pagination links={notifications.links} meta={notifications} />
                         </>
                     ) : (
                         <div className="p-12">
@@ -204,8 +163,5 @@ export default function NotificationsIndex({
 }
 
 NotificationsIndex.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Notifications', href: '#' }]}
-    />
+    <AppLayout children={page} breadcrumbs={[{ title: 'Notifications', href: '#' }]} />
 );

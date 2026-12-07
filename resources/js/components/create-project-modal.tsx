@@ -15,13 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function CreateProjectModal({ children }: PropsWithChildren) {
     const { props }: any = usePage();
@@ -35,14 +29,11 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         url: '',
-        team_id:
-            currentTeam?.id?.toString() || (teams[0]?.id?.toString() ?? ''),
+        team_id: currentTeam?.id?.toString() || (teams[0]?.id?.toString() ?? ''),
         logo: null as File | null,
     });
 
-    const selectedTeamSlug =
-        teams.find((t: any) => t.id.toString() === data.team_id)?.slug ||
-        currentTeam?.slug;
+    const selectedTeamSlug = teams.find((t: any) => t.id.toString() === data.team_id)?.slug || currentTeam?.slug;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -86,12 +77,7 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                         <div className="space-y-6">
                             {/* Simple Logo Upload */}
                             <div className="flex items-center gap-4">
-                                <div
-                                    className="relative cursor-pointer"
-                                    onClick={() =>
-                                        fileInputRef.current?.click()
-                                    }
-                                >
+                                <div className="relative cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                                     <div className="flex size-14 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted transition-all hover:border-border">
                                         {previewUrl ? (
                                             <img
@@ -105,15 +91,11 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                                     </div>
                                 </div>
                                 <div className="flex-1">
-                                    <h4 className="text-sm font-medium text-foreground/90">
-                                        Icon
-                                    </h4>
+                                    <h4 className="text-sm font-medium text-foreground/90">Icon</h4>
                                     <button
                                         type="button"
                                         className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
-                                        onClick={() =>
-                                            fileInputRef.current?.click()
-                                        }
+                                        onClick={() => fileInputRef.current?.click()}
                                     >
                                         Upload application logo
                                     </button>
@@ -130,15 +112,8 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                             <div className="space-y-4">
                                 {/* Workspace Selection */}
                                 <div className="space-y-2">
-                                    <Label className="text-xs font-medium text-foreground/50">
-                                        Workspace
-                                    </Label>
-                                    <Select
-                                        value={data.team_id}
-                                        onValueChange={(val) =>
-                                            setData('team_id', val)
-                                        }
-                                    >
+                                    <Label className="text-xs font-medium text-foreground/50">Workspace</Label>
+                                    <Select value={data.team_id} onValueChange={(val) => setData('team_id', val)}>
                                         <SelectTrigger className="h-10 rounded-lg border-border bg-muted/30 focus:ring-0">
                                             <SelectValue placeholder="Select a workspace" />
                                         </SelectTrigger>
@@ -149,9 +124,7 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                                                     value={team.id.toString()}
                                                     className="cursor-pointer"
                                                 >
-                                                    <span className="text-sm">
-                                                        {team.name}
-                                                    </span>
+                                                    <span className="text-sm">{team.name}</span>
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -160,18 +133,13 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label
-                                        htmlFor="name"
-                                        className="text-xs font-medium text-foreground/50"
-                                    >
+                                    <Label htmlFor="name" className="text-xs font-medium text-foreground/50">
                                         Name
                                     </Label>
                                     <Input
                                         id="name"
                                         value={data.name}
-                                        onChange={(e) =>
-                                            setData('name', e.target.value)
-                                        }
+                                        onChange={(e) => setData('name', e.target.value)}
                                         placeholder="Application name"
                                         className="h-10 rounded-lg border-border bg-muted/30 font-medium focus:border-border focus:ring-0"
                                         required
@@ -180,19 +148,14 @@ export default function CreateProjectModal({ children }: PropsWithChildren) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label
-                                        htmlFor="url"
-                                        className="text-xs font-medium text-foreground/50"
-                                    >
+                                    <Label htmlFor="url" className="text-xs font-medium text-foreground/50">
                                         URL (Optional)
                                     </Label>
                                     <Input
                                         id="url"
                                         type="url"
                                         value={data.url}
-                                        onChange={(e) =>
-                                            setData('url', e.target.value)
-                                        }
+                                        onChange={(e) => setData('url', e.target.value)}
                                         placeholder="https://app.xlog.com"
                                         className="h-10 rounded-lg border-border bg-muted/30 focus:border-border focus:ring-0"
                                     />

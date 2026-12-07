@@ -2,33 +2,16 @@
 import { ArrowUpRight, Bell } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { show as showRecord } from '@/routes/records';
 
-export default function NotificationShow({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function NotificationShow({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
-    const notificationClass =
-        meta?.notification_class || 'Unknown Notification';
+    const notificationClass = meta?.notification_class || 'Unknown Notification';
     const channel = meta?.channel || 'UNKNOWN';
     const recordHref = (record: number) =>
         showRecord.url(
@@ -91,9 +74,7 @@ export default function NotificationShow({
                                     className="group border-border transition-colors hover:bg-muted/30"
                                 >
                                     <TableCell className="font-mono text-xs text-muted-foreground">
-                                        {new Date(
-                                            record.created_at,
-                                        ).toLocaleString()}
+                                        {new Date(record.created_at).toLocaleString()}
                                     </TableCell>
                                     <TableCell>
                                         <Badge

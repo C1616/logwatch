@@ -16,10 +16,12 @@ impl SendTeamInvitation {
 
         mail::to(&self.email)
             .send(
-                Message::new().subject(format!("You've been invited to join {}", self.team_name)).text(format!(
-                    "You've been invited to join {} as {}.\n\nAccept the invitation:\n{}",
-                    self.team_name, self.role_label, accept_url
-                )),
+                Message::new()
+                    .subject(format!("You've been invited to join {}", self.team_name))
+                    .text(format!(
+                        "You've been invited to join {} as {}.\n\nAccept the invitation:\n{}",
+                        self.team_name, self.role_label, accept_url
+                    )),
             )
             .await?;
 

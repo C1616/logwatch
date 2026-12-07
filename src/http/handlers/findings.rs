@@ -25,8 +25,11 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     laravel::abort_unless(finding.project_id == project.id, 404)?;
 
-    let accepted_until =
-        form.accepted_until_days.present().copied().map(|days| days.map(|days| laravel::now().plus(days.days()).timestamp()));
+    let accepted_until = form
+        .accepted_until_days
+        .present()
+        .copied()
+        .map(|days| days.map(|days| laravel::now().plus(days.days()).timestamp()));
 
     finding_service::update_finding(
         finding,

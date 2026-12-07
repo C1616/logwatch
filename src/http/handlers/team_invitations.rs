@@ -22,10 +22,18 @@ pub async fn store(
     Valid(form): Valid<CreateInvitation>,
 ) -> laravel::Result<Redirect> {
     let role = user.team_role(&team).await?;
-    laravel::abort_unless(role.is_some_and(|role| role.has_permission(TeamPermission::CreateInvitation)), 403)?;
+    laravel::abort_unless(
+        role.is_some_and(|role| role.has_permission(TeamPermission::CreateInvitation)),
+        403,
+    )?;
 
-    let is_member =
-        team.members().joined().get().await?.iter().any(|member| member.email.eq_ignore_ascii_case(&form.email));
+    let is_member = team
+        .members()
+        .joined()
+        .get()
+        .await?
+        .iter()
+        .any(|member| member.email.eq_ignore_ascii_case(&form.email));
     laravel::abort_if(is_member, 422)?;
 
     let has_pending_invitation = team
@@ -68,9 +76,15 @@ pub async fn destroy(
     laravel::abort_unless(invitation.team_id == team.id, 404)?;
 
     let role = user.team_role(&team).await?;
-    laravel::abort_unless(role.is_some_and(|role| role.has_permission(TeamPermission::CancelInvitation)), 403)?;
+    laravel::abort_unless(
+        role.is_some_and(|role| role.has_permission(TeamPermission::CancelInvitation)),
+        403,
+    )?;
 
-    TeamInvitation::query().filter(TeamInvitation::id.eq(invitation.id)).delete().await?;
+    TeamInvitation::query()
+        .filter(TeamInvitation::id.eq(invitation.id))
+        .delete()
+        .await?;
 
     Ok(Redirect::to(format!("/settings/teams/{}", team.slug)))
 }

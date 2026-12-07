@@ -26,10 +26,19 @@ pub struct Setup {
 pub async fn for_project(project: &Project, team: &Team) -> laravel::Result<Setup> {
     let base = format!("/{}/{}", team.slug, project.slug);
 
-    let has_repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project.id)).exists().await?;
-    let has_pr_reviews = PrReview::query().filter(PrReview::project_id.eq(project.id)).exists().await?;
+    let has_repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project.id))
+        .exists()
+        .await?;
+    let has_pr_reviews = PrReview::query()
+        .filter(PrReview::project_id.eq(project.id))
+        .exists()
+        .await?;
     let member_count = team.members().joined().get().await?.len();
-    let has_invitations = TeamInvitation::query().filter(TeamInvitation::team_id.eq(team.id)).exists().await?;
+    let has_invitations = TeamInvitation::query()
+        .filter(TeamInvitation::team_id.eq(team.id))
+        .exists()
+        .await?;
 
     let steps = vec![
         SetupStep {
@@ -93,5 +102,9 @@ pub async fn for_project(project: &Project, team: &Team) -> laravel::Result<Setu
     let completed = steps.iter().filter(|step| step.done).count();
     let total = steps.len();
 
-    Ok(Setup { steps, completed, total })
+    Ok(Setup {
+        steps,
+        completed,
+        total,
+    })
 }

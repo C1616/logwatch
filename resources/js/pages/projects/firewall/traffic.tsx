@@ -22,14 +22,7 @@ const Sparkline = ({ data, color }: { data: number[]; color: string }) => (
     <div className="h-6 w-16">
         <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data.map((v) => ({ v }))}>
-                <Area
-                    type="monotone"
-                    dataKey="v"
-                    stroke={color}
-                    fill={color}
-                    fillOpacity={0.1}
-                    strokeWidth={1.5}
-                />
+                <Area type="monotone" dataKey="v" stroke={color} fill={color} fillOpacity={0.1} strokeWidth={1.5} />
             </AreaChart>
         </ResponsiveContainer>
     </div>
@@ -90,9 +83,7 @@ const StatCard = ({
                         </div>
                     ))
                 ) : (
-                    <div className="p-8 text-center text-xs font-medium text-muted-foreground">
-                        No data available
-                    </div>
+                    <div className="p-8 text-center text-xs font-medium text-muted-foreground">No data available</div>
                 )}
             </div>
         </CardContent>
@@ -116,8 +107,7 @@ export default function FirewallTraffic({
 }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
     const currentProject = props.currentProject || props.current_project;
 
     useLiveReload(currentProject?.id);
@@ -183,42 +173,12 @@ export default function FirewallTraffic({
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <StatCard
-                        title="Top IPs"
-                        icon={Globe}
-                        items={topIps}
-                        onBlock={blockIp}
-                    />
-                    <StatCard
-                        title="Top Countries"
-                        icon={MapPin}
-                        items={topCountries}
-                        color="#10b981"
-                    />
-                    <StatCard
-                        title="Top Actions"
-                        icon={Shield}
-                        items={topActions}
-                        color="#ef4444"
-                    />
-                    <StatCard
-                        title="Top Methods"
-                        icon={Code}
-                        items={topMethods}
-                        color="#8b5cf6"
-                    />
-                    <StatCard
-                        title="Top User Agents"
-                        icon={User}
-                        items={topUserAgents}
-                        color="#f59e0b"
-                    />
-                    <StatCard
-                        title="Top Request Paths"
-                        icon={Terminal}
-                        items={topPaths}
-                        color="#64748b"
-                    />
+                    <StatCard title="Top IPs" icon={Globe} items={topIps} onBlock={blockIp} />
+                    <StatCard title="Top Countries" icon={MapPin} items={topCountries} color="#10b981" />
+                    <StatCard title="Top Actions" icon={Shield} items={topActions} color="#ef4444" />
+                    <StatCard title="Top Methods" icon={Code} items={topMethods} color="#8b5cf6" />
+                    <StatCard title="Top User Agents" icon={User} items={topUserAgents} color="#f59e0b" />
+                    <StatCard title="Top Request Paths" icon={Terminal} items={topPaths} color="#64748b" />
                 </div>
             </div>
         </div>

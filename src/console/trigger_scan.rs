@@ -18,11 +18,18 @@ async fn trigger_scan(repository_id: i64, console: &mut Console) -> laravel::Res
         return Ok(1);
     };
 
-    let scan =
-        create!(SupplyChainScan { project: &project, repository: &repository, status: "queued".to_string(), triggered_by: "manual".to_string() })
-            .await?;
+    let scan = create!(SupplyChainScan {
+        project: &project,
+        repository: &repository,
+        status: "queued".to_string(),
+        triggered_by: "manual".to_string()
+    })
+    .await?;
 
-    console.info(format!("Queued supply chain scan {} for {}", scan.id, repository.full_name));
+    console.info(format!(
+        "Queued supply chain scan {} for {}",
+        scan.id, repository.full_name
+    ));
 
     RunSupplyChainScan { scan }.dispatch().await?;
 

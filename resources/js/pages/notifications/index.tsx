@@ -6,13 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type NotificationRow = {
     id: number;
@@ -55,11 +49,7 @@ export default function NotificationsIndex({
     const [preferences, setPreferences] = useState(initialPreferences);
 
     const openNotification = (notification: NotificationRow) => {
-        router.post(
-            `/alerts/${notification.id}/read`,
-            {},
-            { preserveScroll: true },
-        );
+        router.post(`/alerts/${notification.id}/read`, {}, { preserveScroll: true });
 
         if (notification.url) {
             router.visit(notification.url);
@@ -67,11 +57,7 @@ export default function NotificationsIndex({
     };
 
     const markAllRead = () => {
-        router.post(
-            '/alerts/read-all',
-            {},
-            { preserveScroll: true },
-        );
+        router.post('/alerts/read-all', {}, { preserveScroll: true });
     };
 
     const savePreferences = (next: Preferences) => {
@@ -89,21 +75,13 @@ export default function NotificationsIndex({
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Notifications
-                        </h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Notifications</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            {unreadCount > 0
-                                ? `${unreadCount} unread`
-                                : "You're all caught up."}
+                            {unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up."}
                         </p>
                     </div>
                     {unreadCount > 0 && (
-                        <Button
-                            variant="outline"
-                            className="gap-2"
-                            onClick={markAllRead}
-                        >
+                        <Button variant="outline" className="gap-2" onClick={markAllRead}>
                             <CheckCheck className="size-4" />
                             Mark all as read
                         </Button>
@@ -112,15 +90,12 @@ export default function NotificationsIndex({
 
                 <Card className="border-border bg-card">
                     <CardContent className="space-y-4 p-6">
-                        <h2 className="text-sm font-semibold text-foreground">
-                            Email preferences
-                        </h2>
+                        <h2 className="text-sm font-semibold text-foreground">Email preferences</h2>
 
                         <div className="grid max-w-xl gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5 sm:col-span-2">
                                 <label className="text-xs text-muted-foreground">
-                                    Email me about findings at this severity
-                                    or above
+                                    Email me about findings at this severity or above
                                 </label>
                                 <Select
                                     value={preferences.email_severity_threshold}
@@ -135,21 +110,11 @@ export default function NotificationsIndex({
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="critical">
-                                            Critical only
-                                        </SelectItem>
-                                        <SelectItem value="high">
-                                            High and above
-                                        </SelectItem>
-                                        <SelectItem value="medium">
-                                            Medium and above
-                                        </SelectItem>
-                                        <SelectItem value="low">
-                                            Every severity
-                                        </SelectItem>
-                                        <SelectItem value="none">
-                                            Never (in-app only)
-                                        </SelectItem>
+                                        <SelectItem value="critical">Critical only</SelectItem>
+                                        <SelectItem value="high">High and above</SelectItem>
+                                        <SelectItem value="medium">Medium and above</SelectItem>
+                                        <SelectItem value="low">Every severity</SelectItem>
+                                        <SelectItem value="none">Never (in-app only)</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -176,23 +141,17 @@ export default function NotificationsIndex({
                                     label: 'Every completed scan',
                                 },
                             ].map((option) => (
-                                <label
-                                    key={option.key}
-                                    className="flex cursor-pointer items-center gap-2"
-                                >
+                                <label key={option.key} className="flex cursor-pointer items-center gap-2">
                                     <Checkbox
                                         checked={preferences[option.key]}
                                         onCheckedChange={() =>
                                             savePreferences({
                                                 ...preferences,
-                                                [option.key]:
-                                                    !preferences[option.key],
+                                                [option.key]: !preferences[option.key],
                                             })
                                         }
                                     />
-                                    <span className="text-sm text-foreground">
-                                        {option.label}
-                                    </span>
+                                    <span className="text-sm text-foreground">{option.label}</span>
                                 </label>
                             ))}
                         </div>
@@ -211,29 +170,20 @@ export default function NotificationsIndex({
                                 <li key={notification.id}>
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            openNotification(notification)
-                                        }
+                                        onClick={() => openNotification(notification)}
                                         className={`flex w-full flex-col items-start gap-1 px-6 py-4 text-left hover:bg-muted/50 ${
-                                            notification.read
-                                                ? ''
-                                                : 'bg-muted/30'
+                                            notification.read ? '' : 'bg-muted/30'
                                         }`}
                                     >
                                         <div className="flex w-full flex-wrap items-center gap-2">
                                             {!notification.read && (
                                                 <span className="size-1.5 shrink-0 rounded-full bg-red-500" />
                                             )}
-                                            <span className="font-medium text-foreground">
-                                                {notification.title}
-                                            </span>
+                                            <span className="font-medium text-foreground">{notification.title}</span>
                                             {notification.severity && (
                                                 <Badge
                                                     className={
-                                                        severityClass[
-                                                            notification
-                                                                .severity
-                                                        ] ??
+                                                        severityClass[notification.severity] ??
                                                         'bg-muted text-muted-foreground'
                                                     }
                                                 >
@@ -241,13 +191,9 @@ export default function NotificationsIndex({
                                                 </Badge>
                                             )}
                                         </div>
-                                        <p className="text-sm text-muted-foreground">
-                                            {notification.body}
-                                        </p>
+                                        <p className="text-sm text-muted-foreground">{notification.body}</p>
                                         <span className="text-xs text-muted-foreground">
-                                            {new Date(
-                                                notification.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(notification.created_at).toLocaleString()}
                                         </span>
                                     </button>
                                 </li>

@@ -101,7 +101,12 @@ pub async fn scan(installation_id: &str, full_name: &str) -> laravel::Result<Sca
     let mut findings = findings;
     findings.truncate(MAX_STORED);
 
-    Ok(ScanResult { commits_scanned_count: commits.len(), findings, critical_count, high_count })
+    Ok(ScanResult {
+        commits_scanned_count: commits.len(),
+        findings,
+        critical_count,
+        high_count,
+    })
 }
 
 /// The same secret often reappears across several commits (added, then a follow-up commit fixing
@@ -112,7 +117,12 @@ fn deduplicated(findings: Vec<Finding>) -> Vec<Finding> {
     let mut unique = Vec::new();
 
     for finding in findings {
-        let key = format!("{}|{}|{}", finding.file.as_deref().unwrap_or(""), finding.rule, finding.evidence);
+        let key = format!(
+            "{}|{}|{}",
+            finding.file.as_deref().unwrap_or(""),
+            finding.rule,
+            finding.evidence
+        );
 
         if seen.insert(key) {
             unique.push(finding);

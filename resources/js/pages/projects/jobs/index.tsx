@@ -1,25 +1,10 @@
 ﻿import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, XCircle, Cpu, Zap } from 'lucide-react';
-import {
-    BarChart,
-    Bar,
-    ResponsiveContainer,
-    AreaChart,
-    Area,
-    Tooltip,
-    XAxis,
-} from 'recharts';
+import { BarChart, Bar, ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { monitoringQuery } from '@/lib/monitoring-query';
@@ -44,8 +29,7 @@ export default function JobsIndex({
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     useLiveReload(currentProject?.id);
 
@@ -82,21 +66,15 @@ export default function JobsIndex({
                                 </div>
                                 <div className="flex gap-4 text-[10px] font-bold tracking-tighter uppercase">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-red-500"></span>{' '}
-                                        Failed{' '}
+                                        <span className="h-2 w-2 rounded-full bg-red-500"></span> Failed{' '}
                                         <span className="ml-1 text-foreground">
-                                            {formatCompactNumber(
-                                                overview.failed,
-                                            )}
+                                            {formatCompactNumber(overview.failed)}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-emerald-500"></span>{' '}
-                                        Processed{' '}
+                                        <span className="h-2 w-2 rounded-full bg-emerald-500"></span> Processed{' '}
                                         <span className="ml-1 text-foreground">
-                                            {formatCompactNumber(
-                                                overview.processed,
-                                            )}
+                                            {formatCompactNumber(overview.processed)}
                                         </span>
                                     </div>
                                 </div>
@@ -107,54 +85,32 @@ export default function JobsIndex({
                                         <XAxis dataKey="minute" hide />
                                         <Tooltip
                                             content={({ active, payload }) => {
-                                                if (
-                                                    active &&
-                                                    payload &&
-                                                    payload.length
-                                                ) {
+                                                if (active && payload && payload.length) {
                                                     return (
                                                         <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                             <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                                {
-                                                                    payload[0]
-                                                                        .payload
-                                                                        .minute
-                                                                }
+                                                                {payload[0].payload.minute}
                                                             </div>
                                                             <div className="grid gap-1">
-                                                                {payload.map(
-                                                                    (
-                                                                        entry: any,
-                                                                        index: number,
-                                                                    ) => (
+                                                                {payload.map((entry: any, index: number) => (
+                                                                    <div
+                                                                        key={index}
+                                                                        className="flex items-center gap-2"
+                                                                    >
                                                                         <div
-                                                                            key={
-                                                                                index
-                                                                            }
-                                                                            className="flex items-center gap-2"
-                                                                        >
-                                                                            <div
-                                                                                className="h-2 w-2 rounded-full"
-                                                                                style={{
-                                                                                    backgroundColor:
-                                                                                        entry.color,
-                                                                                }}
-                                                                            />
-                                                                            <span className="text-[10px] font-medium text-muted-foreground uppercase">
-                                                                                {
-                                                                                    entry.name
-                                                                                }
-
-                                                                                :
-                                                                            </span>
-                                                                            <span className="text-[10px] font-bold text-foreground">
-                                                                                {formatCompactNumber(
-                                                                                    entry.value,
-                                                                                )}
-                                                                            </span>
-                                                                        </div>
-                                                                    ),
-                                                                )}
+                                                                            className="h-2 w-2 rounded-full"
+                                                                            style={{
+                                                                                backgroundColor: entry.color,
+                                                                            }}
+                                                                        />
+                                                                        <span className="text-[10px] font-medium text-muted-foreground uppercase">
+                                                                            {entry.name}:
+                                                                        </span>
+                                                                        <span className="text-[10px] font-bold text-foreground">
+                                                                            {formatCompactNumber(entry.value)}
+                                                                        </span>
+                                                                    </div>
+                                                                ))}
                                                             </div>
                                                         </div>
                                                     );
@@ -191,18 +147,13 @@ export default function JobsIndex({
                                         Execution Trend
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
-                                        {formatMicroSeconds(
-                                            overview.avg_duration,
-                                        )}
+                                        {formatMicroSeconds(overview.avg_duration)}
                                     </div>
                                 </div>
                                 <div className="flex gap-4 text-[10px] font-bold tracking-tighter uppercase">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-blue-500"></span>{' '}
-                                        Avg{' '}
-                                        <span className="ml-1 text-foreground">
-                                            Duration
-                                        </span>
+                                        <span className="h-2 w-2 rounded-full bg-blue-500"></span> Avg{' '}
+                                        <span className="ml-1 text-foreground">Duration</span>
                                     </div>
                                 </div>
                             </div>
@@ -212,19 +163,11 @@ export default function JobsIndex({
                                         <XAxis dataKey="minute" hide />
                                         <Tooltip
                                             content={({ active, payload }) => {
-                                                if (
-                                                    active &&
-                                                    payload &&
-                                                    payload.length
-                                                ) {
+                                                if (active && payload && payload.length) {
                                                     return (
                                                         <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                             <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                                {
-                                                                    payload[0]
-                                                                        .payload
-                                                                        .minute
-                                                                }
+                                                                {payload[0].payload.minute}
                                                             </div>
                                                             <div className="flex items-center gap-2">
                                                                 <div className="h-2 w-2 rounded-full bg-blue-500" />
@@ -232,10 +175,7 @@ export default function JobsIndex({
                                                                     Total Jobs:
                                                                 </span>
                                                                 <span className="text-[10px] font-bold text-foreground">
-                                                                    {formatCompactNumber(
-                                                                        payload[0]
-                                                                            .value,
-                                                                    )}
+                                                                    {formatCompactNumber(payload[0].value)}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -266,9 +206,7 @@ export default function JobsIndex({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Cpu className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(jobs.total || 0)} Job Types
-                            </span>
+                            <span>{formatCompactNumber(jobs.total || 0)} Job Types</span>
                         </div>
                     </div>
 
@@ -278,24 +216,12 @@ export default function JobsIndex({
                                 <Table>
                                     <TableHeader className="bg-muted/30">
                                         <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
-                                            <TableHead className="pl-6">
-                                                Job
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Processed
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Failed
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Total
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                Avg
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                P95
-                                            </TableHead>
+                                            <TableHead className="pl-6">Job</TableHead>
+                                            <TableHead className="text-right">Processed</TableHead>
+                                            <TableHead className="text-right">Failed</TableHead>
+                                            <TableHead className="text-right">Total</TableHead>
+                                            <TableHead className="text-right">Avg</TableHead>
+                                            <TableHead className="text-right">P95</TableHead>
                                             <TableHead className="w-[50px] pr-6"></TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -306,11 +232,7 @@ export default function JobsIndex({
                                                 className="group border-border transition-colors hover:bg-muted/30"
                                             >
                                                 <TableCell className="pl-6">
-                                                    <Link
-                                                        href={jobDetailsHref(
-                                                            job.hash,
-                                                        )}
-                                                    >
+                                                    <Link href={jobDetailsHref(job.hash)}>
                                                         <div className="flex cursor-pointer items-center gap-2">
                                                             <Zap className="h-3 w-3 text-muted-foreground/50" />
                                                             <span className="max-w-md truncate font-mono text-xs text-foreground/90 transition-colors group-hover:text-foreground">
@@ -320,44 +242,29 @@ export default function JobsIndex({
                                                     </Link>
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-emerald-500">
-                                                    {formatCompactNumber(
-                                                        job.processed_count ||
-                                                            0,
-                                                    )}
+                                                    {formatCompactNumber(job.processed_count || 0)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-red-500">
                                                     {job.failed_count > 0 ? (
                                                         <div className="flex items-center justify-end gap-1.5">
                                                             <XCircle className="h-3 w-3" />
-                                                            {formatCompactNumber(
-                                                                job.failed_count,
-                                                            )}
+                                                            {formatCompactNumber(job.failed_count)}
                                                         </div>
                                                     ) : (
                                                         '0'
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-foreground">
-                                                    {formatCompactNumber(
-                                                        job.total || 0,
-                                                    )}
+                                                    {formatCompactNumber(job.total || 0)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                                    {formatMicroSeconds(
-                                                        job.avg_duration,
-                                                    )}
+                                                    {formatMicroSeconds(job.avg_duration)}
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-foreground">
-                                                    {formatMicroSeconds(
-                                                        job.p95_duration,
-                                                    )}
+                                                    {formatMicroSeconds(job.p95_duration)}
                                                 </TableCell>
                                                 <TableCell className="pr-6">
-                                                    <Link
-                                                        href={jobDetailsHref(
-                                                            job.hash,
-                                                        )}
-                                                    >
+                                                    <Link href={jobDetailsHref(job.hash)}>
                                                         <div className="cursor-pointer rounded border border-border bg-muted p-1 transition-all group-hover:border-border">
                                                             <ArrowUpRight className="h-3 w-3" />
                                                         </div>
@@ -385,6 +292,4 @@ export default function JobsIndex({
     );
 }
 
-JobsIndex.layout = (page: any) => (
-    <AppLayout children={page} breadcrumbs={[{ title: 'Jobs', href: '#' }]} />
-);
+JobsIndex.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Jobs', href: '#' }]} />;

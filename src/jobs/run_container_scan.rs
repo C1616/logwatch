@@ -16,7 +16,11 @@ impl RunContainerScan {
     async fn handle(self) -> laravel::Result<()> {
         let mut scan = self.scan;
 
-        update!(scan { status: "running".to_string(), error: None::<String> }).await?;
+        update!(scan {
+            status: "running".to_string(),
+            error: None::<String>
+        })
+        .await?;
 
         match run(&scan).await {
             Ok((result, tool_findings)) => {
@@ -41,7 +45,8 @@ impl RunContainerScan {
 
                 raw.extend(tool_findings);
 
-                findings_engine::reconcile(scan.project_id, scan.connected_repository_id, "container_scan", raw).await?;
+                findings_engine::reconcile(scan.project_id, scan.connected_repository_id, "container_scan", raw)
+                    .await?;
 
                 update!(scan {
                     status: "completed".to_string(),
@@ -56,7 +61,11 @@ impl RunContainerScan {
                 .await?;
             }
             Err(error) => {
-                update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await?;
+                update!(scan {
+                    status: "failed".to_string(),
+                    error: Some(error.to_string())
+                })
+                .await?;
                 notify_failed(&scan, &error.to_string()).await;
             }
         }
@@ -68,7 +77,11 @@ impl RunContainerScan {
     /// leaves the scan stuck on "running" forever and blocks any new scan for the repository.
     async fn failed(self, error: &laravel::Error) {
         let mut scan = self.scan;
-        let _ = update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await;
+        let _ = update!(scan {
+            status: "failed".to_string(),
+            error: Some(error.to_string())
+        })
+        .await;
         notify_failed(&scan, &error.to_string()).await;
     }
 }
@@ -90,7 +103,9 @@ async fn run(scan: &ContainerScan) -> laravel::Result<(dockerfile_scanner::ScanR
         .ok_or_else(|| laravel::Error::msg("The connected repository no longer exists."))?;
 
     if repository.provider != "github" {
-        return Err(laravel::Error::msg("Only GitHub repositories support container scanning so far."));
+        return Err(laravel::Error::msg(
+            "Only GitHub repositories support container scanning so far.",
+        ));
     }
 
     let project = Project::find(repository.project_id)

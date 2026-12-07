@@ -21,29 +21,16 @@ import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 
-export default function IssueShow({
-    issue,
-    team_members,
-}: {
-    issue: any;
-    team_members: any;
-}) {
+export default function IssueShow({ issue, team_members }: { issue: any; team_members: any }) {
     const { props }: any = usePage();
     const latestRecord = issue.records?.[0] || null;
     const payload = latestRecord?.payload || {};
 
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const { data, setData, post, processing, reset } = useForm({
         comment: '',
@@ -51,11 +38,7 @@ export default function IssueShow({
 
     const updateIssue = (key: string, value: any) => {
         const finalValue = value === 'unassigned' ? null : value;
-        router.patch(
-            `/${teamSlug}/${projectSlug}/issues/${issue.id}`,
-            { [key]: finalValue },
-            { preserveScroll: true },
-        );
+        router.patch(`/${teamSlug}/${projectSlug}/issues/${issue.id}`, { [key]: finalValue }, { preserveScroll: true });
     };
 
     const submitComment = (e: React.FormEvent) => {
@@ -82,9 +65,7 @@ export default function IssueShow({
             case 'assignment':
                 return <UserPlus className="h-3.5 w-3.5 text-primary" />;
             default:
-                return (
-                    <History className="h-3.5 w-3.5 text-muted-foreground" />
-                );
+                return <History className="h-3.5 w-3.5 text-muted-foreground" />;
         }
     };
 
@@ -178,70 +159,54 @@ export default function IssueShow({
                     {stackTrace.length > 0 && (
                         <section>
                             <div className="space-y-4">
-                                {stackTrace
-                                    .slice(0, 15)
-                                    .map((frame: any, i: number) => (
-                                        <Card
-                                            key={i}
-                                            className="group overflow-hidden border-border bg-card/50 shadow-sm"
-                                        >
-                                            <div className="flex items-center justify-between border-b border-border/50 bg-muted/30 px-4 py-2">
-                                                <div className="flex items-center gap-2 truncate">
-                                                    <span className="text-[10px] font-black text-primary/40">
-                                                        #{stackTrace.length - i}
-                                                    </span>
-                                                    <code className="truncate text-[10px] font-bold text-foreground">
-                                                        {frame.file}:
-                                                        {frame.line}
-                                                    </code>
-                                                </div>
-                                                <span className="text-[9px] font-black text-muted-foreground uppercase opacity-0 transition-opacity group-hover:opacity-100">
-                                                    {frame.class || 'global'}::
-                                                    {frame.function}
+                                {stackTrace.slice(0, 15).map((frame: any, i: number) => (
+                                    <Card key={i} className="group overflow-hidden border-border bg-card/50 shadow-sm">
+                                        <div className="flex items-center justify-between border-b border-border/50 bg-muted/30 px-4 py-2">
+                                            <div className="flex items-center gap-2 truncate">
+                                                <span className="text-[10px] font-black text-primary/40">
+                                                    #{stackTrace.length - i}
                                                 </span>
+                                                <code className="truncate text-[10px] font-bold text-foreground">
+                                                    {frame.file}:{frame.line}
+                                                </code>
                                             </div>
-                                            <CardContent className="p-0">
-                                                <SyntaxHighlighter
-                                                    language="php"
-                                                    style={atomDark}
-                                                    customStyle={{
-                                                        margin: 0,
-                                                        borderRadius: 0,
-                                                        fontSize: '11px',
-                                                        background:
-                                                            'transparent',
-                                                        padding: '1.5rem',
-                                                    }}
-                                                    showLineNumbers={true}
-                                                    startingLineNumber={Math.max(
-                                                        1,
-                                                        (frame.line || 1) - 5,
-                                                    )}
-                                                    wrapLines={true}
-                                                    lineProps={(lineNum) => {
-                                                        const style: any = {
-                                                            display: 'block',
-                                                        };
+                                            <span className="text-[9px] font-black text-muted-foreground uppercase opacity-0 transition-opacity group-hover:opacity-100">
+                                                {frame.class || 'global'}::
+                                                {frame.function}
+                                            </span>
+                                        </div>
+                                        <CardContent className="p-0">
+                                            <SyntaxHighlighter
+                                                language="php"
+                                                style={atomDark}
+                                                customStyle={{
+                                                    margin: 0,
+                                                    borderRadius: 0,
+                                                    fontSize: '11px',
+                                                    background: 'transparent',
+                                                    padding: '1.5rem',
+                                                }}
+                                                showLineNumbers={true}
+                                                startingLineNumber={Math.max(1, (frame.line || 1) - 5)}
+                                                wrapLines={true}
+                                                lineProps={(lineNum) => {
+                                                    const style: any = {
+                                                        display: 'block',
+                                                    };
 
-                                                        if (
-                                                            lineNum ===
-                                                            frame.line
-                                                        ) {
-                                                            style.backgroundColor =
-                                                                'rgba(var(--primary), 0.1)';
-                                                            style.borderLeft =
-                                                                '2px solid rgb(var(--primary))';
-                                                        }
+                                                    if (lineNum === frame.line) {
+                                                        style.backgroundColor = 'rgba(var(--primary), 0.1)';
+                                                        style.borderLeft = '2px solid rgb(var(--primary))';
+                                                    }
 
-                                                        return { style };
-                                                    }}
-                                                >
-                                                    {frame.snippet ||
-                                                        '// No code snippet available'}
-                                                </SyntaxHighlighter>
-                                            </CardContent>
-                                        </Card>
-                                    ))}
+                                                    return { style };
+                                                }}
+                                            >
+                                                {frame.snippet || '// No code snippet available'}
+                                            </SyntaxHighlighter>
+                                        </CardContent>
+                                    </Card>
+                                ))}
                             </div>
                         </section>
                     )}
@@ -275,10 +240,7 @@ export default function IssueShow({
                         </div>
                         <div className="space-y-4">
                             {issue.activities?.map((activity: any) => (
-                                <div
-                                    key={activity.id}
-                                    className="group relative pb-4 pl-8"
-                                >
+                                <div key={activity.id} className="group relative pb-4 pl-8">
                                     <div className="absolute top-0 bottom-0 left-[11px] w-px bg-border group-last:bg-transparent" />
                                     <div className="absolute top-1 left-0 flex size-6 items-center justify-center rounded-full border border-border bg-card shadow-sm">
                                         {getActivityIcon(activity.type)}
@@ -286,16 +248,10 @@ export default function IssueShow({
                                     <div className="space-y-1.5">
                                         <div className="flex items-center gap-2">
                                             <span className="text-[11px] font-bold text-foreground">
-                                                {activity.user?.name ||
-                                                    'System'}
+                                                {activity.user?.name || 'System'}
                                             </span>
                                             <span className="text-[10px] text-muted-foreground">
-                                                {formatDistanceToNow(
-                                                    new Date(
-                                                        activity.created_at,
-                                                    ),
-                                                )}{' '}
-                                                ago
+                                                {formatDistanceToNow(new Date(activity.created_at))} ago
                                             </span>
                                         </div>
                                         {activity.type === 'comment' ? (
@@ -303,9 +259,7 @@ export default function IssueShow({
                                                 {activity.content}
                                             </div>
                                         ) : (
-                                            <p className="text-xs text-muted-foreground">
-                                                {activity.content}
-                                            </p>
+                                            <p className="text-xs text-muted-foreground">{activity.content}</p>
                                         )}
                                     </div>
                                 </div>
@@ -322,20 +276,12 @@ export default function IssueShow({
                                             className="min-h-[100px] w-full resize-none border-none bg-transparent p-4 text-xs placeholder:text-muted-foreground/50 focus:ring-0"
                                             placeholder="Write your observation..."
                                             value={data.comment}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'comment',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => setData('comment', e.target.value)}
                                         />
                                         <div className="flex justify-end border-t border-border/50 bg-muted/20 p-2">
                                             <Button
                                                 size="sm"
-                                                disabled={
-                                                    processing ||
-                                                    !data.comment.trim()
-                                                }
+                                                disabled={processing || !data.comment.trim()}
                                                 className="h-8 gap-2 rounded-lg px-4 text-[10px] font-black tracking-widest uppercase"
                                             >
                                                 Post Comment
@@ -363,59 +309,32 @@ export default function IssueShow({
                                     <label className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
                                         <Tag className="size-3" /> Status
                                     </label>
-                                    <Select
-                                        value={issue.status}
-                                        onValueChange={(v) =>
-                                            updateIssue('status', v)
-                                        }
-                                    >
+                                    <Select value={issue.status} onValueChange={(v) => updateIssue('status', v)}>
                                         <SelectTrigger className="h-10 rounded-xl border-border/50 bg-background">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="open">
-                                                Open
-                                            </SelectItem>
-                                            <SelectItem value="resolved">
-                                                Resolved
-                                            </SelectItem>
-                                            <SelectItem value="ignored">
-                                                Ignored
-                                            </SelectItem>
+                                            <SelectItem value="open">Open</SelectItem>
+                                            <SelectItem value="resolved">Resolved</SelectItem>
+                                            <SelectItem value="ignored">Ignored</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <label className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
-                                        <AlertCircle className="size-3" />{' '}
-                                        Priority
+                                        <AlertCircle className="size-3" /> Priority
                                     </label>
-                                    <Select
-                                        value={issue.priority}
-                                        onValueChange={(v) =>
-                                            updateIssue('priority', v)
-                                        }
-                                    >
+                                    <Select value={issue.priority} onValueChange={(v) => updateIssue('priority', v)}>
                                         <SelectTrigger className="h-10 rounded-xl border-border/50 bg-background">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="none">
-                                                No Priority
-                                            </SelectItem>
-                                            <SelectItem value="low">
-                                                Low
-                                            </SelectItem>
-                                            <SelectItem value="medium">
-                                                Medium
-                                            </SelectItem>
-                                            <SelectItem value="high">
-                                                High
-                                            </SelectItem>
-                                            <SelectItem value="critical">
-                                                Critical
-                                            </SelectItem>
+                                            <SelectItem value="none">No Priority</SelectItem>
+                                            <SelectItem value="low">Low</SelectItem>
+                                            <SelectItem value="medium">Medium</SelectItem>
+                                            <SelectItem value="high">High</SelectItem>
+                                            <SelectItem value="critical">Critical</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -425,26 +344,16 @@ export default function IssueShow({
                                         <UserIcon className="size-3" /> Assignee
                                     </label>
                                     <Select
-                                        value={
-                                            issue.assigned_to?.toString() ||
-                                            'unassigned'
-                                        }
-                                        onValueChange={(v) =>
-                                            updateIssue('assigned_to', v)
-                                        }
+                                        value={issue.assigned_to?.toString() || 'unassigned'}
+                                        onValueChange={(v) => updateIssue('assigned_to', v)}
                                     >
                                         <SelectTrigger className="h-10 rounded-xl border-border/50 bg-background">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="unassigned">
-                                                Unassigned
-                                            </SelectItem>
+                                            <SelectItem value="unassigned">Unassigned</SelectItem>
                                             {team_members?.map((m: any) => (
-                                                <SelectItem
-                                                    key={m.id}
-                                                    value={m.id.toString()}
-                                                >
+                                                <SelectItem key={m.id} value={m.id.toString()}>
                                                     {m.name}
                                                 </SelectItem>
                                             ))}
@@ -460,9 +369,7 @@ export default function IssueShow({
                                     </span>
                                     <span className="font-bold text-foreground">
                                         {issue.first_seen_at
-                                            ? formatDistanceToNow(
-                                                  new Date(issue.first_seen_at),
-                                              )
+                                            ? formatDistanceToNow(new Date(issue.first_seen_at))
                                             : 'N/A'}{' '}
                                         ago
                                     </span>
@@ -472,23 +379,15 @@ export default function IssueShow({
                                         <History className="size-3" /> Last seen
                                     </span>
                                     <span className="font-bold text-foreground">
-                                        {issue.last_seen_at
-                                            ? formatDistanceToNow(
-                                                  new Date(issue.last_seen_at),
-                                              )
-                                            : 'N/A'}{' '}
+                                        {issue.last_seen_at ? formatDistanceToNow(new Date(issue.last_seen_at)) : 'N/A'}{' '}
                                         ago
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="flex items-center gap-2 font-medium text-muted-foreground">
-                                        <Activity className="size-3" />{' '}
-                                        Occurrences
+                                        <Activity className="size-3" /> Occurrences
                                     </span>
-                                    <Badge
-                                        variant="secondary"
-                                        className="px-2 py-0 font-black"
-                                    >
+                                    <Badge variant="secondary" className="px-2 py-0 font-black">
                                         {issue.occurrences_count}
                                     </Badge>
                                 </div>

@@ -1,12 +1,15 @@
-use sha2::{Digest, Sha256};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use crate::models::{Project, Team, Threshold};
-use crate::support::notification_service::{self, NotifyInput};
 use crate::support::issue_service;
+use crate::support::notification_service::{self, NotifyInput};
 
 fn str_field<'a>(payload: &'a Value, key: &str) -> Option<&'a str> {
-    payload.get(key).and_then(Value::as_str).filter(|value| !value.is_empty())
+    payload
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
 }
 
 fn threshold_type_for(record_type: &str) -> Option<&'static str> {
@@ -22,8 +25,16 @@ fn threshold_type_for(record_type: &str) -> Option<&'static str> {
 
 fn key_for<'a>(threshold_type: &str, payload: &'a Value) -> Option<&'a str> {
     match threshold_type {
-        "route" => Some(str_field(payload, "route_path").or_else(|| str_field(payload, "path")).unwrap_or("/")),
-        "job" => Some(str_field(payload, "name").or_else(|| str_field(payload, "job")).unwrap_or("Unknown")),
+        "route" => Some(
+            str_field(payload, "route_path")
+                .or_else(|| str_field(payload, "path"))
+                .unwrap_or("/"),
+        ),
+        "job" => Some(
+            str_field(payload, "name")
+                .or_else(|| str_field(payload, "job"))
+                .unwrap_or("Unknown"),
+        ),
         "command" | "scheduled-task" => Some(str_field(payload, "command").unwrap_or("Unknown")),
         "query" => Some(str_field(payload, "sql").unwrap_or("Unknown")),
         _ => None,
@@ -49,9 +60,15 @@ fn stable_hash(text: &str) -> String {
 /// shows "{value}ms"), hence the `* 1000` conversion below — skipping it fires a 500ms threshold
 /// at 500µs, a thousand times too eagerly.
 pub async fn check(project: &Project, record_type: &str, payload: &Value) -> laravel::Result<()> {
-    let Some(duration) = payload.get("duration").and_then(Value::as_f64) else { return Ok(()) };
-    let Some(threshold_type) = threshold_type_for(record_type) else { return Ok(()) };
-    let Some(key) = key_for(threshold_type, payload) else { return Ok(()) };
+    let Some(duration) = payload.get("duration").and_then(Value::as_f64) else {
+        return Ok(());
+    };
+    let Some(threshold_type) = threshold_type_for(record_type) else {
+        return Ok(());
+    };
+    let Some(key) = key_for(threshold_type, payload) else {
+        return Ok(());
+    };
 
     let threshold = Threshold::query()
         .filter(
@@ -84,9 +101,16 @@ pub async fn check(project: &Project, record_type: &str, payload: &Value) -> lar
 }
 
 async fn notify_slow_performance(project: &Project, issue_id: i64, title: &str, message: &str) {
-    let Ok(Some(team)) = Team::find(project.team_id).await else { return };
+    let Ok(Some(team)) = Team::find(project.team_id).await else {
+        return;
+    };
 
-    let url = format!("{}/{}/{}/issues/{issue_id}", laravel::config().app.url, team.slug, project.slug);
+    let url = format!(
+        "{}/{}/{}/issues/{issue_id}",
+        laravel::config().app.url,
+        team.slug,
+        project.slug
+    );
 
     let _ = notification_service::notify_team(
         project,

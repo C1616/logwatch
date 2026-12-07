@@ -30,10 +30,10 @@ pub async fn check_onboarding(auth: Auth<User>, request: Request, next: Next) ->
         return Ok(Redirect::to("/teams/create").into_response());
     }
 
-    if user.current_team_id.is_none() {
-        if let Some(first) = user.teams().get().await?.into_iter().next() {
-            user.switch_team(&first).await?;
-        }
+    if user.current_team_id.is_none()
+        && let Some(first) = user.teams().get().await?.into_iter().next()
+    {
+        user.switch_team(&first).await?;
     }
 
     let current_team = match user.current_team_id {

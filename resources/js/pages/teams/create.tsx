@@ -1,13 +1,7 @@
 import { Head, useForm, Link } from '@inertiajs/react';
 import { Loader2, Users, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -31,9 +25,7 @@ export default function CreateTeam() {
                         <Users className="h-7 w-7 text-primary" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black tracking-tighter text-foreground uppercase">
-                            Logwatch
-                        </h1>
+                        <h1 className="text-2xl font-black tracking-tighter text-foreground uppercase">Logwatch</h1>
                         <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase opacity-60">
                             Workspace Setup
                         </p>
@@ -42,9 +34,7 @@ export default function CreateTeam() {
 
                 <Card className="rounded-xl border-border bg-card shadow-xl">
                     <CardHeader className="space-y-1 pb-4">
-                        <CardTitle className="text-xl font-bold text-foreground">
-                            Create a Team
-                        </CardTitle>
+                        <CardTitle className="text-xl font-bold text-foreground">Create a Team</CardTitle>
                         <CardDescription className="text-xs text-muted-foreground">
                             Start by giving your team or workspace a name.
                         </CardDescription>
@@ -61,18 +51,14 @@ export default function CreateTeam() {
                                 <Input
                                     id="name"
                                     value={data.name}
-                                    onChange={(e) =>
-                                        setData('name', e.target.value)
-                                    }
+                                    onChange={(e) => setData('name', e.target.value)}
                                     placeholder="e.g. Acme Corp"
                                     required
                                     autoFocus
                                     className="h-12 rounded-xl border-border bg-muted/50 px-4 transition-all focus:border-primary focus:ring-primary/20"
                                 />
                                 {errors.name && (
-                                    <p className="mt-1 text-[10px] font-bold text-red-500">
-                                        {errors.name}
-                                    </p>
+                                    <p className="mt-1 text-[10px] font-bold text-red-500">{errors.name}</p>
                                 )}
                             </div>
 
@@ -82,9 +68,7 @@ export default function CreateTeam() {
                                     className="h-12 w-full rounded-xl bg-primary text-[11px] font-black tracking-widest text-primary-foreground uppercase shadow-lg transition-all active:scale-[0.98]"
                                     disabled={processing}
                                 >
-                                    {processing ? (
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    ) : null}
+                                    {processing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                                     Continue to Projects
                                 </Button>
 

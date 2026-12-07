@@ -1,25 +1,10 @@
 ﻿import { Head, Link, usePage } from '@inertiajs/react';
 import { Database, ArrowUpRight, FileCode } from 'lucide-react';
-import {
-    BarChart,
-    Bar,
-    ResponsiveContainer,
-    AreaChart,
-    Area,
-    Tooltip,
-    XAxis,
-} from 'recharts';
+import { BarChart, Bar, ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { monitoringQuery } from '@/lib/monitoring-query';
@@ -45,8 +30,7 @@ export default function QueriesIndex({
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     useLiveReload(currentProject?.id);
 
@@ -84,19 +68,11 @@ export default function QueriesIndex({
                                     <XAxis dataKey="minute" hide />
                                     <Tooltip
                                         content={({ active, payload }) => {
-                                            if (
-                                                active &&
-                                                payload &&
-                                                payload.length
-                                            ) {
+                                            if (active && payload && payload.length) {
                                                 return (
                                                     <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                         <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                            {
-                                                                payload[0]
-                                                                    .payload
-                                                                    .minute
-                                                            }
+                                                            {payload[0].payload.minute}
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <div className="h-2 w-2 rounded-full bg-white/40" />
@@ -104,10 +80,7 @@ export default function QueriesIndex({
                                                                 Queries:
                                                             </span>
                                                             <span className="text-[10px] font-bold text-foreground">
-                                                                {formatCompactNumber(
-                                                                    payload[0]
-                                                                        .value,
-                                                                )}
+                                                                {formatCompactNumber(payload[0].value)}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -161,9 +134,7 @@ export default function QueriesIndex({
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 font-bold text-foreground">
                         <Database className="h-4 w-4 text-muted-foreground" />
-                        <span>
-                            {formatCompactNumber(queries.total || 0)} Queries
-                        </span>
+                        <span>{formatCompactNumber(queries.total || 0)} Queries</span>
                     </div>
                 </div>
 
@@ -173,24 +144,12 @@ export default function QueriesIndex({
                             <Table>
                                 <TableHeader className="bg-muted/30">
                                     <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
-                                        <TableHead className="pl-6">
-                                            Query
-                                        </TableHead>
-                                        <TableHead className="text-center">
-                                            Connection
-                                        </TableHead>
-                                        <TableHead className="text-center">
-                                            Calls
-                                        </TableHead>
-                                        <TableHead className="text-right">
-                                            Total
-                                        </TableHead>
-                                        <TableHead className="text-right">
-                                            Avg
-                                        </TableHead>
-                                        <TableHead className="pr-6 text-right">
-                                            P95
-                                        </TableHead>
+                                        <TableHead className="pl-6">Query</TableHead>
+                                        <TableHead className="text-center">Connection</TableHead>
+                                        <TableHead className="text-center">Calls</TableHead>
+                                        <TableHead className="text-right">Total</TableHead>
+                                        <TableHead className="text-right">Avg</TableHead>
+                                        <TableHead className="pr-6 text-right">P95</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -211,32 +170,18 @@ export default function QueriesIndex({
                                                 {q.db_connection}
                                             </TableCell>
                                             <TableCell className="text-center font-mono text-xs text-foreground/60">
-                                                {formatCompactNumber(
-                                                    q.total_calls || 0,
-                                                )}
+                                                {formatCompactNumber(q.total_calls || 0)}
                                             </TableCell>
                                             <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                                {formatMicroSeconds(
-                                                    q.total_duration,
-                                                )}
+                                                {formatMicroSeconds(q.total_duration)}
                                             </TableCell>
                                             <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                                {formatMicroSeconds(
-                                                    q.avg_duration,
-                                                )}
+                                                {formatMicroSeconds(q.avg_duration)}
                                             </TableCell>
                                             <TableCell className="pr-6 text-right font-mono text-xs font-bold text-foreground">
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <span>
-                                                        {formatMicroSeconds(
-                                                            q.p95_duration,
-                                                        )}
-                                                    </span>
-                                                    <Link
-                                                        href={queryDetailsHref(
-                                                            q.hash,
-                                                        )}
-                                                    >
+                                                    <span>{formatMicroSeconds(q.p95_duration)}</span>
+                                                    <Link href={queryDetailsHref(q.hash)}>
                                                         <div className="rounded border border-border bg-muted p-1 transition-all group-hover:border-border">
                                                             <ArrowUpRight className="h-3 w-3" />
                                                         </div>
@@ -264,9 +209,4 @@ export default function QueriesIndex({
     );
 }
 
-QueriesIndex.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Queries', href: '#' }]}
-    />
-);
+QueriesIndex.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Queries', href: '#' }]} />;

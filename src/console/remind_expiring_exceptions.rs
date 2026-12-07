@@ -23,8 +23,12 @@ async fn remind_expiring_exceptions(console: &mut Console) -> laravel::Result<()
     let mut sent = 0;
 
     for mut finding in expiring {
-        let Some(project) = Project::find(finding.project_id).await? else { continue };
-        let Some(team) = Team::find(project.team_id).await? else { continue };
+        let Some(project) = Project::find(finding.project_id).await? else {
+            continue;
+        };
+        let Some(team) = Team::find(project.team_id).await? else {
+            continue;
+        };
         let repository_name = ConnectedRepository::find(finding.connected_repository_id)
             .await?
             .map(|repository| repository.full_name)
@@ -51,7 +55,10 @@ async fn remind_expiring_exceptions(console: &mut Console) -> laravel::Result<()
         )
         .await?;
 
-        update!(finding { reminder_sent_at: Some(laravel::now().timestamp()) }).await?;
+        update!(finding {
+            reminder_sent_at: Some(laravel::now().timestamp())
+        })
+        .await?;
         sent += 1;
     }
 

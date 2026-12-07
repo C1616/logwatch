@@ -7,8 +7,8 @@ use tokio::process::Command;
 use tokio::time::timeout;
 
 use crate::support::findings_engine::RawFinding;
-use crate::support::supply_chain_scanner::{self, OsvVulnDetail};
 use crate::support::github_app_client;
+use crate::support::supply_chain_scanner::{self, OsvVulnDetail};
 
 /// Longest a single external scanner (including the `git clone` before it) is allowed to run —
 /// this box is small and shared with an unrelated app, so a runaway process on a huge repository
@@ -62,11 +62,22 @@ const CODEQL_MIN_AVAILABLE_MB: u64 = 500;
 pub async fn clone_repository(installation_id: &str, full_name: &str) -> laravel::Result<PathBuf> {
     let url = github_app_client::clone_url(installation_id, full_name).await?;
 
-    let dir = std::env::temp_dir().join(format!("logwatch-scan-{}-{}", std::process::id(), laravel::now().timestamp().as_second()));
+    let dir = std::env::temp_dir().join(format!(
+        "logwatch-scan-{}-{}",
+        std::process::id(),
+        laravel::now().timestamp().as_second()
+    ));
 
-    tokio::fs::create_dir_all(&dir).await.map_err(|error| laravel::Error::msg(format!("Could not create a scan workspace: {error}")))?;
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("Could not create a scan workspace: {error}")))?;
 
-    let run = Command::new("git").args(["clone", "--depth", "1", "--quiet", &url, "."]).current_dir(&dir).stdout(Stdio::null()).stderr(Stdio::piped()).output();
+    let run = Command::new("git")
+        .args(["clone", "--depth", "1", "--quiet", &url, "."])
+        .current_dir(&dir)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .output();
 
     let result = timeout(TOOL_TIMEOUT, run).await;
 
@@ -74,7 +85,10 @@ pub async fn clone_repository(installation_id: &str, full_name: &str) -> laravel
         Ok(Ok(output)) if output.status.success() => Ok(dir),
         Ok(Ok(output)) => {
             cleanup(&dir).await;
-            Err(laravel::Error::msg(format!("Could not clone the repository: {}", redact_token(&String::from_utf8_lossy(&output.stderr)))))
+            Err(laravel::Error::msg(format!(
+                "Could not clone the repository: {}",
+                redact_token(&String::from_utf8_lossy(&output.stderr))
+            )))
         }
         Ok(Err(error)) => {
             cleanup(&dir).await;
@@ -94,20 +108,38 @@ pub async fn clone_repository(installation_id: &str, full_name: &str) -> laravel
 pub async fn clone_repository_at(installation_id: &str, full_name: &str, sha: &str) -> laravel::Result<PathBuf> {
     let url = github_app_client::clone_url(installation_id, full_name).await?;
 
-    let dir = std::env::temp_dir().join(format!("logwatch-pr-scan-{}-{}", std::process::id(), laravel::now().timestamp().as_second()));
+    let dir = std::env::temp_dir().join(format!(
+        "logwatch-pr-scan-{}-{}",
+        std::process::id(),
+        laravel::now().timestamp().as_second()
+    ));
 
-    tokio::fs::create_dir_all(&dir).await.map_err(|error| laravel::Error::msg(format!("Could not create a scan workspace: {error}")))?;
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("Could not create a scan workspace: {error}")))?;
 
-    let steps: [&[&str]; 3] = [&["init", "--quiet", "."], &["fetch", "--quiet", "--depth", "1", &url, sha], &["checkout", "--quiet", "FETCH_HEAD"]];
+    let steps: [&[&str]; 3] = [
+        &["init", "--quiet", "."],
+        &["fetch", "--quiet", "--depth", "1", &url, sha],
+        &["checkout", "--quiet", "FETCH_HEAD"],
+    ];
 
     for args in steps {
-        let run = Command::new("git").args(args).current_dir(&dir).stdout(Stdio::null()).stderr(Stdio::piped()).output();
+        let run = Command::new("git")
+            .args(args)
+            .current_dir(&dir)
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .output();
 
         match timeout(TOOL_TIMEOUT, run).await {
             Ok(Ok(output)) if output.status.success() => continue,
             Ok(Ok(output)) => {
                 cleanup(&dir).await;
-                return Err(laravel::Error::msg(format!("Could not check out {sha}: {}", redact_token(&String::from_utf8_lossy(&output.stderr)))));
+                return Err(laravel::Error::msg(format!(
+                    "Could not check out {sha}: {}",
+                    redact_token(&String::from_utf8_lossy(&output.stderr))
+                )));
             }
             Ok(Err(error)) => {
                 cleanup(&dir).await;
@@ -131,14 +163,21 @@ pub async fn cleanup(dir: &Path) {
 /// touches, the same principle the diff-based native scanner follows, rather than flagging every
 /// pre-existing issue Semgrep or Gitleaks finds anywhere else in the repository.
 pub fn filter_by_files(findings: Vec<RawFinding>, files: &std::collections::HashSet<String>) -> Vec<RawFinding> {
-    findings.into_iter().filter(|finding| finding.file.as_deref().is_some_and(|file| files.contains(file))).collect()
+    findings
+        .into_iter()
+        .filter(|finding| finding.file.as_deref().is_some_and(|file| files.contains(file)))
+        .collect()
 }
 
 /// Strips the `x-access-token:...@` credential out of a URL that might appear in a tool's error
 /// output, so a clone failure never leaks the installation token into a stored scan error.
 fn redact_token(text: &str) -> String {
-    let Some(start) = text.find("x-access-token:") else { return text.to_string() };
-    let Some(at) = text[start..].find('@') else { return text.to_string() };
+    let Some(start) = text.find("x-access-token:") else {
+        return text.to_string();
+    };
+    let Some(at) = text[start..].find('@') else {
+        return text.to_string();
+    };
 
     let mut redacted = text.to_string();
     redacted.replace_range(start + "x-access-token:".len()..start + at, "***");
@@ -214,7 +253,11 @@ fn category_from_text(check_id: &str) -> &'static str {
 
     if lower.contains("secret") || lower.contains("hardcoded") || lower.contains("credential") {
         "secrets"
-    } else if lower.contains("sql") || lower.contains("injection") || lower.contains("command") || lower.contains("eval") {
+    } else if lower.contains("sql")
+        || lower.contains("injection")
+        || lower.contains("command")
+        || lower.contains("eval")
+    {
         "injection"
     } else if lower.contains("ssrf") {
         "ssrf"
@@ -222,7 +265,12 @@ fn category_from_text(check_id: &str) -> &'static str {
         "xss"
     } else if lower.contains("deserial") || lower.contains("pickle") || lower.contains("unmarshal") {
         "deserialization"
-    } else if lower.contains("crypto") || lower.contains("tls") || lower.contains("ssl") || lower.contains("cipher") || lower.contains("hash") {
+    } else if lower.contains("crypto")
+        || lower.contains("tls")
+        || lower.contains("ssl")
+        || lower.contains("cipher")
+        || lower.contains("hash")
+    {
         "cryptography"
     } else if lower.contains("auth") {
         if lower.contains("authz") || lower.contains("access-control") || lower.contains("permission") {
@@ -431,7 +479,10 @@ pub async fn run_osv_scanner(repo_path: &Path) -> laravel::Result<Vec<RawFinding
 
                 let remediation = match &fixed_in {
                     Some(version) => format!("Upgrade {} to {version} or later.", package.package.name),
-                    None => format!("No fixed version is published yet for {} — track the advisory for an update.", package.package.name),
+                    None => format!(
+                        "No fixed version is published yet for {} — track the advisory for an update.",
+                        package.package.name
+                    ),
                 };
 
                 findings.push(RawFinding {
@@ -439,13 +490,20 @@ pub async fn run_osv_scanner(repo_path: &Path) -> laravel::Result<Vec<RawFinding
                     severity,
                     title: format!("{} in {}", package.package.ecosystem, package.package.name),
                     detail: vuln.summary.clone().unwrap_or_default(),
-                    evidence: Some(format!("{} {}@{}", package.package.ecosystem, package.package.name, package.package.version)),
+                    evidence: Some(format!(
+                        "{} {}@{}",
+                        package.package.ecosystem, package.package.name, package.package.version
+                    )),
                     remediation,
                     // Unprefixed, matching the native OSV.dev scanner's own `vulnerability.id` —
                     // the same advisory found by both converges on one central finding instead
                     // of two. Only the rare case with no resolvable id keeps a distinguishing
                     // prefix, since there's nothing to converge on anyway.
-                    rule: if id.is_empty() { format!("osv-unknown:{}", package.package.name) } else { id },
+                    rule: if id.is_empty() {
+                        format!("osv-unknown:{}", package.package.name)
+                    } else {
+                        id
+                    },
                     file: Some(package.package.name.clone()),
                     line: None,
                     confidence: "high".to_string(),
@@ -532,7 +590,9 @@ struct GrypeArtifact {
 /// alongside OSV-Scanner's direct lockfile analysis, since the two draw on different data.
 pub async fn run_grype(repo_path: &Path, sbom_json: &str) -> laravel::Result<Vec<RawFinding>> {
     let sbom_path = repo_path.join(".logwatch-sbom.json");
-    tokio::fs::write(&sbom_path, sbom_json).await.map_err(|error| laravel::Error::msg(format!("Could not write the SBOM for grype: {error}")))?;
+    tokio::fs::write(&sbom_path, sbom_json)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("Could not write the SBOM for grype: {error}")))?;
 
     let run = Command::new(grype_bin())
         .args(["sbom:.logwatch-sbom.json", "-o", "json", "--quiet"])
@@ -563,19 +623,29 @@ pub async fn run_grype(repo_path: &Path, sbom_json: &str) -> laravel::Result<Vec
 
             let remediation = match &fixed_in {
                 Some(version) => format!("Upgrade {} to {version} or later.", found.artifact.name),
-                None => format!("No fixed version is published yet for {} — track the advisory for an update.", found.artifact.name),
+                None => format!(
+                    "No fixed version is published yet for {} — track the advisory for an update.",
+                    found.artifact.name
+                ),
             };
 
             // Prefer a 3.x/4.x vector if more than one is reported; Grype's own base score comes
             // along with it, so this is a real computed CVSS score, not an invented one.
-            let cvss = found.vulnerability.cvss.into_iter().max_by(|a, b| a.metrics.base_score.total_cmp(&b.metrics.base_score));
+            let cvss = found
+                .vulnerability
+                .cvss
+                .into_iter()
+                .max_by(|a, b| a.metrics.base_score.total_cmp(&b.metrics.base_score));
 
             RawFinding {
                 category: "dependency".to_string(),
                 severity: severity.to_string(),
                 title: format!("{} in {}", found.vulnerability.id, found.artifact.name),
                 detail: found.vulnerability.description,
-                evidence: Some(format!("{} {}@{}", found.artifact.kind, found.artifact.name, found.artifact.version)),
+                evidence: Some(format!(
+                    "{} {}@{}",
+                    found.artifact.kind, found.artifact.name, found.artifact.version
+                )),
                 remediation,
                 // Unprefixed, same reasoning as OSV-Scanner above — Grype's vulnerability ids are
                 // the same GHSA/CVE advisory space the native scanner and OSV-Scanner both use.
@@ -634,7 +704,15 @@ struct TrivyCauseMetadata {
 /// constraint.
 pub async fn run_trivy_config(repo_path: &Path) -> laravel::Result<Vec<RawFinding>> {
     let run = Command::new(trivy_bin())
-        .args(["config", "--format", "json", "--quiet", "--cache-dir", ".trivy-cache", "."])
+        .args([
+            "config",
+            "--format",
+            "json",
+            "--quiet",
+            "--cache-dir",
+            ".trivy-cache",
+            ".",
+        ])
         .current_dir(repo_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -658,7 +736,11 @@ pub async fn run_trivy_config(repo_path: &Path) -> laravel::Result<Vec<RawFindin
                 _ => "low",
             };
 
-            let detail = if misconfig.message.is_empty() { misconfig.description.clone() } else { misconfig.message.clone() };
+            let detail = if misconfig.message.is_empty() {
+                misconfig.description.clone()
+            } else {
+                misconfig.message.clone()
+            };
             let remediation = if misconfig.resolution.is_empty() {
                 "Review Trivy's finding and adjust the configuration accordingly.".to_string()
             } else {
@@ -674,7 +756,10 @@ pub async fn run_trivy_config(repo_path: &Path) -> laravel::Result<Vec<RawFindin
                 remediation,
                 rule: format!("trivy:{}", misconfig.id),
                 file: Some(result.target.clone()),
-                line: misconfig.cause_metadata.and_then(|metadata| metadata.start_line).map(|line| line as i32),
+                line: misconfig
+                    .cause_metadata
+                    .and_then(|metadata| metadata.start_line)
+                    .map(|line| line as i32),
                 confidence: "high".to_string(),
                 cvss_score: None,
                 cvss_vector: None,
@@ -838,8 +923,13 @@ fn parse_codeql_sarif(bytes: &[u8]) -> Vec<RawFinding> {
     let mut findings = Vec::new();
 
     for run in parsed.runs {
-        let rules_by_id: std::collections::HashMap<&str, &SarifRule> =
-            run.tool.driver.rules.iter().map(|rule| (rule.id.as_str(), rule)).collect();
+        let rules_by_id: std::collections::HashMap<&str, &SarifRule> = run
+            .tool
+            .driver
+            .rules
+            .iter()
+            .map(|rule| (rule.id.as_str(), rule))
+            .collect();
 
         for result in &run.results {
             let rule = rules_by_id.get(result.rule_id.as_str()).copied();
@@ -854,10 +944,15 @@ fn parse_codeql_sarif(bytes: &[u8]) -> Vec<RawFinding> {
 
             let location = result.locations.first();
             let file = location.map(|location| location.physical_location.artifact_location.uri.clone());
-            let line =
-                location.and_then(|location| location.physical_location.region.as_ref()).and_then(|region| region.start_line).map(|line| line as i32);
+            let line = location
+                .and_then(|location| location.physical_location.region.as_ref())
+                .and_then(|region| region.start_line)
+                .map(|line| line as i32);
 
-            let title = rule.and_then(|rule| rule.short_description.as_ref()).map(|description| description.text.clone()).unwrap_or_else(|| result.rule_id.clone());
+            let title = rule
+                .and_then(|rule| rule.short_description.as_ref())
+                .map(|description| description.text.clone())
+                .unwrap_or_else(|| result.rule_id.clone());
 
             findings.push(RawFinding {
                 category,
@@ -865,7 +960,9 @@ fn parse_codeql_sarif(bytes: &[u8]) -> Vec<RawFinding> {
                 title: format!("CodeQL: {title}"),
                 detail: result.message.text.clone(),
                 evidence: None,
-                remediation: "Review CodeQL's finding and its linked query documentation for how to remediate this pattern.".to_string(),
+                remediation:
+                    "Review CodeQL's finding and its linked query documentation for how to remediate this pattern."
+                        .to_string(),
                 rule: format!("codeql:{}", result.rule_id),
                 file,
                 line,
@@ -887,12 +984,12 @@ fn parse_codeql_sarif(bytes: &[u8]) -> Vec<RawFinding> {
 /// single-run lock (see `Scanner::Codeql` in `repository_scan_service`), since this guards only
 /// one run's own memory use, not two runs competing with each other.
 pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<RawFinding>)> {
-    if let Some(available) = available_memory_mb() {
-        if available < CODEQL_MIN_AVAILABLE_MB {
-            return Err(laravel::Error::msg(format!(
-                "Skipped: only {available}MB of memory is free, below the {CODEQL_MIN_AVAILABLE_MB}MB CodeQL needs to run safely on this server. Try again later."
-            )));
-        }
+    if let Some(available) = available_memory_mb()
+        && available < CODEQL_MIN_AVAILABLE_MB
+    {
+        return Err(laravel::Error::msg(format!(
+            "Skipped: only {available}MB of memory is free, below the {CODEQL_MIN_AVAILABLE_MB}MB CodeQL needs to run safely on this server. Try again later."
+        )));
     }
 
     let Some(language) = detect_codeql_language(repo_path) else {
@@ -905,7 +1002,17 @@ pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<
     let db_path_str = db_path.to_string_lossy().into_owned();
 
     let create_run = Command::new(codeql_bin())
-        .args(["database", "create", &db_path_str, &format!("--language={language}"), "--source-root=.", "--threads=1", "--ram", CODEQL_RAM_MB, "--overwrite"])
+        .args([
+            "database",
+            "create",
+            &db_path_str,
+            &format!("--language={language}"),
+            "--source-root=.",
+            "--threads=1",
+            "--ram",
+            CODEQL_RAM_MB,
+            "--overwrite",
+        ])
         .current_dir(repo_path)
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -917,7 +1024,10 @@ pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<
         .map_err(|error| laravel::Error::msg(format!("Could not run codeql: {error}")))?;
 
     if !create_output.status.success() {
-        return Err(laravel::Error::msg(format!("CodeQL database creation failed: {}", truncate_tail(&String::from_utf8_lossy(&create_output.stderr), 1000))));
+        return Err(laravel::Error::msg(format!(
+            "CodeQL database creation failed: {}",
+            truncate_tail(&String::from_utf8_lossy(&create_output.stderr), 1000)
+        )));
     }
 
     let sarif_path = repo_path.join(".logwatch-codeql-results.sarif");
@@ -948,11 +1058,15 @@ pub async fn run_codeql(repo_path: &Path) -> laravel::Result<(&'static str, Vec<
         .map_err(|error| laravel::Error::msg(format!("Could not run codeql: {error}")))?;
 
     if !analyze_output.status.success() {
-        return Err(laravel::Error::msg(format!("CodeQL analysis failed: {}", truncate_tail(&String::from_utf8_lossy(&analyze_output.stderr), 1000))));
+        return Err(laravel::Error::msg(format!(
+            "CodeQL analysis failed: {}",
+            truncate_tail(&String::from_utf8_lossy(&analyze_output.stderr), 1000)
+        )));
     }
 
-    let sarif_contents =
-        tokio::fs::read(&sarif_path).await.map_err(|error| laravel::Error::msg(format!("Could not read CodeQL's results: {error}")))?;
+    let sarif_contents = tokio::fs::read(&sarif_path)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("Could not read CodeQL's results: {error}")))?;
 
     Ok((language, parse_codeql_sarif(&sarif_contents)))
 }

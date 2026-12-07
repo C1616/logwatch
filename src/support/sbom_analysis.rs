@@ -82,26 +82,46 @@ fn is_restrictive(license: &str) -> bool {
 pub fn parse_dependency_graph(sbom_json: &str) -> Option<DependencyGraph> {
     let bom: Bom = serde_json::from_str(sbom_json).ok()?;
 
-    let root_ref = bom.metadata.and_then(|metadata| metadata.component).and_then(|component| component.bom_ref);
+    let root_ref = bom
+        .metadata
+        .and_then(|metadata| metadata.component)
+        .and_then(|component| component.bom_ref);
 
-    let names_by_ref: HashMap<String, String> =
-        bom.components.iter().filter_map(|component| Some((component.bom_ref.clone()?, component.name.clone()?))).collect();
+    let names_by_ref: HashMap<String, String> = bom
+        .components
+        .iter()
+        .filter_map(|component| Some((component.bom_ref.clone()?, component.name.clone()?)))
+        .collect();
 
     let direct_refs: HashSet<String> = root_ref
         .as_ref()
-        .and_then(|root_ref| bom.dependencies.iter().find(|dependency| &dependency.reference == root_ref))
+        .and_then(|root_ref| {
+            bom.dependencies
+                .iter()
+                .find(|dependency| &dependency.reference == root_ref)
+        })
         .map(|dependency| dependency.depends_on.iter().cloned().collect())
         .unwrap_or_default();
 
-    let direct: HashSet<String> = direct_refs.iter().filter_map(|reference| names_by_ref.get(reference).cloned()).collect();
+    let direct: HashSet<String> = direct_refs
+        .iter()
+        .filter_map(|reference| names_by_ref.get(reference).cloned())
+        .collect();
 
     let mut dependents: HashMap<String, Vec<String>> = HashMap::new();
     for dependency in &bom.dependencies {
-        let Some(parent_name) = names_by_ref.get(&dependency.reference) else { continue };
+        let Some(parent_name) = names_by_ref.get(&dependency.reference) else {
+            continue;
+        };
 
         for child_ref in &dependency.depends_on {
-            let Some(child_name) = names_by_ref.get(child_ref) else { continue };
-            dependents.entry(child_name.clone()).or_default().push(parent_name.clone());
+            let Some(child_name) = names_by_ref.get(child_ref) else {
+                continue;
+            };
+            dependents
+                .entry(child_name.clone())
+                .or_default()
+                .push(parent_name.clone());
         }
     }
 
@@ -110,7 +130,9 @@ pub fn parse_dependency_graph(sbom_json: &str) -> Option<DependencyGraph> {
 
 /// Every component's license the SBOM recorded, flagged for restrictive/copyleft terms.
 pub fn parse_licenses(sbom_json: &str) -> Vec<LicenseInfo> {
-    let Ok(bom) = serde_json::from_str::<Bom>(sbom_json) else { return Vec::new() };
+    let Ok(bom) = serde_json::from_str::<Bom>(sbom_json) else {
+        return Vec::new();
+    };
 
     bom.components
         .into_iter()
@@ -122,7 +144,11 @@ pub fn parse_licenses(sbom_json: &str) -> Vec<LicenseInfo> {
             })?;
 
             let restrictive = is_restrictive(&license);
-            Some(LicenseInfo { package: name, license, restrictive })
+            Some(LicenseInfo {
+                package: name,
+                license,
+                restrictive,
+            })
         })
         .collect()
 }
@@ -139,10 +165,16 @@ pub fn diff_sboms(previous_json: &str, current_json: &str) -> Option<SbomDiff> {
     let previous: Bom = serde_json::from_str(previous_json).ok()?;
     let current: Bom = serde_json::from_str(current_json).ok()?;
 
-    let previous_versions: HashMap<String, String> =
-        previous.components.iter().filter_map(|component| Some((component.name.clone()?, component.version.clone().unwrap_or_default()))).collect();
-    let current_versions: HashMap<String, String> =
-        current.components.iter().filter_map(|component| Some((component.name.clone()?, component.version.clone().unwrap_or_default()))).collect();
+    let previous_versions: HashMap<String, String> = previous
+        .components
+        .iter()
+        .filter_map(|component| Some((component.name.clone()?, component.version.clone().unwrap_or_default())))
+        .collect();
+    let current_versions: HashMap<String, String> = current
+        .components
+        .iter()
+        .filter_map(|component| Some((component.name.clone()?, component.version.clone().unwrap_or_default())))
+        .collect();
 
     let mut added = Vec::new();
     let mut updated = Vec::new();
@@ -150,12 +182,22 @@ pub fn diff_sboms(previous_json: &str, current_json: &str) -> Option<SbomDiff> {
     for (name, version) in &current_versions {
         match previous_versions.get(name) {
             None => added.push(format!("{name}@{version}")),
-            Some(previous_version) if previous_version != version => updated.push(format!("{name}: {previous_version} → {version}")),
+            Some(previous_version) if previous_version != version => {
+                updated.push(format!("{name}: {previous_version} → {version}"))
+            }
             _ => {}
         }
     }
 
-    let removed: Vec<String> = previous_versions.keys().filter(|name| !current_versions.contains_key(*name)).cloned().collect();
+    let removed: Vec<String> = previous_versions
+        .keys()
+        .filter(|name| !current_versions.contains_key(*name))
+        .cloned()
+        .collect();
 
-    Some(SbomDiff { added, removed, updated })
+    Some(SbomDiff {
+        added,
+        removed,
+        updated,
+    })
 }

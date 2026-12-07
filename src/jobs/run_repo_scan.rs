@@ -17,7 +17,11 @@ impl RunRepoScan {
     async fn handle(self) -> laravel::Result<()> {
         let mut scan = self.scan;
 
-        update!(scan { status: "running".to_string(), error: None::<String> }).await?;
+        update!(scan {
+            status: "running".to_string(),
+            error: None::<String>
+        })
+        .await?;
 
         match run(&scan).await {
             Ok((result, tool_findings)) => {
@@ -57,7 +61,11 @@ impl RunRepoScan {
                 .await?;
             }
             Err(error) => {
-                update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await?;
+                update!(scan {
+                    status: "failed".to_string(),
+                    error: Some(error.to_string())
+                })
+                .await?;
                 notify_failed(&scan, &error.to_string()).await;
             }
         }
@@ -70,7 +78,11 @@ impl RunRepoScan {
     /// `Err` branch when the whole future is aborted) and blocks any new scan for the repository.
     async fn failed(self, error: &laravel::Error) {
         let mut scan = self.scan;
-        let _ = update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await;
+        let _ = update!(scan {
+            status: "failed".to_string(),
+            error: Some(error.to_string())
+        })
+        .await;
         notify_failed(&scan, &error.to_string()).await;
     }
 }
@@ -93,7 +105,9 @@ async fn run(scan: &RepoScan) -> laravel::Result<(repo_scanner::ScanResult, Vec<
         .ok_or_else(|| laravel::Error::msg("The connected repository no longer exists."))?;
 
     if repository.provider != "github" {
-        return Err(laravel::Error::msg("Only GitHub repositories support code scanning so far."));
+        return Err(laravel::Error::msg(
+            "Only GitHub repositories support code scanning so far.",
+        ));
     }
 
     let project = Project::find(repository.project_id)
@@ -130,11 +144,18 @@ async fn run(scan: &RepoScan) -> laravel::Result<(repo_scanner::ScanResult, Vec<
 /// pattern-based scanner above. A failure here (clone failed, a tool isn't installed, it timed
 /// out) is logged and treated as "no additional findings" rather than failing the whole code
 /// scan — the native scanner's result always stands on its own regardless.
-async fn run_external_tools(installation_id: &str, repository: &ConnectedRepository, excluded: &HashSet<String>) -> Vec<RawFinding> {
+async fn run_external_tools(
+    installation_id: &str,
+    repository: &ConnectedRepository,
+    excluded: &HashSet<String>,
+) -> Vec<RawFinding> {
     let dir = match scanner_tools::clone_repository(installation_id, &repository.full_name).await {
         Ok(dir) => dir,
         Err(error) => {
-            tracing::warn!("code scan: could not clone {} for external tools: {error}", repository.full_name);
+            tracing::warn!(
+                "code scan: could not clone {} for external tools: {error}",
+                repository.full_name
+            );
             return Vec::new();
         }
     };

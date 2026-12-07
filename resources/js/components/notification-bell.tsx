@@ -3,11 +3,7 @@ import { Bell, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { SharedData } from '@/types';
 
 type NotificationRow = {
@@ -66,11 +62,7 @@ export function NotificationBell() {
     };
 
     const openNotification = (notification: NotificationRow) => {
-        router.post(
-            `/alerts/${notification.id}/read`,
-            {},
-            { preserveScroll: true, preserveState: true },
-        );
+        router.post(`/alerts/${notification.id}/read`, {}, { preserveScroll: true, preserveState: true });
 
         setOpen(false);
 
@@ -85,10 +77,7 @@ export function NotificationBell() {
             {},
             {
                 preserveScroll: true,
-                onSuccess: () =>
-                    setNotifications((prev) =>
-                        prev.map((n) => ({ ...n, read: true })),
-                    ),
+                onSuccess: () => setNotifications((prev) => prev.map((n) => ({ ...n, read: true }))),
             },
         );
     };
@@ -96,11 +85,7 @@ export function NotificationBell() {
     return (
         <Popover open={open} onOpenChange={onOpenChange}>
             <PopoverTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="relative h-9 w-9"
-                >
+                <Button variant="ghost" size="icon" className="relative h-9 w-9">
                     <Bell className="size-5 opacity-80" />
                     {unreadCount > 0 && (
                         <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-semibold text-white">
@@ -109,21 +94,11 @@ export function NotificationBell() {
                     )}
                 </Button>
             </PopoverTrigger>
-            <PopoverContent
-                align="end"
-                className="w-96 border-border bg-background p-0 text-foreground"
-            >
+            <PopoverContent align="end" className="w-96 border-border bg-background p-0 text-foreground">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                    <span className="text-sm font-semibold">
-                        Notifications
-                    </span>
+                    <span className="text-sm font-semibold">Notifications</span>
                     {unreadCount > 0 && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 gap-1 text-xs"
-                            onClick={markAllRead}
-                        >
+                        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={markAllRead}>
                             <CheckCheck className="size-3.5" />
                             Mark all read
                         </Button>
@@ -132,13 +107,10 @@ export function NotificationBell() {
 
                 <div className="max-h-96 overflow-y-auto">
                     {loading ? (
-                        <p className="p-6 text-center text-sm text-muted-foreground">
-                            Loading…
-                        </p>
+                        <p className="p-6 text-center text-sm text-muted-foreground">Loading…</p>
                     ) : loadError ? (
                         <p className="p-6 text-center text-sm text-red-500">
-                            Couldn't load notifications — if you have an
-                            ad-blocker or privacy extension enabled, try
+                            Couldn't load notifications — if you have an ad-blocker or privacy extension enabled, try
                             allowlisting this site.
                         </p>
                     ) : notifications.length === 0 ? (
@@ -151,13 +123,9 @@ export function NotificationBell() {
                                 <li key={notification.id}>
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            openNotification(notification)
-                                        }
+                                        onClick={() => openNotification(notification)}
                                         className={`flex w-full flex-col items-start gap-1 px-4 py-3 text-left hover:bg-muted/50 ${
-                                            notification.read
-                                                ? ''
-                                                : 'bg-muted/30'
+                                            notification.read ? '' : 'bg-muted/30'
                                         }`}
                                     >
                                         <div className="flex w-full items-center gap-2">
@@ -170,10 +138,7 @@ export function NotificationBell() {
                                             {notification.severity && (
                                                 <Badge
                                                     className={
-                                                        severityClass[
-                                                            notification
-                                                                .severity
-                                                        ] ??
+                                                        severityClass[notification.severity] ??
                                                         'bg-muted text-muted-foreground'
                                                     }
                                                 >
@@ -185,9 +150,7 @@ export function NotificationBell() {
                                             {notification.body}
                                         </p>
                                         <span className="text-[11px] text-muted-foreground">
-                                            {new Date(
-                                                notification.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(notification.created_at).toLocaleString()}
                                         </span>
                                     </button>
                                 </li>

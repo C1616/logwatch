@@ -17,23 +17,10 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type AssetType = 'server' | 'website' | 'api' | 'domain' | 'repository';
 type ManualAssetType = 'server' | 'website' | 'api' | 'domain';
@@ -177,10 +164,7 @@ const emptyForm: FormState = {
 
 type Step = 'basics' | 'technical' | 'scanning';
 
-function technicalField(
-    technical: Record<string, string | boolean | undefined>,
-    key: string,
-): string {
+function technicalField(technical: Record<string, string | boolean | undefined>, key: string): string {
     const value = technical[key];
     return typeof value === 'string' ? value : '';
 }
@@ -218,9 +202,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
             assets.filter(
                 (asset) =>
                     asset.name.toLowerCase().includes(search.toLowerCase()) ||
-                    (asset.identifier ?? '')
-                        .toLowerCase()
-                        .includes(search.toLowerCase()),
+                    (asset.identifier ?? '').toLowerCase().includes(search.toLowerCase()),
             ),
         [assets, search],
     );
@@ -281,16 +263,12 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
         form.environment !== '' &&
         form.criticality !== '';
 
-    const technicalValid =
-        technicalIdentifier(form.type, form.technical).trim().length > 0 &&
-        form.authorized;
+    const technicalValid = technicalIdentifier(form.type, form.technical).trim().length > 0 && form.authorized;
 
     const goNext = () => {
         if (step === 'basics') {
             if (!basicsValid) {
-                toast.error(
-                    'Name, technical owner, environment, and criticality are required',
-                );
+                toast.error('Name, technical owner, environment, and criticality are required');
                 return;
             }
             setStep('technical');
@@ -299,15 +277,11 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
 
         if (step === 'technical') {
             if (technicalIdentifier(form.type, form.technical).trim().length === 0) {
-                toast.error(
-                    'The main address for this asset type is required',
-                );
+                toast.error('The main address for this asset type is required');
                 return;
             }
             if (!form.authorized) {
-                toast.error(
-                    "You must confirm you're authorised to scan this asset",
-                );
+                toast.error("You must confirm you're authorised to scan this asset");
                 return;
             }
             setStep('scanning');
@@ -367,9 +341,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                 toast.success(editing ? 'Asset updated' : 'Asset added');
             },
             onError: (errors: Record<string, string>) =>
-                toast.error(
-                    Object.values(errors)[0] || 'Could not save this asset',
-                ),
+                toast.error(Object.values(errors)[0] || 'Could not save this asset'),
             onFinish: () => setSubmitting(false),
         };
 
@@ -405,12 +377,9 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Assets
-                        </h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Assets</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Everything this project is protecting — servers,
-                            websites, APIs, domains, and connected
+                            Everything this project is protecting — servers, websites, APIs, domains, and connected
                             repositories.
                         </p>
                     </div>
@@ -432,9 +401,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                         </DialogTrigger>
                         <DialogContent className="max-w-2xl">
                             <DialogHeader>
-                                <DialogTitle>
-                                    {editing ? 'Edit asset' : 'Add asset'}
-                                </DialogTitle>
+                                <DialogTitle>{editing ? 'Edit asset' : 'Add asset'}</DialogTitle>
                             </DialogHeader>
 
                             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -448,9 +415,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                     <div
                                         key={key}
                                         className={`rounded-full px-3 py-1 ${
-                                            step === key
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-muted'
+                                            step === key ? 'bg-primary text-primary-foreground' : 'bg-muted'
                                         }`}
                                     >
                                         {label}
@@ -469,8 +434,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     onChange={(e) =>
                                                         setForm({
                                                             ...form,
-                                                            name: e.target
-                                                                .value,
+                                                            name: e.target.value,
                                                         })
                                                     }
                                                     placeholder="Marketing website"
@@ -492,18 +456,10 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="server">
-                                                            Server
-                                                        </SelectItem>
-                                                        <SelectItem value="website">
-                                                            Website / Web app
-                                                        </SelectItem>
-                                                        <SelectItem value="api">
-                                                            API
-                                                        </SelectItem>
-                                                        <SelectItem value="domain">
-                                                            Domain
-                                                        </SelectItem>
+                                                        <SelectItem value="server">Server</SelectItem>
+                                                        <SelectItem value="website">Website / Web app</SelectItem>
+                                                        <SelectItem value="api">API</SelectItem>
+                                                        <SelectItem value="domain">Domain</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
@@ -514,8 +470,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     onChange={(e) =>
                                                         setForm({
                                                             ...form,
-                                                            tags: e.target
-                                                                .value,
+                                                            tags: e.target.value,
                                                         })
                                                     }
                                                     placeholder="payments, pci"
@@ -528,8 +483,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     onChange={(e) =>
                                                         setForm({
                                                             ...form,
-                                                            description:
-                                                                e.target.value,
+                                                            description: e.target.value,
                                                         })
                                                     }
                                                     className="min-h-16 w-full rounded-lg border border-transparent bg-input/50 px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
@@ -544,37 +498,25 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                             </h4>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Business owner
-                                                    </Label>
+                                                    <Label>Business owner</Label>
                                                     <Input
-                                                        value={
-                                                            form.business_owner
-                                                        }
+                                                        value={form.business_owner}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                business_owner:
-                                                                    e.target
-                                                                        .value,
+                                                                business_owner: e.target.value,
                                                             })
                                                         }
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Technical owner *
-                                                    </Label>
+                                                    <Label>Technical owner *</Label>
                                                     <Input
-                                                        value={
-                                                            form.technical_owner
-                                                        }
+                                                        value={form.technical_owner}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                technical_owner:
-                                                                    e.target
-                                                                        .value,
+                                                                technical_owner: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -586,9 +528,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                department:
-                                                                    e.target
-                                                                        .value,
+                                                                department: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -600,9 +540,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                location:
-                                                                    e.target
-                                                                        .value,
+                                                                location: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -616,18 +554,13 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                             </h4>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Environment *
-                                                    </Label>
+                                                    <Label>Environment *</Label>
                                                     <Select
                                                         value={form.environment}
-                                                        onValueChange={(
-                                                            value,
-                                                        ) =>
+                                                        onValueChange={(value) =>
                                                             setForm({
                                                                 ...form,
-                                                                environment:
-                                                                    value as FormState['environment'],
+                                                                environment: value as FormState['environment'],
                                                             })
                                                         }
                                                     >
@@ -635,31 +568,20 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                             <SelectValue placeholder="Select..." />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="production">
-                                                                Production
-                                                            </SelectItem>
-                                                            <SelectItem value="uat">
-                                                                UAT
-                                                            </SelectItem>
-                                                            <SelectItem value="development">
-                                                                Development
-                                                            </SelectItem>
+                                                            <SelectItem value="production">Production</SelectItem>
+                                                            <SelectItem value="uat">UAT</SelectItem>
+                                                            <SelectItem value="development">Development</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Criticality *
-                                                    </Label>
+                                                    <Label>Criticality *</Label>
                                                     <Select
                                                         value={form.criticality}
-                                                        onValueChange={(
-                                                            value,
-                                                        ) =>
+                                                        onValueChange={(value) =>
                                                             setForm({
                                                                 ...form,
-                                                                criticality:
-                                                                    value as FormState['criticality'],
+                                                                criticality: value as FormState['criticality'],
                                                             })
                                                         }
                                                     >
@@ -667,35 +589,21 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                             <SelectValue placeholder="Select..." />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="low">
-                                                                Low
-                                                            </SelectItem>
-                                                            <SelectItem value="medium">
-                                                                Medium
-                                                            </SelectItem>
-                                                            <SelectItem value="high">
-                                                                High
-                                                            </SelectItem>
-                                                            <SelectItem value="critical">
-                                                                Critical
-                                                            </SelectItem>
+                                                            <SelectItem value="low">Low</SelectItem>
+                                                            <SelectItem value="medium">Medium</SelectItem>
+                                                            <SelectItem value="high">High</SelectItem>
+                                                            <SelectItem value="critical">Critical</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Data classification
-                                                    </Label>
+                                                    <Label>Data classification</Label>
                                                     <Input
-                                                        value={
-                                                            form.data_classification
-                                                        }
+                                                        value={form.data_classification}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                data_classification:
-                                                                    e.target
-                                                                        .value,
+                                                                data_classification: e.target.value,
                                                             })
                                                         }
                                                         placeholder="PII, PCI, public..."
@@ -703,20 +611,15 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 </div>
                                                 <label className="flex items-center gap-2 pt-6">
                                                     <Checkbox
-                                                        checked={
-                                                            form.internet_facing
-                                                        }
+                                                        checked={form.internet_facing}
                                                         onCheckedChange={() =>
                                                             setForm({
                                                                 ...form,
-                                                                internet_facing:
-                                                                    !form.internet_facing,
+                                                                internet_facing: !form.internet_facing,
                                                             })
                                                         }
                                                     />
-                                                    <span className="text-sm">
-                                                        Internet-facing
-                                                    </span>
+                                                    <span className="text-sm">Internet-facing</span>
                                                 </label>
                                             </div>
                                         </div>
@@ -730,163 +633,79 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 <div className="space-y-1.5">
                                                     <Label>Hostname</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'hostname',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'hostname',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'hostname')}
+                                                        onChange={(e) => setTechnical('hostname', e.target.value)}
                                                         placeholder="db-prod-1"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        IP address(es)
-                                                    </Label>
+                                                    <Label>IP address(es)</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'ip_addresses',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'ip_addresses',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'ip_addresses')}
+                                                        onChange={(e) => setTechnical('ip_addresses', e.target.value)}
                                                         placeholder="10.0.0.5"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>OS</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'os',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'os',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'os')}
+                                                        onChange={(e) => setTechnical('os', e.target.value)}
                                                         placeholder="Ubuntu"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>OS version</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'os_version',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'os_version',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'os_version')}
+                                                        onChange={(e) => setTechnical('os_version', e.target.value)}
                                                         placeholder="24.04"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Open/expected ports
-                                                    </Label>
+                                                    <Label>Open/expected ports</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'ports',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'ports',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'ports')}
+                                                        onChange={(e) => setTechnical('ports', e.target.value)}
                                                         placeholder="22, 443"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>Hosting</Label>
                                                     <Select
-                                                        value={
-                                                            technicalField(
-                                                                form.technical,
-                                                                'hosting',
-                                                            ) || 'on_prem'
-                                                        }
-                                                        onValueChange={(
-                                                            value,
-                                                        ) =>
-                                                            setTechnical(
-                                                                'hosting',
-                                                                value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'hosting') || 'on_prem'}
+                                                        onValueChange={(value) => setTechnical('hosting', value)}
                                                     >
                                                         <SelectTrigger className="w-full">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="on_prem">
-                                                                On-prem
-                                                            </SelectItem>
-                                                            <SelectItem value="cloud">
-                                                                Cloud
-                                                            </SelectItem>
+                                                            <SelectItem value="on_prem">On-prem</SelectItem>
+                                                            <SelectItem value="cloud">Cloud</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Agent / agentless
-                                                    </Label>
+                                                    <Label>Agent / agentless</Label>
                                                     <Select
                                                         value={
-                                                            technicalField(
-                                                                form.technical,
-                                                                'agent_mode',
-                                                            ) || 'agentless'
+                                                            technicalField(form.technical, 'agent_mode') || 'agentless'
                                                         }
-                                                        onValueChange={(
-                                                            value,
-                                                        ) =>
-                                                            setTechnical(
-                                                                'agent_mode',
-                                                                value,
-                                                            )
-                                                        }
+                                                        onValueChange={(value) => setTechnical('agent_mode', value)}
                                                     >
                                                         <SelectTrigger className="w-full">
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="agentless">
-                                                                Agentless
-                                                            </SelectItem>
-                                                            <SelectItem value="agent">
-                                                                Agent
-                                                                installed
-                                                            </SelectItem>
+                                                            <SelectItem value="agentless">Agentless</SelectItem>
+                                                            <SelectItem value="agent">Agent installed</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
-                                                {!technicalField(
-                                                    form.technical,
-                                                    'hostname',
-                                                ) &&
-                                                    form.internet_facing ===
-                                                        false && (
+                                                {!technicalField(form.technical, 'hostname') &&
+                                                    form.internet_facing === false && (
                                                         <p className="col-span-2 text-xs text-muted-foreground">
-                                                            A private IP (like
-                                                            10.0.0.5) can only
-                                                            be verified
-                                                            through an
+                                                            A private IP (like 10.0.0.5) can only be verified through an
                                                             installed agent.
                                                         </p>
                                                     )}
@@ -898,74 +717,40 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 <div className="col-span-2 space-y-1.5">
                                                     <Label>URL *</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'url',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'url',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'url')}
+                                                        onChange={(e) => setTechnical('url', e.target.value)}
                                                         placeholder="https://example.com"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>Tech stack</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'tech_stack',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'tech_stack',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'tech_stack')}
+                                                        onChange={(e) => setTechnical('tech_stack', e.target.value)}
                                                         placeholder="Laravel, React"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Test account
-                                                        reference
-                                                    </Label>
+                                                    <Label>Test account reference</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'test_account_reference',
-                                                        )}
+                                                        value={technicalField(form.technical, 'test_account_reference')}
                                                         onChange={(e) =>
-                                                            setTechnical(
-                                                                'test_account_reference',
-                                                                e.target.value,
-                                                            )
+                                                            setTechnical('test_account_reference', e.target.value)
                                                         }
                                                         placeholder="Vault entry, ticket link..."
                                                     />
                                                 </div>
                                                 <label className="col-span-2 flex items-center gap-2">
                                                     <Checkbox
-                                                        checked={
-                                                            form.technical
-                                                                .login_required ===
-                                                            true
-                                                        }
+                                                        checked={form.technical.login_required === true}
                                                         onCheckedChange={() =>
                                                             setTechnical(
                                                                 'login_required',
-                                                                !(form
-                                                                    .technical
-                                                                    .login_required ===
-                                                                    true),
+                                                                !(form.technical.login_required === true),
                                                             )
                                                         }
                                                     />
-                                                    <span className="text-sm">
-                                                        Login required to test
-                                                    </span>
+                                                    <span className="text-sm">Login required to test</span>
                                                 </label>
                                             </div>
                                         )}
@@ -975,50 +760,24 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 <div className="col-span-2 space-y-1.5">
                                                     <Label>Base URL *</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'base_url',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'base_url',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'base_url')}
+                                                        onChange={(e) => setTechnical('base_url', e.target.value)}
                                                         placeholder="https://api.example.com/v1"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>Auth method</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'auth_method',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'auth_method',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'auth_method')}
+                                                        onChange={(e) => setTechnical('auth_method', e.target.value)}
                                                         placeholder="API key, OAuth2, JWT..."
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        OpenAPI/Swagger URL
-                                                    </Label>
+                                                    <Label>OpenAPI/Swagger URL</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'openapi_spec',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'openapi_spec',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'openapi_spec')}
+                                                        onChange={(e) => setTechnical('openapi_spec', e.target.value)}
                                                         placeholder="https://api.example.com/openapi.json"
                                                     />
                                                 </div>
@@ -1028,85 +787,48 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                         {form.type === 'domain' && (
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="col-span-2 space-y-1.5">
-                                                    <Label>
-                                                        Root domain *
-                                                    </Label>
+                                                    <Label>Root domain *</Label>
                                                     <Input
-                                                        value={technicalField(
-                                                            form.technical,
-                                                            'root_domain',
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setTechnical(
-                                                                'root_domain',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={technicalField(form.technical, 'root_domain')}
+                                                        onChange={(e) => setTechnical('root_domain', e.target.value)}
                                                         placeholder="example.com"
                                                     />
                                                 </div>
                                                 <label className="flex items-center gap-2">
                                                     <Checkbox
-                                                        checked={
-                                                            form.technical
-                                                                .include_subdomains ===
-                                                            true
-                                                        }
+                                                        checked={form.technical.include_subdomains === true}
                                                         onCheckedChange={() =>
                                                             setTechnical(
                                                                 'include_subdomains',
-                                                                !(form
-                                                                    .technical
-                                                                    .include_subdomains ===
-                                                                    true),
+                                                                !(form.technical.include_subdomains === true),
                                                             )
                                                         }
                                                     />
-                                                    <span className="text-sm">
-                                                        Include subdomains
-                                                    </span>
+                                                    <span className="text-sm">Include subdomains</span>
                                                 </label>
                                                 <label className="flex items-center gap-2">
                                                     <Checkbox
-                                                        checked={
-                                                            form.technical
-                                                                .ssl_expiry_monitoring ===
-                                                            true
-                                                        }
+                                                        checked={form.technical.ssl_expiry_monitoring === true}
                                                         onCheckedChange={() =>
                                                             setTechnical(
                                                                 'ssl_expiry_monitoring',
-                                                                !(form
-                                                                    .technical
-                                                                    .ssl_expiry_monitoring ===
-                                                                    true),
+                                                                !(form.technical.ssl_expiry_monitoring === true),
                                                             )
                                                         }
                                                     />
-                                                    <span className="text-sm">
-                                                        Monitor SSL expiry
-                                                    </span>
+                                                    <span className="text-sm">Monitor SSL expiry</span>
                                                 </label>
                                                 <label className="flex items-center gap-2">
                                                     <Checkbox
-                                                        checked={
-                                                            form.technical
-                                                                .domain_expiry_monitoring ===
-                                                            true
-                                                        }
+                                                        checked={form.technical.domain_expiry_monitoring === true}
                                                         onCheckedChange={() =>
                                                             setTechnical(
                                                                 'domain_expiry_monitoring',
-                                                                !(form
-                                                                    .technical
-                                                                    .domain_expiry_monitoring ===
-                                                                    true),
+                                                                !(form.technical.domain_expiry_monitoring === true),
                                                             )
                                                         }
                                                     />
-                                                    <span className="text-sm">
-                                                        Monitor domain expiry
-                                                    </span>
+                                                    <span className="text-sm">Monitor domain expiry</span>
                                                 </label>
                                             </div>
                                         )}
@@ -1122,24 +844,16 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     onCheckedChange={() =>
                                                         setForm({
                                                             ...form,
-                                                            authorized:
-                                                                !form.authorized,
+                                                            authorized: !form.authorized,
                                                         })
                                                     }
                                                 />
-                                                <span className="text-sm">
-                                                    I'm authorised to scan
-                                                    this asset *
-                                                </span>
+                                                <span className="text-sm">I'm authorised to scan this asset *</span>
                                             </label>
                                             <div className="space-y-1.5">
-                                                <Label>
-                                                    Verification method
-                                                </Label>
+                                                <Label>Verification method</Label>
                                                 <Select
-                                                    value={
-                                                        form.verification_method
-                                                    }
+                                                    value={form.verification_method}
                                                     onValueChange={(value) =>
                                                         setForm({
                                                             ...form,
@@ -1152,24 +866,15 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         <SelectValue placeholder="Select..." />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="dns_txt">
-                                                            DNS TXT record
-                                                        </SelectItem>
-                                                        <SelectItem value="file_upload">
-                                                            File upload
-                                                        </SelectItem>
-                                                        <SelectItem value="agent">
-                                                            Installed agent
-                                                        </SelectItem>
+                                                        <SelectItem value="dns_txt">DNS TXT record</SelectItem>
+                                                        <SelectItem value="file_upload">File upload</SelectItem>
+                                                        <SelectItem value="agent">Installed agent</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
                                             <p className="text-xs text-muted-foreground">
-                                                Active scans stay disabled
-                                                until this is confirmed — this
-                                                protects you and your
-                                                customers from scanning a
-                                                system you don't own.
+                                                Active scans stay disabled until this is confirmed — this protects you
+                                                and your customers from scanning a system you don't own.
                                             </p>
                                         </div>
                                     </>
@@ -1180,45 +885,31 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                         <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
                                             <label className="flex items-center gap-2">
                                                 <Checkbox
-                                                    checked={
-                                                        form.scanning_enabled
-                                                    }
-                                                    disabled={
-                                                        !form.authorized
-                                                    }
+                                                    checked={form.scanning_enabled}
+                                                    disabled={!form.authorized}
                                                     onCheckedChange={() =>
                                                         setForm({
                                                             ...form,
-                                                            scanning_enabled:
-                                                                !form.scanning_enabled,
+                                                            scanning_enabled: !form.scanning_enabled,
                                                         })
                                                     }
                                                 />
-                                                <span className="text-sm font-medium">
-                                                    Enable scanning
-                                                </span>
+                                                <span className="text-sm font-medium">Enable scanning</span>
                                             </label>
                                             {!form.authorized && (
                                                 <p className="text-xs text-yellow-500">
-                                                    Confirm authorisation on
-                                                    the Technical step to
-                                                    enable scanning.
+                                                    Confirm authorisation on the Technical step to enable scanning.
                                                 </p>
                                             )}
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-1.5">
                                                     <Label>Profile</Label>
                                                     <Select
-                                                        value={
-                                                            form.scan_profile
-                                                        }
-                                                        onValueChange={(
-                                                            value,
-                                                        ) =>
+                                                        value={form.scan_profile}
+                                                        onValueChange={(value) =>
                                                             setForm({
                                                                 ...form,
-                                                                scan_profile:
-                                                                    value as FormState['scan_profile'],
+                                                                scan_profile: value as FormState['scan_profile'],
                                                             })
                                                         }
                                                     >
@@ -1226,30 +917,20 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                             <SelectValue />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="light">
-                                                                Light
-                                                            </SelectItem>
-                                                            <SelectItem value="standard">
-                                                                Standard
-                                                            </SelectItem>
-                                                            <SelectItem value="deep">
-                                                                Deep
-                                                            </SelectItem>
+                                                            <SelectItem value="light">Light</SelectItem>
+                                                            <SelectItem value="standard">Standard</SelectItem>
+                                                            <SelectItem value="deep">Deep</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <Label>Frequency</Label>
                                                     <Input
-                                                        value={
-                                                            form.scan_frequency
-                                                        }
+                                                        value={form.scan_frequency}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                scan_frequency:
-                                                                    e.target
-                                                                        .value,
+                                                                scan_frequency: e.target.value,
                                                             })
                                                         }
                                                         placeholder="Daily, weekly..."
@@ -1258,34 +939,24 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 <div className="space-y-1.5">
                                                     <Label>Scan window</Label>
                                                     <Input
-                                                        value={
-                                                            form.scan_window
-                                                        }
+                                                        value={form.scan_window}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                scan_window:
-                                                                    e.target
-                                                                        .value,
+                                                                scan_window: e.target.value,
                                                             })
                                                         }
                                                         placeholder="02:00-04:00 UTC"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <Label>
-                                                        Excluded paths/ports
-                                                    </Label>
+                                                    <Label>Excluded paths/ports</Label>
                                                     <Input
-                                                        value={
-                                                            form.excluded_targets
-                                                        }
+                                                        value={form.excluded_targets}
                                                         onChange={(e) =>
                                                             setForm({
                                                                 ...form,
-                                                                excluded_targets:
-                                                                    e.target
-                                                                        .value,
+                                                                excluded_targets: e.target.value,
                                                             })
                                                         }
                                                         placeholder="/admin, 3389"
@@ -1301,52 +972,31 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                             <div className="space-y-1.5">
                                                 <Label>Recipients</Label>
                                                 <Input
-                                                    value={
-                                                        form.alert_recipients
-                                                    }
+                                                    value={form.alert_recipients}
                                                     onChange={(e) =>
                                                         setForm({
                                                             ...form,
-                                                            alert_recipients:
-                                                                e.target
-                                                                    .value,
+                                                            alert_recipients: e.target.value,
                                                         })
                                                     }
                                                     placeholder="security@example.com, oncall@example.com"
                                                 />
                                             </div>
                                             <div className="flex gap-4">
-                                                {['email', 'sms', 'webhook'].map(
-                                                    (channel) => (
-                                                        <label
-                                                            key={channel}
-                                                            className="flex items-center gap-2"
-                                                        >
-                                                            <Checkbox
-                                                                checked={form.alert_channels.includes(
-                                                                    channel,
-                                                                )}
-                                                                onCheckedChange={() =>
-                                                                    toggleAlertChannel(
-                                                                        channel,
-                                                                    )
-                                                                }
-                                                            />
-                                                            <span className="text-sm capitalize">
-                                                                {channel}
-                                                            </span>
-                                                        </label>
-                                                    ),
-                                                )}
+                                                {['email', 'sms', 'webhook'].map((channel) => (
+                                                    <label key={channel} className="flex items-center gap-2">
+                                                        <Checkbox
+                                                            checked={form.alert_channels.includes(channel)}
+                                                            onCheckedChange={() => toggleAlertChannel(channel)}
+                                                        />
+                                                        <span className="text-sm capitalize">{channel}</span>
+                                                    </label>
+                                                ))}
                                             </div>
                                             <div className="space-y-1.5">
-                                                <Label>
-                                                    Minimum severity
-                                                </Label>
+                                                <Label>Minimum severity</Label>
                                                 <Select
-                                                    value={
-                                                        form.alert_min_severity
-                                                    }
+                                                    value={form.alert_min_severity}
                                                     onValueChange={(value) =>
                                                         setForm({
                                                             ...form,
@@ -1359,18 +1009,10 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="low">
-                                                            Low
-                                                        </SelectItem>
-                                                        <SelectItem value="medium">
-                                                            Medium
-                                                        </SelectItem>
-                                                        <SelectItem value="high">
-                                                            High
-                                                        </SelectItem>
-                                                        <SelectItem value="critical">
-                                                            Critical
-                                                        </SelectItem>
+                                                        <SelectItem value="low">Low</SelectItem>
+                                                        <SelectItem value="medium">Medium</SelectItem>
+                                                        <SelectItem value="high">High</SelectItem>
+                                                        <SelectItem value="critical">Critical</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
@@ -1390,13 +1032,8 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                 {step !== 'scanning' ? (
                                     <Button onClick={goNext}>Next</Button>
                                 ) : (
-                                    <Button
-                                        onClick={submit}
-                                        disabled={submitting}
-                                    >
-                                        {editing
-                                            ? 'Save changes'
-                                            : 'Add asset'}
+                                    <Button onClick={submit} disabled={submitting}>
+                                        {editing ? 'Save changes' : 'Add asset'}
                                     </Button>
                                 )}
                             </DialogFooter>
@@ -1418,47 +1055,27 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                                <th className="px-4 py-3 font-medium">
-                                    Asset
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Type
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Domain / IP
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Criticality
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Status
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Findings
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Last scanned
-                                </th>
+                                <th className="px-4 py-3 font-medium">Asset</th>
+                                <th className="px-4 py-3 font-medium">Type</th>
+                                <th className="px-4 py-3 font-medium">Domain / IP</th>
+                                <th className="px-4 py-3 font-medium">Criticality</th>
+                                <th className="px-4 py-3 font-medium">Status</th>
+                                <th className="px-4 py-3 font-medium">Findings</th>
+                                <th className="px-4 py-3 font-medium">Last scanned</th>
                                 <th className="px-4 py-3" />
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
                             {filtered.length === 0 && (
                                 <tr>
-                                    <td
-                                        colSpan={8}
-                                        className="px-4 py-10 text-center text-muted-foreground"
-                                    >
-                                        No assets yet. Add a server, website,
-                                        API, or domain to start tracking it
-                                        here.
+                                    <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                                        No assets yet. Add a server, website, API, or domain to start tracking it here.
                                     </td>
                                 </tr>
                             )}
                             {filtered.map((asset) => {
                                 const Icon = typeIcon[asset.type];
-                                const criticality =
-                                    asset.details?.risk.criticality;
+                                const criticality = asset.details?.risk.criticality;
 
                                 return (
                                     <tr key={`${asset.source}-${asset.id}`}>
@@ -1466,47 +1083,34 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                             <div className="flex items-center gap-2 font-medium text-foreground">
                                                 <Icon className="size-4 text-muted-foreground" />
                                                 {asset.name}
-                                                {asset.source ===
-                                                    'repository' && (
-                                                    <Badge variant="outline">
-                                                        Auto-discovered
-                                                    </Badge>
+                                                {asset.source === 'repository' && (
+                                                    <Badge variant="outline">Auto-discovered</Badge>
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 text-muted-foreground">
-                                            {typeLabel[asset.type]}
-                                        </td>
-                                        <td className="px-4 py-3 text-muted-foreground">
-                                            {asset.identifier ?? '—'}
-                                        </td>
+                                        <td className="px-4 py-3 text-muted-foreground">{typeLabel[asset.type]}</td>
+                                        <td className="px-4 py-3 text-muted-foreground">{asset.identifier ?? '—'}</td>
                                         <td className="px-4 py-3">
                                             {criticality ? (
                                                 <Badge
                                                     className={
-                                                        criticalityClass[
-                                                            criticality
-                                                        ] ??
+                                                        criticalityClass[criticality] ??
                                                         'bg-muted text-muted-foreground'
                                                     }
                                                 >
                                                     {criticality}
                                                 </Badge>
                                             ) : (
-                                                <span className="text-muted-foreground">
-                                                    —
-                                                </span>
+                                                <span className="text-muted-foreground">—</span>
                                             )}
                                         </td>
                                         <td className="px-4 py-3">
                                             <span
                                                 className={`inline-flex items-center gap-1.5 ${statusClass[asset.status]}`}
                                             >
-                                                {asset.status ===
-                                                'needs_attention' ? (
+                                                {asset.status === 'needs_attention' ? (
                                                     <AlertTriangle className="size-3.5" />
-                                                ) : asset.status ===
-                                                  'clean' ? (
+                                                ) : asset.status === 'clean' ? (
                                                     <CheckCircle2 className="size-3.5" />
                                                 ) : (
                                                     <CircleDashed className="size-3.5" />
@@ -1519,30 +1123,21 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                 <button
                                                     type="button"
                                                     className={
-                                                        asset.open_findings_count >
-                                                        0
+                                                        asset.open_findings_count > 0
                                                             ? 'font-medium text-red-500 hover:underline'
                                                             : 'text-muted-foreground hover:underline'
                                                     }
-                                                    onClick={() =>
-                                                        router.visit(
-                                                            `${base}/${asset.findings_url}`,
-                                                        )
-                                                    }
+                                                    onClick={() => router.visit(`${base}/${asset.findings_url}`)}
                                                 >
                                                     {asset.open_findings_count}
                                                 </button>
                                             ) : (
-                                                <span className="text-muted-foreground">
-                                                    —
-                                                </span>
+                                                <span className="text-muted-foreground">—</span>
                                             )}
                                         </td>
                                         <td className="px-4 py-3 text-muted-foreground">
                                             {asset.last_scanned_at
-                                                ? new Date(
-                                                      asset.last_scanned_at,
-                                                  ).toLocaleString()
+                                                ? new Date(asset.last_scanned_at).toLocaleString()
                                                 : 'Never'}
                                         </td>
                                         <td className="px-4 py-3 text-right">
@@ -1551,11 +1146,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={() =>
-                                                            openEditDialog(
-                                                                asset,
-                                                            )
-                                                        }
+                                                        onClick={() => openEditDialog(asset)}
                                                     >
                                                         Edit
                                                     </Button>
@@ -1563,9 +1154,7 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         variant="ghost"
                                                         size="icon"
                                                         className="h-8 w-8 text-red-500 hover:bg-red-500/10"
-                                                        onClick={() =>
-                                                            removeAsset(asset)
-                                                        }
+                                                        onClick={() => removeAsset(asset)}
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>

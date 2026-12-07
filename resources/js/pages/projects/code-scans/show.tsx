@@ -54,9 +54,7 @@ export default function CodeScanShow({ scan }: { scan: CodeScan }) {
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h1 className="text-2xl font-black tracking-tight text-foreground">
-                                Scan #{scan.id}
-                            </h1>
+                            <h1 className="text-2xl font-black tracking-tight text-foreground">Scan #{scan.id}</h1>
                             <Badge
                                 variant="outline"
                                 className={`h-5 px-1.5 text-[9px] font-black tracking-widest uppercase ${meta.badge}`}
@@ -80,10 +78,7 @@ export default function CodeScanShow({ scan }: { scan: CodeScan }) {
                             {scan.duration_ms !== null && (
                                 <>
                                     <span>•</span>
-                                    <span>
-                                        {(scan.duration_ms / 1000).toFixed(1)}
-                                        s
-                                    </span>
+                                    <span>{(scan.duration_ms / 1000).toFixed(1)}s</span>
                                 </>
                             )}
                         </div>
@@ -114,15 +109,8 @@ export default function CodeScanShow({ scan }: { scan: CodeScan }) {
                                 color: 'text-blue-500',
                             },
                         ].map((item) => (
-                            <Card
-                                key={item.label}
-                                className="border-border bg-card p-4 text-center shadow-sm"
-                            >
-                                <div
-                                    className={`text-2xl font-black ${item.color}`}
-                                >
-                                    {item.value ?? 0}
-                                </div>
+                            <Card key={item.label} className="border-border bg-card p-4 text-center shadow-sm">
+                                <div className={`text-2xl font-black ${item.color}`}>{item.value ?? 0}</div>
                                 <div className="text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
                                     {item.label}
                                 </div>

@@ -1,5 +1,8 @@
+#[allow(hidden_glob_reexports)]
 mod check_onboarding;
+#[allow(hidden_glob_reexports)]
 mod ensure_instance_operator;
+#[allow(hidden_glob_reexports)]
 mod ensure_team_membership;
 mod handle_inertia_requests;
 

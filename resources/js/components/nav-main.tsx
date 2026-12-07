@@ -1,12 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import {
-    SidebarGroup,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from '@/components/ui/sidebar';
+import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
@@ -31,9 +26,7 @@ export function NavMain({
                     className="flex min-h-9 w-full items-center justify-between rounded-lg px-2 text-[10px] font-bold tracking-widest text-foreground/40 uppercase transition-colors hover:bg-muted hover:text-foreground/70 group-data-[collapsible=icon]:hidden"
                 >
                     <span>{label}</span>
-                    <ChevronDown
-                        className={`size-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
-                    />
+                    <ChevronDown className={`size-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
                 </button>
             )}
             {open && (
@@ -50,19 +43,13 @@ export function NavMain({
                                         : 'text-foreground/50 hover:bg-muted hover:text-foreground'
                                 } `}
                             >
-                                <Link
-                                    href={item.href}
-                                    prefetch
-                                    className="flex items-center gap-3"
-                                >
+                                <Link href={item.href} prefetch className="flex items-center gap-3">
                                     {item.icon && (
                                         <item.icon
                                             className={`size-4 transition-transform duration-200 group-hover/menu-item:scale-110 ${isCurrentUrl(item.href) ? 'text-foreground' : 'text-foreground/40'}`}
                                         />
                                     )}
-                                    <span className="tracking-tight">
-                                        {item.title}
-                                    </span>
+                                    <span className="tracking-tight">{item.title}</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>

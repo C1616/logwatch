@@ -10,6 +10,12 @@ pub struct RoleOption {
 
 impl RoleOption {
     pub fn assignable() -> Vec<Self> {
-        TeamRole::assignable().iter().map(|&role| Self { value: role, label: role.label() }).collect()
+        TeamRole::assignable()
+            .iter()
+            .map(|&role| Self {
+                value: role,
+                label: role.label(),
+            })
+            .collect()
     }
 }

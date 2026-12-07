@@ -1,13 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import {
-    Check,
-    ChevronsUpDown,
-    Plus,
-    Layout,
-    Terminal,
-    Search,
-    Settings2,
-} from 'lucide-react';
+import { Check, ChevronsUpDown, Plus, Layout, Terminal, Search, Settings2 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import CreateProjectModal from '@/components/create-project-modal';
 import { Button } from '@/components/ui/button';
@@ -20,11 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-export function WorkspaceSwitcher({
-    inHeader = false,
-}: {
-    inHeader?: boolean;
-}) {
+export function WorkspaceSwitcher({ inHeader = false }: { inHeader?: boolean }) {
     const { props }: any = usePage();
     const isMobile = useIsMobile();
     const currentTeam = props.currentTeam;
@@ -36,22 +24,15 @@ export function WorkspaceSwitcher({
     const filteredTeams = useMemo(() => {
         const teamsList = props.teams ?? [];
 
-        return teamsList.filter((t: any) =>
-            t.name.toLowerCase().includes(search.toLowerCase()),
-        );
+        return teamsList.filter((t: any) => t.name.toLowerCase().includes(search.toLowerCase()));
     }, [props.teams, search]);
 
     const switchProject = (project: any) => {
-        const projectTeam =
-            (props.teams ?? []).find((t: any) => t.id === project.team_id) ??
-            currentTeam;
+        const projectTeam = (props.teams ?? []).find((t: any) => t.id === project.team_id) ?? currentTeam;
         const newPrefix = `/${projectTeam.slug}/${project.slug}`;
 
         const currentUrl = window.location.pathname;
-        const oldPrefix =
-            currentTeam && currentProject
-                ? `/${currentTeam.slug}/${currentProject.slug}`
-                : null;
+        const oldPrefix = currentTeam && currentProject ? `/${currentTeam.slug}/${currentProject.slug}` : null;
 
         if (oldPrefix && currentUrl.includes(oldPrefix)) {
             router.visit(currentUrl.replace(oldPrefix, newPrefix));
@@ -151,29 +132,19 @@ export function WorkspaceSwitcher({
                                         className="size-3.5 shrink-0 cursor-pointer text-foreground/20 transition-colors hover:text-foreground/60"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            router.visit(
-                                                `/settings/teams/${team.slug}`,
-                                            );
+                                            router.visit(`/settings/teams/${team.slug}`);
                                         }}
                                     />
                                 </div>
 
                                 <div className="space-y-0.5">
                                     {projects
-                                        .filter(
-                                            (p: any) => p.team_id === team.id,
-                                        )
-                                        .filter((p: any) =>
-                                            p.name
-                                                .toLowerCase()
-                                                .includes(search.toLowerCase()),
-                                        )
+                                        .filter((p: any) => p.team_id === team.id)
+                                        .filter((p: any) => p.name.toLowerCase().includes(search.toLowerCase()))
                                         .map((project: any, index: number) => (
                                             <DropdownMenuItem
                                                 key={project.id}
-                                                onSelect={() =>
-                                                    switchProject(project)
-                                                }
+                                                onSelect={() => switchProject(project)}
                                                 className="group mx-1 flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-white/[0.03]"
                                             >
                                                 <div className="flex min-w-0 items-center gap-3">
@@ -197,8 +168,7 @@ export function WorkspaceSwitcher({
                                                         {project.name}
                                                     </span>
                                                 </div>
-                                                {currentProject?.id ===
-                                                    project.id && (
+                                                {currentProject?.id === project.id && (
                                                     <Check className="size-4 shrink-0 text-foreground" />
                                                 )}
                                             </DropdownMenuItem>
@@ -220,9 +190,7 @@ export function WorkspaceSwitcher({
                             className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-3 text-foreground/50 transition-colors hover:text-foreground"
                         >
                             <Plus className="size-4" />
-                            <span className="text-sm font-semibold">
-                                New Application
-                            </span>
+                            <span className="text-sm font-semibold">New Application</span>
                         </DropdownMenuItem>
                     </CreateProjectModal>
                 </div>

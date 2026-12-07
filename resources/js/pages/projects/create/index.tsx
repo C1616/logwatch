@@ -22,12 +22,8 @@ export default function CreateProject() {
 
             <div className="w-full max-w-sm space-y-10">
                 <div className="space-y-2 text-center">
-                    <h1 className="text-3xl font-black tracking-tight">
-                        Create Project
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground">
-                        Setup your new monitoring workspace.
-                    </p>
+                    <h1 className="text-3xl font-black tracking-tight">Create Project</h1>
+                    <p className="text-sm font-medium text-muted-foreground">Setup your new monitoring workspace.</p>
                 </div>
 
                 <form onSubmit={submit} className="space-y-8">
@@ -36,11 +32,7 @@ export default function CreateProject() {
                         <div className="flex flex-col items-center gap-4">
                             <div
                                 className="group relative flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted/30 transition-all hover:border-primary/50 hover:bg-muted/50"
-                                onClick={() =>
-                                    document
-                                        .getElementById('logo-input')
-                                        ?.click()
-                                }
+                                onClick={() => document.getElementById('logo-input')?.click()}
                             >
                                 {data.logo ? (
                                     <div className="flex flex-col items-center p-2 text-center">
@@ -62,19 +54,10 @@ export default function CreateProject() {
                                     type="file"
                                     className="hidden"
                                     accept="image/*"
-                                    onChange={(e) =>
-                                        setData(
-                                            'logo',
-                                            e.target.files?.[0] || null,
-                                        )
-                                    }
+                                    onChange={(e) => setData('logo', e.target.files?.[0] || null)}
                                 />
                             </div>
-                            {errors.logo && (
-                                <p className="text-[10px] font-bold text-red-500">
-                                    {errors.logo}
-                                </p>
-                            )}
+                            {errors.logo && <p className="text-[10px] font-bold text-red-500">{errors.logo}</p>}
                         </div>
 
                         {/* Name Field */}
@@ -88,19 +71,13 @@ export default function CreateProject() {
                             <Input
                                 id="name"
                                 value={data.name}
-                                onChange={(e) =>
-                                    setData('name', e.target.value)
-                                }
+                                onChange={(e) => setData('name', e.target.value)}
                                 placeholder="e.g. Production API"
                                 required
                                 autoFocus
                                 className="h-12 rounded-xl border-border bg-card px-4 text-base shadow-sm focus:ring-1 focus:ring-primary"
                             />
-                            {errors.name && (
-                                <p className="ml-1 text-[10px] font-bold text-red-500">
-                                    {errors.name}
-                                </p>
-                            )}
+                            {errors.name && <p className="ml-1 text-[10px] font-bold text-red-500">{errors.name}</p>}
                         </div>
                     </div>
 
@@ -110,9 +87,7 @@ export default function CreateProject() {
                             className="h-12 w-full rounded-xl bg-primary text-[10px] font-black tracking-widest text-primary-foreground uppercase shadow-lg transition-all active:scale-[0.98]"
                             disabled={processing}
                         >
-                            {processing && (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            )}
+                            {processing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Create Project
                         </Button>
                     </div>

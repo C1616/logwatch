@@ -38,7 +38,10 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 
     let notifications = attach_slugs(notifications).await?;
 
-    let unread_count = Notification::query().filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null()).count().await?;
+    let unread_count = Notification::query()
+        .filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null())
+        .count()
+        .await?;
 
     Ok(inertia::render(
         "notifications/index",
@@ -54,13 +57,22 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 /// every page load, so the shared `unreadNotificationsCount` prop (cheap: just a count) stays the
 /// only per-page-load notification cost.
 pub async fn recent(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
-    let notifications =
-        Notification::query().filter(Notification::user_id.eq(user.id)).latest(Notification::id).limit(8).get().await?;
+    let notifications = Notification::query()
+        .filter(Notification::user_id.eq(user.id))
+        .latest(Notification::id)
+        .limit(8)
+        .get()
+        .await?;
 
     let notifications = attach_slugs(notifications).await?;
-    let unread_count = Notification::query().filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null()).count().await?;
+    let unread_count = Notification::query()
+        .filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null())
+        .count()
+        .await?;
 
-    Ok(Json(json!({ "notifications": notifications, "unread_count": unread_count })))
+    Ok(Json(
+        json!({ "notifications": notifications, "unread_count": unread_count }),
+    ))
 }
 
 async fn attach_slugs(notifications: Vec<Notification>) -> laravel::Result<Vec<Value>> {
@@ -76,24 +88,37 @@ async fn attach_slugs(notifications: Vec<Notification>) -> laravel::Result<Vec<V
             None => None,
         };
 
-        rows.push(notification_json(&notification, team.as_ref().map(|team| team.slug.as_str()), project.as_ref().map(|project| project.slug.as_str())));
+        rows.push(notification_json(
+            &notification,
+            team.as_ref().map(|team| team.slug.as_str()),
+            project.as_ref().map(|project| project.slug.as_str()),
+        ));
     }
 
     Ok(rows)
 }
 
-pub async fn mark_read(Authenticated(user): Authenticated<User>, mut notification: Notification) -> laravel::Result<Redirect> {
+pub async fn mark_read(
+    Authenticated(user): Authenticated<User>,
+    mut notification: Notification,
+) -> laravel::Result<Redirect> {
     laravel::abort_unless(notification.user_id == user.id, 404)?;
 
     if notification.read_at.is_none() {
-        update!(notification { read_at: Some(laravel::now().timestamp()) }).await?;
+        update!(notification {
+            read_at: Some(laravel::now().timestamp())
+        })
+        .await?;
     }
 
     Ok(Redirect::back())
 }
 
 pub async fn mark_all_read(Authenticated(user): Authenticated<User>) -> laravel::Result<Redirect> {
-    let unread = Notification::query().filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null()).get().await?;
+    let unread = Notification::query()
+        .filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null())
+        .get()
+        .await?;
 
     let now = laravel::now().timestamp();
     for mut notification in unread {
@@ -104,7 +129,8 @@ pub async fn mark_all_read(Authenticated(user): Authenticated<User>) -> laravel:
 }
 
 fn preferences_json(user: &User) -> Value {
-    let preferences: NotificationPreferences = serde_json::from_value(user.notification_preferences_value()).unwrap_or_default();
+    let preferences: NotificationPreferences =
+        serde_json::from_value(user.notification_preferences_value()).unwrap_or_default();
 
     json!({
         "email_severity_threshold": preferences.email_severity_threshold,
@@ -127,7 +153,10 @@ pub struct UpdatePreferences {
     email_slow_performance: bool,
 }
 
-pub async fn update_preferences(Authenticated(mut user): Authenticated<User>, Valid(form): Valid<UpdatePreferences>) -> laravel::Result<Redirect> {
+pub async fn update_preferences(
+    Authenticated(mut user): Authenticated<User>,
+    Valid(form): Valid<UpdatePreferences>,
+) -> laravel::Result<Redirect> {
     let value = json!({
         "email_severity_threshold": form.email_severity_threshold,
         "email_scan_failures": form.email_scan_failures,
@@ -137,7 +166,10 @@ pub async fn update_preferences(Authenticated(mut user): Authenticated<User>, Va
         "email_slow_performance": form.email_slow_performance,
     });
 
-    update!(user { notification_preferences: Some(value.to_string()) }).await?;
+    update!(user {
+        notification_preferences: Some(value.to_string())
+    })
+    .await?;
 
     Ok(Redirect::back())
 }

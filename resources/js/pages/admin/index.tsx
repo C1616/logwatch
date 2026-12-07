@@ -1,32 +1,13 @@
 import { Head, useForm } from '@inertiajs/react';
-import {
-    Github,
-    Gitlab,
-    CreditCard,
-    Loader2,
-    Tags,
-    Sparkles,
-} from 'lucide-react';
+import { Github, Gitlab, CreditCard, Loader2, Tags, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type GithubSettings = {
     app_id: string;
@@ -170,13 +151,10 @@ export default function InstanceAdminIndex({
 
             <div className="space-y-8">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                        Instance Admin
-                    </h1>
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Instance Admin</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Configure the integrations and payment provider for this
-                        Logwatch instance. Only you, the instance operator, can see
-                        this page.
+                        Configure the integrations and payment provider for this Logwatch instance. Only you, the
+                        instance operator, can see this page.
                     </p>
                 </div>
 
@@ -188,8 +166,7 @@ export default function InstanceAdminIndex({
                                 <CardTitle>GitHub App</CardTitle>
                             </div>
                             <CardDescription>
-                                Used for the "Connect your repositories" step in
-                                onboarding.
+                                Used for the "Connect your repositories" step in onboarding.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -199,24 +176,14 @@ export default function InstanceAdminIndex({
                                         <Label>App ID</Label>
                                         <Input
                                             value={githubForm.data.app_id}
-                                            onChange={(e) =>
-                                                githubForm.setData(
-                                                    'app_id',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => githubForm.setData('app_id', e.target.value)}
                                         />
                                     </div>
                                     <div className="space-y-2">
                                         <Label>App Slug</Label>
                                         <Input
                                             value={githubForm.data.app_slug}
-                                            onChange={(e) =>
-                                                githubForm.setData(
-                                                    'app_slug',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => githubForm.setData('app_slug', e.target.value)}
                                             placeholder="xlog-security"
                                         />
                                     </div>
@@ -224,20 +191,11 @@ export default function InstanceAdminIndex({
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <Label>Private Key (.pem)</Label>
-                                        {github.has_private_key && (
-                                            <Badge variant="secondary">
-                                                Set
-                                            </Badge>
-                                        )}
+                                        {github.has_private_key && <Badge variant="secondary">Set</Badge>}
                                     </div>
                                     <textarea
                                         value={githubForm.data.private_key}
-                                        onChange={(e) =>
-                                            githubForm.setData(
-                                                'private_key',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => githubForm.setData('private_key', e.target.value)}
                                         placeholder={
                                             github.has_private_key
                                                 ? 'Leave blank to keep the current key'
@@ -250,43 +208,25 @@ export default function InstanceAdminIndex({
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <Label>Webhook Secret</Label>
-                                        {github.has_webhook_secret && (
-                                            <Badge variant="secondary">
-                                                Set
-                                            </Badge>
-                                        )}
+                                        {github.has_webhook_secret && <Badge variant="secondary">Set</Badge>}
                                     </div>
                                     <p className="text-xs text-muted-foreground">
-                                        Needed for PR reviews. In the GitHub App
-                                        turn on Webhook, use this URL and the
-                                        same secret, and subscribe to Pull
-                                        request events:{' '}
+                                        Needed for PR reviews. In the GitHub App turn on Webhook, use this URL and the
+                                        same secret, and subscribe to Pull request events:{' '}
                                         <code>{webhookUrls.github}</code>
                                     </p>
                                     <Input
                                         type="password"
                                         value={githubForm.data.webhook_secret}
-                                        onChange={(e) =>
-                                            githubForm.setData(
-                                                'webhook_secret',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => githubForm.setData('webhook_secret', e.target.value)}
                                         placeholder={
-                                            github.has_webhook_secret
-                                                ? 'Leave blank to keep the current secret'
-                                                : ''
+                                            github.has_webhook_secret ? 'Leave blank to keep the current secret' : ''
                                         }
                                     />
                                 </div>
                                 <div className="flex justify-end">
-                                    <Button
-                                        type="submit"
-                                        disabled={githubForm.processing}
-                                    >
-                                        {githubForm.processing && (
-                                            <Loader2 className="size-4 animate-spin" />
-                                        )}
+                                    <Button type="submit" disabled={githubForm.processing}>
+                                        {githubForm.processing && <Loader2 className="size-4 animate-spin" />}
                                         Save
                                     </Button>
                                 </div>
@@ -301,8 +241,7 @@ export default function InstanceAdminIndex({
                                 <CardTitle>GitLab App</CardTitle>
                             </div>
                             <CardDescription>
-                                OAuth Application (Application ID + Secret) from
-                                your GitLab instance's user settings.
+                                OAuth Application (Application ID + Secret) from your GitLab instance's user settings.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -311,36 +250,20 @@ export default function InstanceAdminIndex({
                                     <Label>Application ID</Label>
                                     <Input
                                         value={gitlabForm.data.client_id}
-                                        onChange={(e) =>
-                                            gitlabForm.setData(
-                                                'client_id',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => gitlabForm.setData('client_id', e.target.value)}
                                     />
                                 </div>
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <Label>Secret</Label>
-                                        {gitlab.has_client_secret && (
-                                            <Badge variant="secondary">
-                                                Set
-                                            </Badge>
-                                        )}
+                                        {gitlab.has_client_secret && <Badge variant="secondary">Set</Badge>}
                                     </div>
                                     <Input
                                         type="password"
                                         value={gitlabForm.data.client_secret}
-                                        onChange={(e) =>
-                                            gitlabForm.setData(
-                                                'client_secret',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => gitlabForm.setData('client_secret', e.target.value)}
                                         placeholder={
-                                            gitlab.has_client_secret
-                                                ? 'Leave blank to keep the current secret'
-                                                : ''
+                                            gitlab.has_client_secret ? 'Leave blank to keep the current secret' : ''
                                         }
                                     />
                                 </div>
@@ -348,75 +271,44 @@ export default function InstanceAdminIndex({
                                     <Label>Redirect URI</Label>
                                     <Input
                                         value={gitlabForm.data.redirect_uri}
-                                        onChange={(e) =>
-                                            gitlabForm.setData(
-                                                'redirect_uri',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => gitlabForm.setData('redirect_uri', e.target.value)}
                                         placeholder={webhookUrls.gitlabRedirect}
                                     />
                                     <p className="text-xs text-muted-foreground">
-                                        Register exactly this address as the
-                                        Redirect URI in GitLab:{' '}
-                                        <code>
-                                            {webhookUrls.gitlabRedirect}
-                                        </code>
+                                        Register exactly this address as the Redirect URI in GitLab:{' '}
+                                        <code>{webhookUrls.gitlabRedirect}</code>
                                     </p>
                                 </div>
                                 <div className="space-y-2">
                                     <Label>GitLab URL (self-hosted only)</Label>
                                     <Input
                                         value={gitlabForm.data.base_url}
-                                        onChange={(e) =>
-                                            gitlabForm.setData(
-                                                'base_url',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => gitlabForm.setData('base_url', e.target.value)}
                                         placeholder="https://gitlab.com"
                                     />
                                 </div>
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <Label>Webhook Secret</Label>
-                                        {gitlab.has_webhook_secret && (
-                                            <Badge variant="secondary">
-                                                Set
-                                            </Badge>
-                                        )}
+                                        {gitlab.has_webhook_secret && <Badge variant="secondary">Set</Badge>}
                                     </div>
                                     <Input
                                         type="password"
                                         value={gitlabForm.data.webhook_secret}
-                                        onChange={(e) =>
-                                            gitlabForm.setData(
-                                                'webhook_secret',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => gitlabForm.setData('webhook_secret', e.target.value)}
                                         placeholder={
-                                            gitlab.has_webhook_secret
-                                                ? 'Leave blank to keep the current secret'
-                                                : ''
+                                            gitlab.has_webhook_secret ? 'Leave blank to keep the current secret' : ''
                                         }
                                     />
                                     <p className="text-xs text-muted-foreground">
-                                        Needed for PR reviews on GitLab. Logwatch
-                                        registers this webhook automatically on
-                                        each project you connect, using this
-                                        secret and{' '}
+                                        Needed for PR reviews on GitLab. Logwatch registers this webhook automatically
+                                        on each project you connect, using this secret and{' '}
                                         <code>{webhookUrls.gitlab}</code>.
                                     </p>
                                 </div>
                                 <div className="flex justify-end">
-                                    <Button
-                                        type="submit"
-                                        disabled={gitlabForm.processing}
-                                    >
-                                        {gitlabForm.processing && (
-                                            <Loader2 className="size-4 animate-spin" />
-                                        )}
+                                    <Button type="submit" disabled={gitlabForm.processing}>
+                                        {gitlabForm.processing && <Loader2 className="size-4 animate-spin" />}
                                         Save
                                     </Button>
                                 </div>
@@ -432,8 +324,7 @@ export default function InstanceAdminIndex({
                             <CardTitle>Lipila (Payments)</CardTitle>
                         </div>
                         <CardDescription>
-                            Card payments for Platform subscriptions and
-                            one-time pentests.
+                            Card payments for Platform subscriptions and one-time pentests.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -442,65 +333,38 @@ export default function InstanceAdminIndex({
                                 <Label>Mode</Label>
                                 <Select
                                     value={lipilaForm.data.mode}
-                                    onValueChange={(v) =>
-                                        lipilaForm.setData(
-                                            'mode',
-                                            v as 'test' | 'live',
-                                        )
-                                    }
+                                    onValueChange={(v) => lipilaForm.setData('mode', v as 'test' | 'live')}
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="test">
-                                            Sandbox
-                                        </SelectItem>
-                                        <SelectItem value="live">
-                                            Live
-                                        </SelectItem>
+                                        <SelectItem value="test">Sandbox</SelectItem>
+                                        <SelectItem value="live">Live</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label>API Key</Label>
-                                    {lipila.has_api_key && (
-                                        <Badge variant="secondary">Set</Badge>
-                                    )}
+                                    {lipila.has_api_key && <Badge variant="secondary">Set</Badge>}
                                 </div>
                                 <Input
                                     type="password"
                                     value={lipilaForm.data.api_key}
-                                    onChange={(e) =>
-                                        lipilaForm.setData(
-                                            'api_key',
-                                            e.target.value,
-                                        )
-                                    }
-                                    placeholder={
-                                        lipila.has_api_key
-                                            ? 'Leave blank to keep the current key'
-                                            : ''
-                                    }
+                                    onChange={(e) => lipilaForm.setData('api_key', e.target.value)}
+                                    placeholder={lipila.has_api_key ? 'Leave blank to keep the current key' : ''}
                                 />
                             </div>
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label>Webhook Secret</Label>
-                                    {lipila.has_webhook_secret && (
-                                        <Badge variant="secondary">Set</Badge>
-                                    )}
+                                    {lipila.has_webhook_secret && <Badge variant="secondary">Set</Badge>}
                                 </div>
                                 <Input
                                     type="password"
                                     value={lipilaForm.data.webhook_secret}
-                                    onChange={(e) =>
-                                        lipilaForm.setData(
-                                            'webhook_secret',
-                                            e.target.value,
-                                        )
-                                    }
+                                    onChange={(e) => lipilaForm.setData('webhook_secret', e.target.value)}
                                     placeholder={
                                         lipila.has_webhook_secret
                                             ? 'Leave blank to keep the current secret'
@@ -509,13 +373,8 @@ export default function InstanceAdminIndex({
                                 />
                             </div>
                             <div className="flex justify-end">
-                                <Button
-                                    type="submit"
-                                    disabled={lipilaForm.processing}
-                                >
-                                    {lipilaForm.processing && (
-                                        <Loader2 className="size-4 animate-spin" />
-                                    )}
+                                <Button type="submit" disabled={lipilaForm.processing}>
+                                    {lipilaForm.processing && <Loader2 className="size-4 animate-spin" />}
                                     Save
                                 </Button>
                             </div>
@@ -530,11 +389,9 @@ export default function InstanceAdminIndex({
                             <CardTitle>Default AI Provider</CardTitle>
                         </div>
                         <CardDescription>
-                            Used for AI-assisted findings, chat and patch
-                            suggestions on any project that hasn't configured
-                            its own AI provider key. Gemini has the most usable
-                            free tier. The API key belongs to the provider you
-                            pick, so enter a new key when you switch.
+                            Used for AI-assisted findings, chat and patch suggestions on any project that hasn't
+                            configured its own AI provider key. Gemini has the most usable free tier. The API key
+                            belongs to the provider you pick, so enter a new key when you switch.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -543,59 +400,35 @@ export default function InstanceAdminIndex({
                                 <Label>Provider</Label>
                                 <Select
                                     value={aiDefaultForm.data.provider}
-                                    onValueChange={(value) =>
-                                        aiDefaultForm.setData('provider', value)
-                                    }
+                                    onValueChange={(value) => aiDefaultForm.setData('provider', value)}
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="gemini">
-                                            Google Gemini
-                                        </SelectItem>
-                                        <SelectItem value="anthropic">
-                                            Anthropic (Claude)
-                                        </SelectItem>
-                                        <SelectItem value="openai">
-                                            OpenAI (ChatGPT)
-                                        </SelectItem>
+                                        <SelectItem value="gemini">Google Gemini</SelectItem>
+                                        <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                                        <SelectItem value="openai">OpenAI (ChatGPT)</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label>API Key</Label>
-                                    {aiDefault.has_api_key && (
-                                        <Badge variant="secondary">Set</Badge>
-                                    )}
+                                    {aiDefault.has_api_key && <Badge variant="secondary">Set</Badge>}
                                 </div>
                                 <Input
                                     type="password"
                                     value={aiDefaultForm.data.api_key}
-                                    onChange={(e) =>
-                                        aiDefaultForm.setData(
-                                            'api_key',
-                                            e.target.value,
-                                        )
-                                    }
-                                    placeholder={
-                                        aiDefault.has_api_key
-                                            ? 'Leave blank to keep the current key'
-                                            : ''
-                                    }
+                                    onChange={(e) => aiDefaultForm.setData('api_key', e.target.value)}
+                                    placeholder={aiDefault.has_api_key ? 'Leave blank to keep the current key' : ''}
                                 />
                             </div>
                             <div className="space-y-2">
                                 <Label>Model</Label>
                                 <Input
                                     value={aiDefaultForm.data.model}
-                                    onChange={(e) =>
-                                        aiDefaultForm.setData(
-                                            'model',
-                                            e.target.value,
-                                        )
-                                    }
+                                    onChange={(e) => aiDefaultForm.setData('model', e.target.value)}
                                     placeholder={
                                         {
                                             gemini: 'gemini-3.1-flash-lite',
@@ -606,13 +439,8 @@ export default function InstanceAdminIndex({
                                 />
                             </div>
                             <div className="flex justify-end">
-                                <Button
-                                    type="submit"
-                                    disabled={aiDefaultForm.processing}
-                                >
-                                    {aiDefaultForm.processing && (
-                                        <Loader2 className="size-4 animate-spin" />
-                                    )}
+                                <Button type="submit" disabled={aiDefaultForm.processing}>
+                                    {aiDefaultForm.processing && <Loader2 className="size-4 animate-spin" />}
                                     Save
                                 </Button>
                             </div>
@@ -627,8 +455,7 @@ export default function InstanceAdminIndex({
                             <CardTitle>Plans &amp; Pricing</CardTitle>
                         </div>
                         <CardDescription>
-                            What customers are charged on the Billing page.
-                            Deactivating a plan hides it from checkout.
+                            What customers are charged on the Billing page. Deactivating a plan hides it from checkout.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -670,13 +497,8 @@ function PlanRow({ plan }: { plan: PlanSettings }) {
                         ({plan.interval ? `per ${plan.interval}` : 'one-time'})
                     </span>
                 </Label>
-                <Input
-                    value={form.data.name}
-                    onChange={(e) => form.setData('name', e.target.value)}
-                />
-                {form.errors.name && (
-                    <p className="text-xs text-red-500">{form.errors.name}</p>
-                )}
+                <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                {form.errors.name && <p className="text-xs text-red-500">{form.errors.name}</p>}
             </div>
             <div className="space-y-2">
                 <Label>Price</Label>
@@ -687,31 +509,21 @@ function PlanRow({ plan }: { plan: PlanSettings }) {
                     value={form.data.price}
                     onChange={(e) => form.setData('price', e.target.value)}
                 />
-                {form.errors.price && (
-                    <p className="text-xs text-red-500">{form.errors.price}</p>
-                )}
+                {form.errors.price && <p className="text-xs text-red-500">{form.errors.price}</p>}
             </div>
             <div className="space-y-2">
                 <Label>Currency</Label>
                 <Input
                     maxLength={3}
                     value={form.data.currency}
-                    onChange={(e) =>
-                        form.setData('currency', e.target.value.toUpperCase())
-                    }
+                    onChange={(e) => form.setData('currency', e.target.value.toUpperCase())}
                 />
-                {form.errors.currency && (
-                    <p className="text-xs text-red-500">
-                        {form.errors.currency}
-                    </p>
-                )}
+                {form.errors.currency && <p className="text-xs text-red-500">{form.errors.currency}</p>}
             </div>
             <label className="flex h-9 items-center gap-2 text-sm">
                 <Checkbox
                     checked={form.data.is_active}
-                    onCheckedChange={(checked) =>
-                        form.setData('is_active', checked === true)
-                    }
+                    onCheckedChange={(checked) => form.setData('is_active', checked === true)}
                 />
                 Active
             </label>

@@ -1,10 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
-export function useLiveReload(
-    projectId: number | string | undefined,
-    intervalMs = 5000,
-): void {
+export function useLiveReload(projectId: number | string | undefined, intervalMs = 5000): void {
     const lastReloadAt = useRef(0);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,10 +37,7 @@ export function useLiveReload(
             }
         };
 
-        const channel = window.Echo.private(`project.${projectId}`).listen(
-            '.ProjectDataIngested',
-            schedule,
-        );
+        const channel = window.Echo.private(`project.${projectId}`).listen('.ProjectDataIngested', schedule);
 
         return () => {
             if (timer.current) {

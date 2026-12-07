@@ -3,7 +3,9 @@ use laravel::queue::{Queueable, job};
 use serde_json::Value;
 
 use crate::models::{Project, Record};
-use crate::support::{fingerprint_for, ip_for, issue_service, message_for, rollup_writer, threshold_service, trace_id_for, user_key_for};
+use crate::support::{
+    fingerprint_for, ip_for, issue_service, message_for, rollup_writer, threshold_service, trace_id_for, user_key_for,
+};
 
 /// Writes a batch of ingested records for a project, and folds each one into the rollup tables
 /// the dashboard reads. Exception records are also grouped into issues, and every record's
@@ -20,7 +22,9 @@ impl ProcessIngestedRecords {
     async fn handle(self) -> laravel::Result<()> {
         laravel::db::transaction(async |_tx| {
             for payload in &self.records {
-                let Some(record_type) = payload.get("t").and_then(Value::as_str) else { continue };
+                let Some(record_type) = payload.get("t").and_then(Value::as_str) else {
+                    continue;
+                };
 
                 let record = create!(Record {
                     project: &self.project,
@@ -34,7 +38,14 @@ impl ProcessIngestedRecords {
                 })
                 .await?;
 
-                rollup_writer::record(self.project.id, record_type, payload, record.fingerprint.as_deref(), record.created_at).await?;
+                rollup_writer::record(
+                    self.project.id,
+                    record_type,
+                    payload,
+                    record.fingerprint.as_deref(),
+                    record.created_at,
+                )
+                .await?;
 
                 if record_type == "exception"
                     && let Some(hash) = &record.fingerprint

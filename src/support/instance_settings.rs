@@ -8,22 +8,35 @@ use crate::models::InstanceSetting;
 /// does, except the key is just the literal string stored in the `key` column (there is no
 /// actual nested-array traversal, PHP's "dot notation" here is only a naming convention).
 pub async fn get_setting<T: DeserializeOwned + Default>(key: &str) -> laravel::Result<T> {
-    let row = InstanceSetting::query().filter(InstanceSetting::key.eq(key)).first().await?;
+    let row = InstanceSetting::query()
+        .filter(InstanceSetting::key.eq(key))
+        .first()
+        .await?;
 
-    Ok(row.and_then(|row| row.value).and_then(|value| serde_json::from_str(&value).ok()).unwrap_or_default())
+    Ok(row
+        .and_then(|row| row.value)
+        .and_then(|value| serde_json::from_str(&value).ok())
+        .unwrap_or_default())
 }
 
 /// Persists a value as JSON under `key`, creating the row if it doesn't exist yet.
 pub async fn set_setting<T: Serialize>(key: &str, value: &T) -> laravel::Result<()> {
     let encoded = serde_json::to_string(value).expect("instance setting is plain, serializable data");
-    let existing = InstanceSetting::query().filter(InstanceSetting::key.eq(key)).first().await?;
+    let existing = InstanceSetting::query()
+        .filter(InstanceSetting::key.eq(key))
+        .first()
+        .await?;
 
     match existing {
         Some(mut row) => {
             update!(row { value: Some(encoded) }).await?;
         }
         None => {
-            create!(InstanceSetting { key, value: Some(encoded) }).await?;
+            create!(InstanceSetting {
+                key,
+                value: Some(encoded)
+            })
+            .await?;
         }
     }
 

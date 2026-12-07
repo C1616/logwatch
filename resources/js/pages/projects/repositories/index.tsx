@@ -244,13 +244,9 @@ export default function RepositoriesIndex({
     const [loadError, setLoadError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [detailsFor, setDetailsFor] = useState<Repository | null>(null);
-    const [codeScanDetailsFor, setCodeScanDetailsFor] =
-        useState<Repository | null>(null);
-    const [containerDetailsFor, setContainerDetailsFor] =
-        useState<Repository | null>(null);
-    const [secretDetailsFor, setSecretDetailsFor] = useState<Repository | null>(
-        null,
-    );
+    const [codeScanDetailsFor, setCodeScanDetailsFor] = useState<Repository | null>(null);
+    const [containerDetailsFor, setContainerDetailsFor] = useState<Repository | null>(null);
+    const [secretDetailsFor, setSecretDetailsFor] = useState<Repository | null>(null);
     const [scanNowFor, setScanNowFor] = useState<Repository | null>(null);
     const [scanNowSelection, setScanNowSelection] = useState<Set<string>>(
         new Set(['code', 'secrets', 'supply_chain', 'container']),
@@ -263,24 +259,15 @@ export default function RepositoriesIndex({
         productionFacing: false,
     });
 
-    const isProviderReady =
-        provider === 'github' ? githubConnected : gitlabConnected;
+    const isProviderReady = provider === 'github' ? githubConnected : gitlabConnected;
 
     const filtered = useMemo(
-        () =>
-            repositories.filter((repo) =>
-                repo.full_name.toLowerCase().includes(search.toLowerCase()),
-            ),
+        () => repositories.filter((repo) => repo.full_name.toLowerCase().includes(search.toLowerCase())),
         [repositories, search],
     );
 
     const filteredAvailable = useMemo(
-        () =>
-            available.filter((repo) =>
-                repo.full_name
-                    .toLowerCase()
-                    .includes(availableSearch.toLowerCase()),
-            ),
+        () => available.filter((repo) => repo.full_name.toLowerCase().includes(availableSearch.toLowerCase())),
         [available, availableSearch],
     );
 
@@ -292,10 +279,7 @@ export default function RepositoriesIndex({
             return;
         }
 
-        const timer = setInterval(
-            () => router.reload({ only: ['repositories'] }),
-            4000,
-        );
+        const timer = setInterval(() => router.reload({ only: ['repositories'] }), 4000);
 
         return () => clearInterval(timer);
     }, [scanning]);
@@ -318,9 +302,7 @@ export default function RepositoriesIndex({
                 const json = await res.json();
 
                 if (!res.ok) {
-                    throw new Error(
-                        json.message || 'Could not load repositories.',
-                    );
+                    throw new Error(json.message || 'Could not load repositories.');
                 }
 
                 setAvailable(json.repositories);
@@ -330,8 +312,7 @@ export default function RepositoriesIndex({
     };
 
     const openAddDialog = () => {
-        const initial: Provider =
-            !githubConnected && gitlabConnected ? 'gitlab' : 'github';
+        const initial: Provider = !githubConnected && gitlabConnected ? 'gitlab' : 'github';
 
         setProvider(initial);
         setAvailableSearch('');
@@ -438,18 +419,12 @@ export default function RepositoriesIndex({
         );
     };
 
-    const removeRuleException = (
-        repositoryId: number,
-        exception: RuleExceptionRow,
-    ) => {
+    const removeRuleException = (repositoryId: number, exception: RuleExceptionRow) => {
         if (!confirm(`Stop suppressing "${exception.rule}"?`)) {
             return;
         }
 
-        router.delete(
-            `${base}/repositories/${repositoryId}/rule-exceptions/${exception.id}`,
-            { preserveScroll: true },
-        );
+        router.delete(`${base}/repositories/${repositoryId}/rule-exceptions/${exception.id}`, { preserveScroll: true });
     };
 
     const toggleAutoScanOnPush = (repo: Repository) => {
@@ -461,9 +436,7 @@ export default function RepositoriesIndex({
     };
 
     const openScanNow = (repo: Repository) => {
-        setScanNowSelection(
-            new Set(['code', 'secrets', 'supply_chain', 'container']),
-        );
+        setScanNowSelection(new Set(['code', 'secrets', 'supply_chain', 'container']));
         setScanNowFor(repo);
     };
 
@@ -555,8 +528,7 @@ export default function RepositoriesIndex({
             },
             {
                 preserveScroll: true,
-                onSuccess: () =>
-                    toast.success('Block merge enabled for this repository'),
+                onSuccess: () => toast.success('Block merge enabled for this repository'),
             },
         );
     };
@@ -615,9 +587,7 @@ export default function RepositoriesIndex({
             <button
                 type="button"
                 onClick={onClick}
-                className={`hover:underline ${
-                    count > 0 ? 'text-red-500' : 'text-muted-foreground'
-                }`}
+                className={`hover:underline ${count > 0 ? 'text-red-500' : 'text-muted-foreground'}`}
             >
                 {label} ({count})
             </button>
@@ -638,12 +608,9 @@ export default function RepositoriesIndex({
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Repositories
-                        </h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Repositories</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Source repositories connected for pentesting, PR
-                            reviews and dependency scanning.
+                            Source repositories connected for pentesting, PR reviews and dependency scanning.
                         </p>
                     </div>
                     <Button className="gap-2" onClick={openAddDialog}>
@@ -672,33 +639,15 @@ export default function RepositoriesIndex({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                                <th className="px-4 py-3 font-medium">
-                                    Repository
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Status
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Findings
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    PR reviews
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Block merge
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Auto-patch
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Security scans
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Auto scan
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    Last scanned
-                                </th>
+                                <th className="px-4 py-3 font-medium">Repository</th>
+                                <th className="px-4 py-3 font-medium">Status</th>
+                                <th className="px-4 py-3 font-medium">Findings</th>
+                                <th className="px-4 py-3 font-medium">PR reviews</th>
+                                <th className="px-4 py-3 font-medium">Block merge</th>
+                                <th className="px-4 py-3 font-medium">Auto-patch</th>
+                                <th className="px-4 py-3 font-medium">Security scans</th>
+                                <th className="px-4 py-3 font-medium">Auto scan</th>
+                                <th className="px-4 py-3 font-medium">Last scanned</th>
                                 <th className="px-4 py-3" />
                             </tr>
                         </thead>
@@ -707,9 +656,7 @@ export default function RepositoriesIndex({
                                 <tr key={repo.id}>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-2 font-medium text-foreground">
-                                            <ProviderIcon
-                                                name={repo.provider}
-                                            />
+                                            <ProviderIcon name={repo.provider} />
                                             {repo.full_name}
                                             {repo.production_facing && (
                                                 <Badge
@@ -741,89 +688,54 @@ export default function RepositoriesIndex({
                                     </td>
                                     <td className="px-4 py-3">
                                         {repo.open_findings_count > 0 ? (
-                                            <span className="font-medium text-red-500">
-                                                {repo.open_findings_count}
-                                            </span>
+                                            <span className="font-medium text-red-500">{repo.open_findings_count}</span>
                                         ) : (
-                                            <span className="text-muted-foreground">
-                                                0
-                                            </span>
+                                            <span className="text-muted-foreground">0</span>
                                         )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
-                                            variant={
-                                                repo.pr_reviews_enabled
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
+                                            variant={repo.pr_reviews_enabled ? 'default' : 'outline'}
                                             size="sm"
-                                            onClick={() =>
-                                                togglePrReviews(repo)
-                                            }
+                                            onClick={() => togglePrReviews(repo)}
                                         >
-                                            {repo.pr_reviews_enabled
-                                                ? 'On'
-                                                : 'Off'}
+                                            {repo.pr_reviews_enabled ? 'On' : 'Off'}
                                         </Button>
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
-                                            variant={
-                                                repo.block_merge_on_findings
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
+                                            variant={repo.block_merge_on_findings ? 'default' : 'outline'}
                                             size="sm"
-                                            disabled={
-                                                !repo.pr_reviews_enabled
-                                            }
+                                            disabled={!repo.pr_reviews_enabled}
                                             title={
                                                 repo.pr_reviews_enabled
                                                     ? 'Fail the GitHub check (and block merging, if required) when a PR introduces a critical or high finding'
                                                     : 'Turn on PR reviews first'
                                             }
-                                            onClick={() =>
-                                                toggleBlockMerge(repo)
-                                            }
+                                            onClick={() => toggleBlockMerge(repo)}
                                         >
-                                            {repo.block_merge_on_findings
-                                                ? 'On'
-                                                : 'Off'}
+                                            {repo.block_merge_on_findings ? 'On' : 'Off'}
                                         </Button>
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
-                                            variant={
-                                                repo.auto_patch_enabled
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
+                                            variant={repo.auto_patch_enabled ? 'default' : 'outline'}
                                             size="sm"
-                                            onClick={() =>
-                                                toggleAutoPatch(repo)
-                                            }
+                                            onClick={() => toggleAutoPatch(repo)}
                                         >
-                                            {repo.auto_patch_enabled
-                                                ? 'On'
-                                                : 'Off'}
+                                            {repo.auto_patch_enabled ? 'On' : 'Off'}
                                         </Button>
                                         {repo.auto_patch_enabled &&
                                             repo.auto_patch_prs > 0 &&
                                             repo.auto_patch_latest_url && (
                                                 <a
-                                                    href={
-                                                        repo.auto_patch_latest_url
-                                                    }
+                                                    href={repo.auto_patch_latest_url}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="mt-1 block text-[11px] text-muted-foreground hover:text-foreground"
                                                 >
                                                     {repo.auto_patch_prs} PR
-                                                    {repo.auto_patch_prs === 1
-                                                        ? ''
-                                                        : 's'}{' '}
-                                                    opened
+                                                    {repo.auto_patch_prs === 1 ? '' : 's'} opened
                                                 </a>
                                             )}
                                         {repo.auto_patch_enabled &&
@@ -831,9 +743,7 @@ export default function RepositoriesIndex({
                                             repo.auto_patch_latest_error && (
                                                 <span
                                                     className="mt-1 block max-w-[140px] truncate text-[11px] text-red-500"
-                                                    title={
-                                                        repo.auto_patch_latest_error
-                                                    }
+                                                    title={repo.auto_patch_latest_error}
                                                 >
                                                     Last try failed
                                                 </span>
@@ -844,25 +754,13 @@ export default function RepositoriesIndex({
                                             <ScanLabel
                                                 scan={repo.code_scan}
                                                 label="Code"
-                                                count={
-                                                    repo.code_scan
-                                                        ?.open_findings_count ??
-                                                    0
-                                                }
-                                                onClick={() =>
-                                                    router.visit(
-                                                        `${base}/code-scans?repository=${repo.id}`,
-                                                    )
-                                                }
+                                                count={repo.code_scan?.open_findings_count ?? 0}
+                                                onClick={() => router.visit(`${base}/code-scans?repository=${repo.id}`)}
                                             />
                                             <ScanLabel
                                                 scan={repo.secret_scan}
                                                 label="Secrets"
-                                                count={
-                                                    repo.secret_scan
-                                                        ?.open_findings_count ??
-                                                    0
-                                                }
+                                                count={repo.secret_scan?.open_findings_count ?? 0}
                                                 onClick={() =>
                                                     router.visit(
                                                         `${base}/code-scans?repository=${repo.id}&category=secrets`,
@@ -872,58 +770,36 @@ export default function RepositoriesIndex({
                                             <ScanLabel
                                                 scan={repo.supply_chain}
                                                 label="Supply chain"
-                                                count={
-                                                    repo.supply_chain
-                                                        ?.open_findings_count ??
-                                                    0
-                                                }
+                                                count={repo.supply_chain?.open_findings_count ?? 0}
                                                 onClick={() =>
-                                                    router.visit(
-                                                        `${base}/supply-chain?repository=${repo.id}`,
-                                                    )
+                                                    router.visit(`${base}/supply-chain?repository=${repo.id}`)
                                                 }
                                             />
                                             <ScanLabel
                                                 scan={repo.container_scan}
                                                 label="Container"
-                                                count={
-                                                    repo.container_scan
-                                                        ?.open_findings_count ??
-                                                    0
-                                                }
-                                                onClick={() =>
-                                                    setContainerDetailsFor(
-                                                        repo,
-                                                    )
-                                                }
+                                                count={repo.container_scan?.open_findings_count ?? 0}
+                                                onClick={() => setContainerDetailsFor(repo)}
                                             />
                                         </div>
                                         {repo.secret_scan &&
-                                            repo.secret_scan
-                                                .open_findings_count > 0 &&
+                                            repo.secret_scan.open_findings_count > 0 &&
                                             !repo.block_merge_on_findings && (
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        recommendBlockMerge(
-                                                            repo,
-                                                        )
-                                                    }
+                                                    onClick={() => recommendBlockMerge(repo)}
                                                     className="mt-1 flex items-center gap-1 text-[11px] text-yellow-500 hover:underline"
                                                     title="Exposed credentials are the worst thing to let merge. Turn on Block merge for this repository?"
                                                 >
                                                     <AlertTriangle className="size-3" />
-                                                    Secrets found — block
-                                                    merge is off
+                                                    Secrets found — block merge is off
                                                 </button>
                                             )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Button
                                             variant={
-                                                repo.auto_scan_on_push ||
-                                                repo.auto_scan_daily ||
-                                                repo.auto_scan_weekly
+                                                repo.auto_scan_on_push || repo.auto_scan_daily || repo.auto_scan_weekly
                                                     ? 'default'
                                                     : 'outline'
                                             }
@@ -931,41 +807,27 @@ export default function RepositoriesIndex({
                                             onClick={() => openAutoScan(repo)}
                                         >
                                             {[
-                                                repo.auto_scan_on_push &&
-                                                    'Push',
-                                                repo.auto_scan_daily &&
-                                                    'Daily',
-                                                repo.auto_scan_weekly &&
-                                                    'Weekly',
+                                                repo.auto_scan_on_push && 'Push',
+                                                repo.auto_scan_daily && 'Daily',
+                                                repo.auto_scan_weekly && 'Weekly',
                                             ]
                                                 .filter(Boolean)
                                                 .join(' + ') || 'Off'}
                                         </Button>
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
-                                        {repo.last_scanned_at
-                                            ? new Date(
-                                                  repo.last_scanned_at,
-                                              ).toLocaleString()
-                                            : '—'}
+                                        {repo.last_scanned_at ? new Date(repo.last_scanned_at).toLocaleString() : '—'}
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="flex items-center justify-end gap-1">
-                                            <Button
-                                                size="sm"
-                                                onClick={() =>
-                                                    openScanNow(repo)
-                                                }
-                                            >
+                                            <Button size="sm" onClick={() => openScanNow(repo)}>
                                                 Scan now
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 className="size-8 text-red-500 hover:bg-red-500/10"
-                                                onClick={() =>
-                                                    removeRepo(repo)
-                                                }
+                                                onClick={() => removeRepo(repo)}
                                             >
                                                 <Trash2 className="size-3.5" />
                                             </Button>
@@ -976,40 +838,31 @@ export default function RepositoriesIndex({
                         </tbody>
                     </table>
                     <div className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-                        Showing {filtered.length} of {repositories.length}{' '}
-                        repositories
+                        Showing {filtered.length} of {repositories.length} repositories
                     </div>
                 </div>
 
                 {!githubWebhookConfigured &&
-                    repositories.some(
-                        (r) => r.provider === 'github' && r.pr_reviews_enabled,
-                    ) && (
+                    repositories.some((r) => r.provider === 'github' && r.pr_reviews_enabled) && (
                         <p className="text-xs text-muted-foreground">
-                            PR reviews run when GitHub sends pull request
-                            events. Turn on the GitHub App webhook and save its
-                            secret in Instance Admin to start receiving them.
+                            PR reviews run when GitHub sends pull request events. Turn on the GitHub App webhook and
+                            save its secret in Instance Admin to start receiving them.
                         </p>
                     )}
 
-                {repositories.some(
-                    (r) => r.provider === 'gitlab' && r.pr_reviews_enabled,
-                ) && (
+                {repositories.some((r) => r.provider === 'gitlab' && r.pr_reviews_enabled) && (
                     <p className="text-xs text-muted-foreground">
-                        GitLab MR reviews need a webhook secret saved in
-                        Instance Admin. Logwatch then registers the webhook on each
-                        GitLab project automatically when it's added here.
+                        GitLab MR reviews need a webhook secret saved in Instance Admin. Logwatch then registers the
+                        webhook on each GitLab project automatically when it's added here.
                     </p>
                 )}
 
                 {repositories.some((r) => r.auto_patch_enabled) && (
                     <p className="text-xs text-muted-foreground">
-                        With auto-patch on, each code scan automatically has
-                        Logwatch commit an AI-generated fix to a new branch and open
-                        a pull/merge request for its most severe critical and
-                        high findings (up to {2} per scan; repeats are skipped).
-                        It never pushes directly to your default branch, and
-                        every fix still needs your review before merging.
+                        With auto-patch on, each code scan automatically has Logwatch commit an AI-generated fix to a
+                        new branch and open a pull/merge request for its most severe critical and high findings (up to{' '}
+                        {2} per scan; repeats are skipped). It never pushes directly to your default branch, and every
+                        fix still needs your review before merging.
                     </p>
                 )}
             </div>
@@ -1018,17 +871,12 @@ export default function RepositoriesIndex({
                 <DialogContent className="border-border bg-background text-foreground">
                     <DialogHeader>
                         <DialogTitle>Add Repositories</DialogTitle>
-                        <DialogDescription>
-                            Select repositories from your connected
-                            integrations.
-                        </DialogDescription>
+                        <DialogDescription>Select repositories from your connected integrations.</DialogDescription>
                     </DialogHeader>
 
                     <div className="flex gap-2">
                         <Button
-                            variant={
-                                provider === 'github' ? 'default' : 'outline'
-                            }
+                            variant={provider === 'github' ? 'default' : 'outline'}
                             size="sm"
                             className="gap-2"
                             onClick={() => switchProvider('github')}
@@ -1037,9 +885,7 @@ export default function RepositoriesIndex({
                             GitHub
                         </Button>
                         <Button
-                            variant={
-                                provider === 'gitlab' ? 'default' : 'outline'
-                            }
+                            variant={provider === 'gitlab' ? 'default' : 'outline'}
                             size="sm"
                             className="gap-2"
                             onClick={() => switchProvider('gitlab')}
@@ -1054,37 +900,25 @@ export default function RepositoriesIndex({
                             {provider === 'github' && (
                                 <>
                                     <p className="text-muted-foreground">
-                                        Connect your GitHub account to choose
-                                        repositories.
+                                        Connect your GitHub account to choose repositories.
                                     </p>
-                                    <Button
-                                        onClick={() =>
-                                            (window.location.href =
-                                                '/onboarding/github/connect')
-                                        }
-                                    >
+                                    <Button onClick={() => (window.location.href = '/onboarding/github/connect')}>
                                         Connect GitHub
                                     </Button>
                                 </>
                             )}
                             {provider === 'gitlab' && !gitlabConfigured && (
                                 <p className="text-muted-foreground">
-                                    GitLab isn&apos;t set up on this instance
-                                    yet. The instance admin can add the GitLab
+                                    GitLab isn&apos;t set up on this instance yet. The instance admin can add the GitLab
                                     application in Instance Admin.
                                 </p>
                             )}
                             {provider === 'gitlab' && gitlabConfigured && (
                                 <>
                                     <p className="text-muted-foreground">
-                                        Connect your GitLab account to choose
-                                        projects.
+                                        Connect your GitLab account to choose projects.
                                     </p>
-                                    <Button
-                                        onClick={() =>
-                                            (window.location.href = `${base}/gitlab/connect`)
-                                        }
-                                    >
+                                    <Button onClick={() => (window.location.href = `${base}/gitlab/connect`)}>
                                         Connect GitLab
                                     </Button>
                                 </>
@@ -1093,9 +927,7 @@ export default function RepositoriesIndex({
                     ) : (
                         <div className="space-y-3">
                             {provider === 'gitlab' && gitlabAccount && (
-                                <p className="text-xs text-muted-foreground">
-                                    Connected as @{gitlabAccount}
-                                </p>
+                                <p className="text-xs text-muted-foreground">Connected as @{gitlabAccount}</p>
                             )}
                             {provider === 'github' && githubInstallationId && (
                                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -1118,9 +950,7 @@ export default function RepositoriesIndex({
                                         onClick={() => loadAvailable(provider)}
                                         disabled={loadingAvailable}
                                     >
-                                        <RefreshCw
-                                            className={`size-3 ${loadingAvailable ? 'animate-spin' : ''}`}
-                                        />
+                                        <RefreshCw className={`size-3 ${loadingAvailable ? 'animate-spin' : ''}`} />
                                         Refresh
                                     </button>
                                 </div>
@@ -1129,9 +959,7 @@ export default function RepositoriesIndex({
                                 <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     value={availableSearch}
-                                    onChange={(e) =>
-                                        setAvailableSearch(e.target.value)
-                                    }
+                                    onChange={(e) => setAvailableSearch(e.target.value)}
                                     placeholder="Search repositories..."
                                     className="pl-9"
                                 />
@@ -1146,51 +974,39 @@ export default function RepositoriesIndex({
                                 )}
 
                                 {!loadingAvailable && loadError && (
-                                    <div className="p-6 text-center text-sm text-red-500">
-                                        {loadError}
-                                    </div>
+                                    <div className="p-6 text-center text-sm text-red-500">{loadError}</div>
                                 )}
 
-                                {!loadingAvailable &&
-                                    !loadError &&
-                                    filteredAvailable.length === 0 && (
-                                        <div className="space-y-3 p-6 text-center text-sm text-muted-foreground">
-                                            <p>
-                                                {provider === 'github'
-                                                    ? "Every repository your GitHub App installation can see is already connected."
-                                                    : 'No repositories to add.'}
-                                            </p>
-                                            {provider === 'github' &&
-                                                githubInstallationId && (
-                                                    <>
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() =>
-                                                                window.open(
-                                                                    `https://github.com/settings/installations/${githubInstallationId}`,
-                                                                    '_blank',
-                                                                    'noopener,noreferrer',
-                                                                )
-                                                            }
-                                                        >
-                                                            Grant access to more repositories on GitHub
-                                                        </Button>
-                                                        <p className="text-xs">
-                                                            Opens GitHub's app
-                                                            settings, where you
-                                                            can add more
-                                                            repositories to
-                                                            this
-                                                            installation.
-                                                            Come back and
-                                                            reopen this dialog
-                                                            afterward.
-                                                        </p>
-                                                    </>
-                                                )}
-                                        </div>
-                                    )}
+                                {!loadingAvailable && !loadError && filteredAvailable.length === 0 && (
+                                    <div className="space-y-3 p-6 text-center text-sm text-muted-foreground">
+                                        <p>
+                                            {provider === 'github'
+                                                ? 'Every repository your GitHub App installation can see is already connected.'
+                                                : 'No repositories to add.'}
+                                        </p>
+                                        {provider === 'github' && githubInstallationId && (
+                                            <>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                        window.open(
+                                                            `https://github.com/settings/installations/${githubInstallationId}`,
+                                                            '_blank',
+                                                            'noopener,noreferrer',
+                                                        )
+                                                    }
+                                                >
+                                                    Grant access to more repositories on GitHub
+                                                </Button>
+                                                <p className="text-xs">
+                                                    Opens GitHub's app settings, where you can add more repositories to
+                                                    this installation. Come back and reopen this dialog afterward.
+                                                </p>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
 
                                 {!loadingAvailable &&
                                     !loadError &&
@@ -1201,14 +1017,10 @@ export default function RepositoriesIndex({
                                         >
                                             <Checkbox
                                                 checked={selected.has(repo.id)}
-                                                onCheckedChange={() =>
-                                                    toggle(repo.id)
-                                                }
+                                                onCheckedChange={() => toggle(repo.id)}
                                             />
                                             <ProviderIcon name={provider} />
-                                            <span className="text-sm text-foreground">
-                                                {repo.full_name}
-                                            </span>
+                                            <span className="text-sm text-foreground">{repo.full_name}</span>
                                         </label>
                                     ))}
                             </div>
@@ -1219,31 +1031,19 @@ export default function RepositoriesIndex({
                         <Button
                             variant="ghost"
                             size="sm"
-                            disabled={
-                                loadingAvailable ||
-                                filteredAvailable.length === 0
-                            }
+                            disabled={loadingAvailable || filteredAvailable.length === 0}
                             onClick={toggleAll}
                         >
-                            {selected.size === filteredAvailable.length &&
-                            filteredAvailable.length > 0
+                            {selected.size === filteredAvailable.length && filteredAvailable.length > 0
                                 ? 'Deselect all'
                                 : 'Select all'}
                         </Button>
                         <div className="flex gap-2">
-                            <Button
-                                variant="ghost"
-                                onClick={() => setIsAddOpen(false)}
-                            >
+                            <Button variant="ghost" onClick={() => setIsAddOpen(false)}>
                                 Cancel
                             </Button>
-                            <Button
-                                disabled={selected.size === 0 || submitting}
-                                onClick={submitAdd}
-                            >
-                                {submitting && (
-                                    <Loader2 className="size-4 animate-spin" />
-                                )}
+                            <Button disabled={selected.size === 0 || submitting} onClick={submitAdd}>
+                                {submitting && <Loader2 className="size-4 animate-spin" />}
                                 Add
                             </Button>
                         </div>
@@ -1251,10 +1051,7 @@ export default function RepositoriesIndex({
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={detailsFor !== null}
-                onOpenChange={(open) => !open && setDetailsFor(null)}
-            >
+            <Dialog open={detailsFor !== null} onOpenChange={(open) => !open && setDetailsFor(null)}>
                 <DialogContent className="w-[95vw] border-border bg-background text-foreground sm:max-w-5xl">
                     <DialogHeader>
                         <DialogTitle>{detailsFor?.full_name}</DialogTitle>
@@ -1271,83 +1068,61 @@ export default function RepositoriesIndex({
                                 <span className={severityClass.critical}>
                                     {detailsFor.supply_chain.critical} critical
                                 </span>
-                                <span className={severityClass.high}>
-                                    {detailsFor.supply_chain.high} high
-                                </span>
-                                <span className={severityClass.medium}>
-                                    {detailsFor.supply_chain.medium} medium
-                                </span>
-                                <span className={severityClass.low}>
-                                    {detailsFor.supply_chain.low} low
-                                </span>
+                                <span className={severityClass.high}>{detailsFor.supply_chain.high} high</span>
+                                <span className={severityClass.medium}>{detailsFor.supply_chain.medium} medium</span>
+                                <span className={severityClass.low}>{detailsFor.supply_chain.low} low</span>
                             </div>
 
                             <div className="max-h-[65vh] overflow-y-auto rounded-lg border border-border">
-                                {detailsFor.supply_chain.vulnerabilities
-                                    .length === 0 ? (
+                                {detailsFor.supply_chain.vulnerabilities.length === 0 ? (
                                     <p className="p-6 text-center text-sm text-muted-foreground">
-                                        No known vulnerabilities in the pinned
-                                        dependencies.
+                                        No known vulnerabilities in the pinned dependencies.
                                     </p>
                                 ) : (
-                                    detailsFor.supply_chain.vulnerabilities.map(
-                                        (vuln, index) => (
-                                            <div
-                                                key={`${vuln.id}-${vuln.package}-${index}`}
-                                                className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
-                                            >
-                                                <div className="flex items-center gap-2 text-sm">
-                                                    <span
-                                                        className={`text-xs font-semibold uppercase ${severityClass[vuln.severity]}`}
-                                                    >
-                                                        {vuln.severity}
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {vuln.package}@
-                                                        {vuln.version}
-                                                    </span>
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {vuln.aliases[0] ??
-                                                            vuln.id}
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {vuln.summary}
-                                                </p>
-                                                {vuln.fixed_in && (
-                                                    <p className="text-xs text-foreground">
-                                                        Fixed in {vuln.fixed_in}
-                                                    </p>
-                                                )}
+                                    detailsFor.supply_chain.vulnerabilities.map((vuln, index) => (
+                                        <div
+                                            key={`${vuln.id}-${vuln.package}-${index}`}
+                                            className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
+                                        >
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <span
+                                                    className={`text-xs font-semibold uppercase ${severityClass[vuln.severity]}`}
+                                                >
+                                                    {vuln.severity}
+                                                </span>
+                                                <span className="font-medium text-foreground">
+                                                    {vuln.package}@{vuln.version}
+                                                </span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {vuln.aliases[0] ?? vuln.id}
+                                                </span>
                                             </div>
-                                        ),
-                                    )
+                                            <p className="text-xs text-muted-foreground">{vuln.summary}</p>
+                                            {vuln.fixed_in && (
+                                                <p className="text-xs text-foreground">Fixed in {vuln.fixed_in}</p>
+                                            )}
+                                        </div>
+                                    ))
                                 )}
                             </div>
 
                             {detailsFor.supply_chain.licenses.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-medium text-foreground">
-                                        License risks
-                                    </p>
+                                    <p className="text-xs font-medium text-foreground">License risks</p>
                                     <div className="max-h-48 overflow-y-auto rounded-lg border border-border">
-                                        {detailsFor.supply_chain.licenses.map(
-                                            (pkg, index) => (
-                                                <div
-                                                    key={`${pkg.package}-${index}`}
-                                                    className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 text-xs last:border-b-0"
-                                                >
-                                                    <span className="font-medium text-foreground">
-                                                        {pkg.package}@
-                                                        {pkg.version}
-                                                    </span>
-                                                    <span className="text-yellow-500">
-                                                        {pkg.license ??
-                                                            'No license declared'}
-                                                    </span>
-                                                </div>
-                                            ),
-                                        )}
+                                        {detailsFor.supply_chain.licenses.map((pkg, index) => (
+                                            <div
+                                                key={`${pkg.package}-${index}`}
+                                                className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 text-xs last:border-b-0"
+                                            >
+                                                <span className="font-medium text-foreground">
+                                                    {pkg.package}@{pkg.version}
+                                                </span>
+                                                <span className="text-yellow-500">
+                                                    {pkg.license ?? 'No license declared'}
+                                                </span>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             )}
@@ -1356,15 +1131,10 @@ export default function RepositoriesIndex({
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={codeScanDetailsFor !== null}
-                onOpenChange={(open) => !open && setCodeScanDetailsFor(null)}
-            >
+            <Dialog open={codeScanDetailsFor !== null} onOpenChange={(open) => !open && setCodeScanDetailsFor(null)}>
                 <DialogContent className="w-[95vw] border-border bg-background text-foreground sm:max-w-5xl">
                     <DialogHeader>
-                        <DialogTitle>
-                            {codeScanDetailsFor?.full_name}
-                        </DialogTitle>
+                        <DialogTitle>{codeScanDetailsFor?.full_name}</DialogTitle>
                         <DialogDescription>
                             {codeScanDetailsFor?.code_scan
                                 ? `${codeScanDetailsFor.code_scan.files_scanned_count} files scanned for the same checks the PR review bot applies to new code.`
@@ -1372,129 +1142,92 @@ export default function RepositoriesIndex({
                         </DialogDescription>
                     </DialogHeader>
 
-                    {codeScanDetailsFor &&
-                        codeScanDetailsFor.rule_exceptions.length > 0 && (
-                            <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
-                                <p className="text-xs font-medium text-foreground">
-                                    Suppressed rules
-                                </p>
-                                <ul className="space-y-1">
-                                    {codeScanDetailsFor.rule_exceptions.map(
-                                        (exception) => (
-                                            <li
-                                                key={exception.id}
-                                                className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
-                                            >
-                                                <span>
-                                                    <code>
-                                                        {exception.rule}
-                                                    </code>{' '}
-                                                    — {exception.reason}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        removeRuleException(
-                                                            codeScanDetailsFor.id,
-                                                            exception,
-                                                        )
-                                                    }
-                                                    className="shrink-0 hover:text-foreground"
-                                                >
-                                                    Remove
-                                                </button>
-                                            </li>
-                                        ),
-                                    )}
-                                </ul>
-                            </div>
-                        )}
+                    {codeScanDetailsFor && codeScanDetailsFor.rule_exceptions.length > 0 && (
+                        <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
+                            <p className="text-xs font-medium text-foreground">Suppressed rules</p>
+                            <ul className="space-y-1">
+                                {codeScanDetailsFor.rule_exceptions.map((exception) => (
+                                    <li
+                                        key={exception.id}
+                                        className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+                                    >
+                                        <span>
+                                            <code>{exception.rule}</code> — {exception.reason}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeRuleException(codeScanDetailsFor.id, exception)}
+                                            className="shrink-0 hover:text-foreground"
+                                        >
+                                            Remove
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     {codeScanDetailsFor?.code_scan && (
                         <div className="space-y-3">
                             <div className="flex flex-wrap gap-4 text-xs">
                                 <span className={severityClass.critical}>
-                                    {codeScanDetailsFor.code_scan.critical}{' '}
-                                    critical
+                                    {codeScanDetailsFor.code_scan.critical} critical
                                 </span>
-                                <span className={severityClass.high}>
-                                    {codeScanDetailsFor.code_scan.high} high
-                                </span>
+                                <span className={severityClass.high}>{codeScanDetailsFor.code_scan.high} high</span>
                                 <span className={severityClass.medium}>
                                     {codeScanDetailsFor.code_scan.medium} medium
                                 </span>
-                                <span className={severityClass.low}>
-                                    {codeScanDetailsFor.code_scan.low} low
-                                </span>
+                                <span className={severityClass.low}>{codeScanDetailsFor.code_scan.low} low</span>
                             </div>
 
                             <div className="max-h-[65vh] overflow-y-auto rounded-lg border border-border">
-                                {codeScanDetailsFor.code_scan.findings
-                                    .length === 0 ? (
+                                {codeScanDetailsFor.code_scan.findings.length === 0 ? (
                                     <p className="p-6 text-center text-sm text-muted-foreground">
                                         No findings across the scanned files.
                                     </p>
                                 ) : (
-                                    codeScanDetailsFor.code_scan.findings.map(
-                                        (finding, index) => (
-                                            <div
-                                                key={index}
-                                                className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
-                                            >
-                                                <div className="flex items-center gap-2 text-sm">
-                                                    <span
-                                                        className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
-                                                    >
-                                                        {finding.severity}
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {finding.title}
-                                                    </span>
-                                                    {finding.file && (
-                                                        <code className="text-xs text-muted-foreground">
-                                                            {finding.file}:
-                                                            {finding.line}
-                                                        </code>
-                                                    )}
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {finding.detail}
-                                                </p>
-                                                {finding.evidence && (
-                                                    <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
-                                                        {finding.evidence}
-                                                    </pre>
+                                    codeScanDetailsFor.code_scan.findings.map((finding, index) => (
+                                        <div
+                                            key={index}
+                                            className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
+                                        >
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <span
+                                                    className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
+                                                >
+                                                    {finding.severity}
+                                                </span>
+                                                <span className="font-medium text-foreground">{finding.title}</span>
+                                                {finding.file && (
+                                                    <code className="text-xs text-muted-foreground">
+                                                        {finding.file}:{finding.line}
+                                                    </code>
                                                 )}
-                                                <p className="text-xs text-foreground">
-                                                    Fix: {finding.remediation}
-                                                </p>
-                                                <div className="flex items-center gap-3">
-                                                    <PatchButton
-                                                        base={base}
-                                                        repositoryId={
-                                                            codeScanDetailsFor.id
-                                                        }
-                                                        finding={finding}
-                                                        autoPatchEnabled={
-                                                            codeScanDetailsFor.auto_patch_enabled
-                                                        }
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            suppressCodeFinding(
-                                                                codeScanDetailsFor.id,
-                                                                finding,
-                                                            )
-                                                        }
-                                                        className="text-xs text-muted-foreground hover:text-foreground"
-                                                    >
-                                                        Suppress
-                                                    </button>
-                                                </div>
                                             </div>
-                                        ),
-                                    )
+                                            <p className="text-xs text-muted-foreground">{finding.detail}</p>
+                                            {finding.evidence && (
+                                                <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
+                                                    {finding.evidence}
+                                                </pre>
+                                            )}
+                                            <p className="text-xs text-foreground">Fix: {finding.remediation}</p>
+                                            <div className="flex items-center gap-3">
+                                                <PatchButton
+                                                    base={base}
+                                                    repositoryId={codeScanDetailsFor.id}
+                                                    finding={finding}
+                                                    autoPatchEnabled={codeScanDetailsFor.auto_patch_enabled}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => suppressCodeFinding(codeScanDetailsFor.id, finding)}
+                                                    className="text-xs text-muted-foreground hover:text-foreground"
+                                                >
+                                                    Suppress
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
                                 )}
                             </div>
                         </div>
@@ -1502,15 +1235,10 @@ export default function RepositoriesIndex({
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={containerDetailsFor !== null}
-                onOpenChange={(open) => !open && setContainerDetailsFor(null)}
-            >
+            <Dialog open={containerDetailsFor !== null} onOpenChange={(open) => !open && setContainerDetailsFor(null)}>
                 <DialogContent className="w-[95vw] border-border bg-background text-foreground sm:max-w-5xl">
                     <DialogHeader>
-                        <DialogTitle>
-                            {containerDetailsFor?.full_name}
-                        </DialogTitle>
+                        <DialogTitle>{containerDetailsFor?.full_name}</DialogTitle>
                         <DialogDescription>
                             {containerDetailsFor?.container_scan
                                 ? `${containerDetailsFor.container_scan.dockerfiles_scanned_count} Dockerfile(s) checked for tag pinning, EOL base images, secrets and root-user issues.`
@@ -1522,79 +1250,56 @@ export default function RepositoriesIndex({
                         <div className="space-y-3">
                             <div className="flex flex-wrap gap-4 text-xs">
                                 <span className={severityClass.critical}>
-                                    {
-                                        containerDetailsFor.container_scan
-                                            .critical
-                                    }{' '}
-                                    critical
+                                    {containerDetailsFor.container_scan.critical} critical
                                 </span>
                                 <span className={severityClass.high}>
-                                    {containerDetailsFor.container_scan.high}{' '}
-                                    high
+                                    {containerDetailsFor.container_scan.high} high
                                 </span>
                                 <span className={severityClass.medium}>
-                                    {containerDetailsFor.container_scan.medium}{' '}
-                                    medium
+                                    {containerDetailsFor.container_scan.medium} medium
                                 </span>
-                                <span className={severityClass.low}>
-                                    {containerDetailsFor.container_scan.low} low
-                                </span>
+                                <span className={severityClass.low}>{containerDetailsFor.container_scan.low} low</span>
                             </div>
 
                             <div className="max-h-[65vh] overflow-y-auto rounded-lg border border-border">
-                                {containerDetailsFor.container_scan.findings
-                                    .length === 0 ? (
+                                {containerDetailsFor.container_scan.findings.length === 0 ? (
                                     <p className="p-6 text-center text-sm text-muted-foreground">
-                                        No findings across the scanned
-                                        Dockerfiles.
+                                        No findings across the scanned Dockerfiles.
                                     </p>
                                 ) : (
-                                    containerDetailsFor.container_scan.findings.map(
-                                        (finding, index) => (
-                                            <div
-                                                key={index}
-                                                className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
-                                            >
-                                                <div className="flex items-center gap-2 text-sm">
-                                                    <span
-                                                        className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
-                                                    >
-                                                        {finding.severity}
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {finding.title}
-                                                    </span>
-                                                    {finding.file && (
-                                                        <code className="text-xs text-muted-foreground">
-                                                            {finding.file}:
-                                                            {finding.line}
-                                                        </code>
-                                                    )}
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {finding.detail}
-                                                </p>
-                                                {finding.evidence && (
-                                                    <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
-                                                        {finding.evidence}
-                                                    </pre>
+                                    containerDetailsFor.container_scan.findings.map((finding, index) => (
+                                        <div
+                                            key={index}
+                                            className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
+                                        >
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <span
+                                                    className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
+                                                >
+                                                    {finding.severity}
+                                                </span>
+                                                <span className="font-medium text-foreground">{finding.title}</span>
+                                                {finding.file && (
+                                                    <code className="text-xs text-muted-foreground">
+                                                        {finding.file}:{finding.line}
+                                                    </code>
                                                 )}
-                                                <p className="text-xs text-foreground">
-                                                    Fix: {finding.remediation}
-                                                </p>
-                                                <PatchButton
-                                                    base={base}
-                                                    repositoryId={
-                                                        containerDetailsFor.id
-                                                    }
-                                                    finding={finding}
-                                                    autoPatchEnabled={
-                                                        containerDetailsFor.auto_patch_enabled
-                                                    }
-                                                />
                                             </div>
-                                        ),
-                                    )
+                                            <p className="text-xs text-muted-foreground">{finding.detail}</p>
+                                            {finding.evidence && (
+                                                <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
+                                                    {finding.evidence}
+                                                </pre>
+                                            )}
+                                            <p className="text-xs text-foreground">Fix: {finding.remediation}</p>
+                                            <PatchButton
+                                                base={base}
+                                                repositoryId={containerDetailsFor.id}
+                                                finding={finding}
+                                                autoPatchEnabled={containerDetailsFor.auto_patch_enabled}
+                                            />
+                                        </div>
+                                    ))
                                 )}
                             </div>
                         </div>
@@ -1602,10 +1307,7 @@ export default function RepositoriesIndex({
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={secretDetailsFor !== null}
-                onOpenChange={(open) => !open && setSecretDetailsFor(null)}
-            >
+            <Dialog open={secretDetailsFor !== null} onOpenChange={(open) => !open && setSecretDetailsFor(null)}>
                 <DialogContent className="w-[95vw] border-border bg-background text-foreground sm:max-w-5xl">
                     <DialogHeader>
                         <DialogTitle>{secretDetailsFor?.full_name}</DialogTitle>
@@ -1620,83 +1322,59 @@ export default function RepositoriesIndex({
                         <div className="space-y-3">
                             <div className="flex flex-wrap gap-4 text-xs">
                                 <span className={severityClass.critical}>
-                                    {secretDetailsFor.secret_scan.critical}{' '}
-                                    critical
+                                    {secretDetailsFor.secret_scan.critical} critical
                                 </span>
-                                <span className={severityClass.high}>
-                                    {secretDetailsFor.secret_scan.high} high
-                                </span>
+                                <span className={severityClass.high}>{secretDetailsFor.secret_scan.high} high</span>
                             </div>
 
-                            {secretDetailsFor.secret_scan.findings.length >
-                                0 && (
+                            {secretDetailsFor.secret_scan.findings.length > 0 && (
                                 <p className="rounded-md border border-red-500/20 bg-red-500/5 p-3 text-xs text-foreground">
-                                    A secret in history is not undone by
-                                    removing the commit — anyone who already
-                                    cloned or forked the repository still has
-                                    it. Rotate every credential found here.
+                                    A secret in history is not undone by removing the commit — anyone who already cloned
+                                    or forked the repository still has it. Rotate every credential found here.
                                 </p>
                             )}
 
                             <div className="max-h-[65vh] overflow-y-auto rounded-lg border border-border">
-                                {secretDetailsFor.secret_scan.findings
-                                    .length === 0 ? (
+                                {secretDetailsFor.secret_scan.findings.length === 0 ? (
                                     <p className="p-6 text-center text-sm text-muted-foreground">
-                                        No leaked secrets found in the scanned
-                                        history.
+                                        No leaked secrets found in the scanned history.
                                     </p>
                                 ) : (
-                                    secretDetailsFor.secret_scan.findings.map(
-                                        (finding, index) => (
-                                            <div
-                                                key={index}
-                                                className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
-                                            >
-                                                <div className="flex items-center gap-2 text-sm">
-                                                    <span
-                                                        className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
-                                                    >
-                                                        {finding.severity}
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {finding.title}
-                                                    </span>
-                                                    {finding.file && (
-                                                        <code className="text-xs text-muted-foreground">
-                                                            {finding.file}
-                                                        </code>
-                                                    )}
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {finding.detail}
-                                                </p>
-                                                <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
-                                                    {finding.evidence}
-                                                </pre>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Committed{' '}
-                                                    {finding.commit_date
-                                                        ? new Date(
-                                                              finding.commit_date,
-                                                          ).toLocaleDateString()
-                                                        : 'at an unknown date'}{' '}
-                                                    by{' '}
-                                                    {finding.commit_author ??
-                                                        'an unknown author'}{' '}
-                                                    (
-                                                    <code>
-                                                        {finding.commit_sha}
+                                    secretDetailsFor.secret_scan.findings.map((finding, index) => (
+                                        <div
+                                            key={index}
+                                            className="space-y-1 border-b border-border px-4 py-3 last:border-b-0"
+                                        >
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <span
+                                                    className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
+                                                >
+                                                    {finding.severity}
+                                                </span>
+                                                <span className="font-medium text-foreground">{finding.title}</span>
+                                                {finding.file && (
+                                                    <code className="text-xs text-muted-foreground">
+                                                        {finding.file}
                                                     </code>
-                                                    ) — &ldquo;
-                                                    {finding.commit_message}
-                                                    &rdquo;
-                                                </p>
-                                                <p className="text-xs text-foreground">
-                                                    Fix: {finding.remediation}
-                                                </p>
+                                                )}
                                             </div>
-                                        ),
-                                    )
+                                            <p className="text-xs text-muted-foreground">{finding.detail}</p>
+                                            <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
+                                                {finding.evidence}
+                                            </pre>
+                                            <p className="text-xs text-muted-foreground">
+                                                Committed{' '}
+                                                {finding.commit_date
+                                                    ? new Date(finding.commit_date).toLocaleDateString()
+                                                    : 'at an unknown date'}{' '}
+                                                by {finding.commit_author ?? 'an unknown author'} (
+                                                <code>{finding.commit_sha}</code>) — &ldquo;
+                                                {finding.commit_message}
+                                                &rdquo;
+                                            </p>
+                                            <p className="text-xs text-foreground">Fix: {finding.remediation}</p>
+                                        </div>
+                                    ))
                                 )}
                             </div>
                         </div>
@@ -1704,17 +1382,11 @@ export default function RepositoriesIndex({
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={scanNowFor !== null}
-                onOpenChange={(open) => !open && setScanNowFor(null)}
-            >
+            <Dialog open={scanNowFor !== null} onOpenChange={(open) => !open && setScanNowFor(null)}>
                 <DialogContent className="border-border bg-background text-foreground">
                     <DialogHeader>
                         <DialogTitle>Start security scan</DialogTitle>
-                        <DialogDescription>
-                            Select what you want to scan on{' '}
-                            {scanNowFor?.full_name}.
-                        </DialogDescription>
+                        <DialogDescription>Select what you want to scan on {scanNowFor?.full_name}.</DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-3">
@@ -1722,80 +1394,55 @@ export default function RepositoriesIndex({
                             {
                                 key: 'code',
                                 label: 'Code Scans (SAST – Static Application Security Testing)',
-                                description:
-                                    'Native rules, Semgrep, Gitleaks and CodeQL together.',
+                                description: 'Native rules, Semgrep, Gitleaks and CodeQL together.',
                             },
                             {
                                 key: 'secrets',
                                 label: 'Secret Scanning',
-                                description:
-                                    'Credentials and API keys committed to repository history.',
+                                description: 'Credentials and API keys committed to repository history.',
                             },
                             {
                                 key: 'supply_chain',
                                 label: 'Supply Chain (SCA – Software Composition Analysis)',
-                                description:
-                                    'Vulnerable dependencies, license risk and the SBOM.',
+                                description: 'Vulnerable dependencies, license risk and the SBOM.',
                             },
                             {
                                 key: 'container',
                                 label: 'Container & IaC Security',
-                                description:
-                                    'Dockerfiles, Kubernetes manifests and Terraform.',
+                                description: 'Dockerfiles, Kubernetes manifests and Terraform.',
                             },
                         ].map((scanner) => (
-                            <label
-                                key={scanner.key}
-                                className="flex cursor-pointer items-start gap-3"
-                            >
+                            <label key={scanner.key} className="flex cursor-pointer items-start gap-3">
                                 <Checkbox
                                     className="mt-0.5"
-                                    checked={scanNowSelection.has(
-                                        scanner.key,
-                                    )}
-                                    onCheckedChange={() =>
-                                        toggleScanNowScanner(scanner.key)
-                                    }
+                                    checked={scanNowSelection.has(scanner.key)}
+                                    onCheckedChange={() => toggleScanNowScanner(scanner.key)}
                                 />
                                 <span>
-                                    <span className="block text-sm text-foreground">
-                                        {scanner.label}
-                                    </span>
-                                    <span className="block text-xs text-muted-foreground">
-                                        {scanner.description}
-                                    </span>
+                                    <span className="block text-sm text-foreground">{scanner.label}</span>
+                                    <span className="block text-xs text-muted-foreground">{scanner.description}</span>
                                 </span>
                             </label>
                         ))}
                     </div>
 
                     <DialogFooter>
-                        <Button
-                            variant="ghost"
-                            onClick={() => setScanNowFor(null)}
-                        >
+                        <Button variant="ghost" onClick={() => setScanNowFor(null)}>
                             Cancel
                         </Button>
-                        <Button
-                            disabled={scanNowSelection.size === 0}
-                            onClick={submitScanNow}
-                        >
+                        <Button disabled={scanNowSelection.size === 0} onClick={submitScanNow}>
                             Start selected scans
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            <Dialog
-                open={autoScanFor !== null}
-                onOpenChange={(open) => !open && setAutoScanFor(null)}
-            >
+            <Dialog open={autoScanFor !== null} onOpenChange={(open) => !open && setAutoScanFor(null)}>
                 <DialogContent className="border-border bg-background text-foreground">
                     <DialogHeader>
                         <DialogTitle>Automatic scanning settings</DialogTitle>
                         <DialogDescription>
-                            When should scans run automatically for{' '}
-                            {autoScanFor?.full_name}?
+                            When should scans run automatically for {autoScanFor?.full_name}?
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1810,13 +1457,11 @@ export default function RepositoriesIndex({
                                     }))
                                 }
                             />
-                            <span className="text-sm text-foreground">
-                                This repository is production-facing
-                            </span>
+                            <span className="text-sm text-foreground">This repository is production-facing</span>
                         </label>
                         <p className="-mt-2 pl-7 text-xs text-muted-foreground">
-                            Raises the Logwatch Priority of findings here — it&apos;s a weighting
-                            signal, not a CVSS score.
+                            Raises the Logwatch Priority of findings here — it&apos;s a weighting signal, not a CVSS
+                            score.
                         </p>
                         <label className="flex cursor-pointer items-center gap-3">
                             <Checkbox
@@ -1828,9 +1473,7 @@ export default function RepositoriesIndex({
                                     }))
                                 }
                             />
-                            <span className="text-sm text-foreground">
-                                When code is pushed to the default branch
-                            </span>
+                            <span className="text-sm text-foreground">When code is pushed to the default branch</span>
                         </label>
                         <label className="flex cursor-pointer items-center gap-3">
                             <Checkbox
@@ -1839,15 +1482,11 @@ export default function RepositoriesIndex({
                                     setAutoScanDraft((prev) => ({
                                         ...prev,
                                         daily: !prev.daily,
-                                        weekly: prev.daily
-                                            ? prev.weekly
-                                            : false,
+                                        weekly: prev.daily ? prev.weekly : false,
                                     }))
                                 }
                             />
-                            <span className="text-sm text-foreground">
-                                Daily security scan
-                            </span>
+                            <span className="text-sm text-foreground">Daily security scan</span>
                         </label>
                         <label className="flex cursor-pointer items-center gap-3">
                             <Checkbox
@@ -1860,28 +1499,19 @@ export default function RepositoriesIndex({
                                     }))
                                 }
                             />
-                            <span className="text-sm text-foreground">
-                                Weekly security scan (roughly every 7 days)
-                            </span>
+                            <span className="text-sm text-foreground">Weekly security scan (roughly every 7 days)</span>
                         </label>
                         <p className="text-xs text-muted-foreground">
-                            Pull requests are always reviewed automatically
-                            when PR reviews are switched on for this
-                            repository — that&apos;s configured separately,
-                            in the PR reviews column.
+                            Pull requests are always reviewed automatically when PR reviews are switched on for this
+                            repository — that&apos;s configured separately, in the PR reviews column.
                         </p>
                     </div>
 
                     <DialogFooter>
-                        <Button
-                            variant="ghost"
-                            onClick={() => setAutoScanFor(null)}
-                        >
+                        <Button variant="ghost" onClick={() => setAutoScanFor(null)}>
                             Cancel
                         </Button>
-                        <Button onClick={submitAutoScan}>
-                            Use these settings
-                        </Button>
+                        <Button onClick={submitAutoScan}>Use these settings</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

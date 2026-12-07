@@ -86,9 +86,7 @@ export default function Register() {
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="password_confirmation">
-                                Confirm password
-                            </Label>
+                            <Label htmlFor="password_confirmation">Confirm password</Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 withIcon
@@ -99,9 +97,7 @@ export default function Register() {
                                 name="password_confirmation"
                                 placeholder="Confirm password"
                             />
-                            <InputError
-                                message={errors.password_confirmation}
-                            />
+                            <InputError message={errors.password_confirmation} />
                         </div>
 
                         <Button
@@ -125,21 +121,14 @@ export default function Register() {
                 <span className="h-px flex-1 bg-border" />
             </div>
 
-            <Button
-                variant="outline"
-                className="h-11 w-full gap-2 rounded-lg"
-                disabled
-            >
+            <Button variant="outline" className="h-11 w-full gap-2 rounded-lg" disabled>
                 <Chrome className="size-4" />
                 Continue with Google
             </Button>
 
             <p className="mt-7 text-center text-xs text-muted-foreground">
                 Already have an account?{' '}
-                <Link
-                    href="/login"
-                    className="font-semibold text-foreground hover:text-muted-foreground"
-                >
+                <Link href="/login" className="font-semibold text-foreground hover:text-muted-foreground">
                     Log in
                 </Link>
             </p>

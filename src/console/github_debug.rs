@@ -12,13 +12,18 @@ async fn github_debug(
 ) -> laravel::Result<u8> {
     match github_app_client::installation_repositories(&installation_id).await {
         Ok(repositories) => {
-            console.info(format!("{} repositories visible to installation {installation_id}:", repositories.len()));
+            console.info(format!(
+                "{} repositories visible to installation {installation_id}:",
+                repositories.len()
+            ));
             for repository in repositories {
                 console.info(format!("  - {} ({})", repository.full_name, repository.id));
             }
         }
         Err(error) => {
-            console.error(format!("Error listing repositories for installation {installation_id}: {error}"));
+            console.error(format!(
+                "Error listing repositories for installation {installation_id}: {error}"
+            ));
         }
     }
 

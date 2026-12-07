@@ -44,10 +44,13 @@ pub async fn store(headers: HeaderMap, Json(body): Json<Value>) -> laravel::Resu
         _ => return Err(laravel::abort_with(422, "Invalid payload structure.")),
     };
 
-    if project.url.is_none() {
-        if let Some(app_url) = body.get("app_url").and_then(Value::as_str) {
-            update!(project { url: Some(app_url.to_string()) }).await?;
-        }
+    if project.url.is_none()
+        && let Some(app_url) = body.get("app_url").and_then(Value::as_str)
+    {
+        update!(project {
+            url: Some(app_url.to_string())
+        })
+        .await?;
     }
 
     ProcessIngestedRecords { project, records }.dispatch().await?;

@@ -2,31 +2,15 @@
 import { Search, Globe, ArrowUpRight } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatMicroSeconds, formatCompactNumber } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
-export default function RequestDetails({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function RequestDetails({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const path = meta?.path || '/';
     const method = meta?.method || 'GET';
@@ -79,9 +63,7 @@ export default function RequestDetails({
                     >
                         {method}
                     </Badge>
-                    <h1 className="font-mono text-lg font-bold tracking-tight text-foreground">
-                        {path}
-                    </h1>
+                    <h1 className="font-mono text-lg font-bold tracking-tight text-foreground">{path}</h1>
                     <div className="ml-auto rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
                         HASH: {hash}
                     </div>
@@ -92,9 +74,7 @@ export default function RequestDetails({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Globe className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(records.total)} Occurrences
-                            </span>
+                            <span>{formatCompactNumber(records.total)} Occurrences</span>
                         </div>
                         <div className="relative w-64">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
@@ -128,27 +108,19 @@ export default function RequestDetails({
                                         className="group border-border transition-colors hover:bg-muted/30"
                                     >
                                         <TableCell className="font-mono text-xs text-muted-foreground">
-                                            {new Date(
-                                                record.created_at,
-                                            ).toLocaleString()}{' '}
-                                            UTC
+                                            {new Date(record.created_at).toLocaleString()} UTC
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <span
                                                 className={getStatusColor(
-                                                    record.payload
-                                                        .status_code ||
-                                                        record.payload.status,
+                                                    record.payload.status_code || record.payload.status,
                                                 )}
                                             >
-                                                {record.payload.status_code ||
-                                                    record.payload.status}
+                                                {record.payload.status_code || record.payload.status}
                                             </span>
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                            {formatMicroSeconds(
-                                                record.payload.duration,
-                                            )}
+                                            {formatMicroSeconds(record.payload.duration)}
                                         </TableCell>
                                         <TableCell>
                                             <Link href={recordHref(record.id)}>

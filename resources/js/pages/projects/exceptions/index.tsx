@@ -5,14 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { monitoringQuery } from '@/lib/monitoring-query';
@@ -38,8 +31,7 @@ export default function ExceptionsIndex({
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     useLiveReload(currentProject?.id);
 
@@ -77,19 +69,11 @@ export default function ExceptionsIndex({
                                     <XAxis dataKey="minute" hide />
                                     <Tooltip
                                         content={({ active, payload }) => {
-                                            if (
-                                                active &&
-                                                payload &&
-                                                payload.length
-                                            ) {
+                                            if (active && payload && payload.length) {
                                                 return (
                                                     <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                         <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                            {
-                                                                payload[0]
-                                                                    .payload
-                                                                    .minute
-                                                            }
+                                                            {payload[0].payload.minute}
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <div className="h-2 w-2 rounded-full bg-red-500" />
@@ -97,10 +81,7 @@ export default function ExceptionsIndex({
                                                                 Exceptions:
                                                             </span>
                                                             <span className="text-[10px] font-bold text-foreground">
-                                                                {formatCompactNumber(
-                                                                    payload[0]
-                                                                        .value,
-                                                                )}
+                                                                {formatCompactNumber(payload[0].value)}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -127,8 +108,7 @@ export default function ExceptionsIndex({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <span className="text-lg">
-                                {formatCompactNumber(exceptions.total || 0)}{' '}
-                                Unique Exceptions
+                                {formatCompactNumber(exceptions.total || 0)} Unique Exceptions
                             </span>
                         </div>
                     </div>
@@ -160,16 +140,10 @@ export default function ExceptionsIndex({
                                                 className="group border-border transition-colors hover:bg-muted/30"
                                             >
                                                 <TableCell className="pl-6 font-mono text-xs text-muted-foreground">
-                                                    {new Date(
-                                                        exc.last_seen,
-                                                    ).toLocaleString()}
+                                                    {new Date(exc.last_seen).toLocaleString()}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Link
-                                                        href={exceptionDetailsHref(
-                                                            exc.hash,
-                                                        )}
-                                                    >
+                                                    <Link href={exceptionDetailsHref(exc.hash)}>
                                                         <div className="flex cursor-pointer flex-col gap-1">
                                                             <div className="flex items-center gap-2">
                                                                 <Badge className="rounded-sm border-red-500/20 bg-red-500/10 px-1.5 py-0 text-[10px] font-bold text-red-500 uppercase">
@@ -186,23 +160,12 @@ export default function ExceptionsIndex({
                                                     </Link>
                                                 </TableCell>
                                                 <TableCell className="text-right font-mono text-xs font-bold text-foreground">
-                                                    {formatCompactNumber(
-                                                        exc.total_count || 0,
-                                                    )}
+                                                    {formatCompactNumber(exc.total_count || 0)}
                                                 </TableCell>
                                                 <TableCell className="pr-6 text-right font-mono text-xs text-foreground/60">
                                                     <div className="flex items-center justify-end gap-2">
-                                                        <span>
-                                                            {formatCompactNumber(
-                                                                exc.user_count ||
-                                                                    0,
-                                                            )}
-                                                        </span>
-                                                        <Link
-                                                            href={exceptionDetailsHref(
-                                                                exc.hash,
-                                                            )}
-                                                        >
+                                                        <span>{formatCompactNumber(exc.user_count || 0)}</span>
+                                                        <Link href={exceptionDetailsHref(exc.hash)}>
                                                             <div className="rounded border border-border bg-muted p-1 transition-all group-hover:border-border">
                                                                 <ArrowUpRight className="h-3 w-3 text-muted-foreground group-hover:text-foreground" />
                                                             </div>
@@ -213,10 +176,7 @@ export default function ExceptionsIndex({
                                         ))}
                                     </TableBody>
                                 </Table>
-                                <Pagination
-                                    links={exceptions.links}
-                                    meta={exceptions}
-                                />
+                                <Pagination links={exceptions.links} meta={exceptions} />
                             </>
                         ) : (
                             <div className="p-12">
@@ -235,8 +195,5 @@ export default function ExceptionsIndex({
 }
 
 ExceptionsIndex.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Exceptions', href: '#' }]}
-    />
+    <AppLayout children={page} breadcrumbs={[{ title: 'Exceptions', href: '#' }]} />
 );

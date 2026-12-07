@@ -13,12 +13,7 @@ interface EmptyStateProps {
     };
 }
 
-export function EmptyState({
-    title,
-    description,
-    icon: Icon = Ghost,
-    action,
-}: EmptyStateProps) {
+export function EmptyState({ title, description, icon: Icon = Ghost, action }: EmptyStateProps) {
     return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-12 text-center backdrop-blur-sm">
             <div className="relative mb-6">
@@ -27,12 +22,8 @@ export function EmptyState({
                     <Icon className="size-8 text-muted-foreground" />
                 </div>
             </div>
-            <h3 className="mb-2 text-xl font-bold tracking-tight text-foreground uppercase">
-                {title}
-            </h3>
-            <p className="mb-8 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-                {description}
-            </p>
+            <h3 className="mb-2 text-xl font-bold tracking-tight text-foreground uppercase">{title}</h3>
+            <p className="mb-8 max-w-[280px] text-sm leading-relaxed text-muted-foreground">{description}</p>
             {action && (
                 <Button
                     asChild

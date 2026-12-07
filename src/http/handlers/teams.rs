@@ -86,7 +86,10 @@ pub async fn update(
     Valid(form): Valid<SaveTeam>,
 ) -> laravel::Result<Redirect> {
     let role = user.team_role(&team).await?;
-    laravel::abort_unless(role.is_some_and(|role| role.has_permission(TeamPermission::UpdateTeam)), 403)?;
+    laravel::abort_unless(
+        role.is_some_and(|role| role.has_permission(TeamPermission::UpdateTeam)),
+        403,
+    )?;
 
     update!(team { name: form.name }).await?;
 
@@ -106,14 +109,19 @@ pub async fn destroy(
     Valid(form): Valid<DeleteTeam>,
 ) -> laravel::Result<Redirect> {
     let role = user.team_role(&team).await?;
-    laravel::abort_unless(!team.is_personal && role.is_some_and(|role| role.has_permission(TeamPermission::DeleteTeam)), 403)?;
+    laravel::abort_unless(
+        !team.is_personal && role.is_some_and(|role| role.has_permission(TeamPermission::DeleteTeam)),
+        403,
+    )?;
     laravel::abort_unless(form.name == team.name, 422)?;
 
     let was_current = user.is_current_team(&team);
 
     laravel::db::transaction(async |_tx| {
-        let others: Vec<User> =
-            User::query().filter(User::current_team_id.eq(team.id) & User::id.ne(user.id)).get().await?;
+        let others: Vec<User> = User::query()
+            .filter(User::current_team_id.eq(team.id) & User::id.ne(user.id))
+            .get()
+            .await?;
 
         for mut other in others {
             if let Some(personal_team) = other.personal_team().await? {
@@ -126,7 +134,14 @@ pub async fn destroy(
         // `team.members().delete()` deletes from `users` (the related model's own
         // table), not from the `team_members` pivot — it would destroy every member
         // account. `detach` is the only safe way to clear the pivot rows.
-        let member_ids: Vec<i64> = team.members().joined().get().await?.into_iter().map(|member| member.model.id).collect();
+        let member_ids: Vec<i64> = team
+            .members()
+            .joined()
+            .get()
+            .await?
+            .into_iter()
+            .map(|member| member.model.id)
+            .collect();
         if !member_ids.is_empty() {
             team.members().detach(member_ids).await?;
         }
@@ -137,10 +152,8 @@ pub async fn destroy(
     })
     .await?;
 
-    if was_current {
-        if let Some(personal_team) = user.personal_team().await? {
-            user.switch_team(&personal_team).await?;
-        }
+    if was_current && let Some(personal_team) = user.personal_team().await? {
+        user.switch_team(&personal_team).await?;
     }
 
     Ok(Redirect::to("/teams"))

@@ -1,14 +1,5 @@
 import { Link } from '@inertiajs/react';
-import {
-    BookOpen,
-    Check,
-    GitBranch,
-    GitPullRequest,
-    Plug,
-    Sparkles,
-    Target,
-    UserPlus,
-} from 'lucide-react';
+import { BookOpen, Check, GitBranch, GitPullRequest, Plug, Sparkles, Target, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -48,19 +39,14 @@ export function SetupChecklist({ setup }: { setup?: SetupData }) {
     return (
         <Card className="border-border bg-card shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4">
-                <h2 className="text-sm font-semibold text-foreground">
-                    Get Set Up
-                </h2>
+                <h2 className="text-sm font-semibold text-foreground">Get Set Up</h2>
                 <span className="text-xs text-muted-foreground">
                     {setup.completed} of {setup.total} complete
                 </span>
             </div>
 
             <div className="h-1 w-full bg-muted">
-                <div
-                    className="h-1 bg-foreground transition-all"
-                    style={{ width: `${percent}%` }}
-                />
+                <div className="h-1 bg-foreground transition-all" style={{ width: `${percent}%` }} />
             </div>
 
             <ul className="divide-y divide-border">
@@ -68,20 +54,13 @@ export function SetupChecklist({ setup }: { setup?: SetupData }) {
                     const Icon = icons[step.key] ?? Target;
 
                     return (
-                        <li
-                            key={step.key}
-                            className="flex items-center gap-4 px-6 py-4"
-                        >
+                        <li key={step.key} className="flex items-center gap-4 px-6 py-4">
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
                                 <Icon className="size-4 text-muted-foreground" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium text-foreground">
-                                    {step.title}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    {step.done ? 'Done' : step.description}
-                                </p>
+                                <p className="text-sm font-medium text-foreground">{step.title}</p>
+                                <p className="text-xs text-muted-foreground">{step.done ? 'Done' : step.description}</p>
                             </div>
                             {step.done ? (
                                 <div className="flex size-7 items-center justify-center rounded-full bg-foreground">

@@ -20,13 +20,7 @@ type Flash = {
     mcpToken?: string | null;
 };
 
-export default function McpTokens({
-    tokens,
-    appUrl,
-}: {
-    tokens: Token[];
-    appUrl: string;
-}) {
+export default function McpTokens({ tokens, appUrl }: { tokens: Token[]; appUrl: string }) {
     const { flash } = usePage<SharedData & { flash: Flash }>().props;
 
     return (
@@ -44,15 +38,9 @@ export default function McpTokens({
 
                 {flash?.mcpToken && (
                     <div className="rounded-lg border border-border bg-muted/30 p-3">
-                        <p className="text-sm font-semibold">
-                            Copy this token now — it won&apos;t be shown again.
-                        </p>
-                        <code className="mt-2 block break-all text-xs">
-                            {flash.mcpToken}
-                        </code>
-                        <p className="mt-3 text-xs text-muted-foreground">
-                            Connect snippet:
-                        </p>
+                        <p className="text-sm font-semibold">Copy this token now — it won&apos;t be shown again.</p>
+                        <code className="mt-2 block break-all text-xs">{flash.mcpToken}</code>
+                        <p className="mt-3 text-xs text-muted-foreground">Connect snippet:</p>
                         <code className="mt-1 block break-all text-xs">
                             {`claude mcp add --transport http xlog ${appUrl}/mcp --header "Authorization: Bearer ${flash.mcpToken}"`}
                         </code>
@@ -70,11 +58,7 @@ export default function McpTokens({
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Token name</Label>
 
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    placeholder="My laptop"
-                                />
+                                <Input id="name" name="name" placeholder="My laptop" />
 
                                 <InputError message={errors.name} />
                             </div>
@@ -89,35 +73,19 @@ export default function McpTokens({
                 {tokens.length > 0 && (
                     <ul className="divide-y divide-border">
                         {tokens.map((token) => (
-                            <li
-                                key={token.id}
-                                className="flex items-center justify-between py-2"
-                            >
+                            <li key={token.id} className="flex items-center justify-between py-2">
                                 <div>
                                     <span className="text-sm">{token.name}</span>
                                     {token.last_used_at && (
                                         <span className="ml-2 text-xs text-muted-foreground">
-                                            Last used{' '}
-                                            {new Date(
-                                                token.last_used_at,
-                                            ).toLocaleDateString()}
+                                            Last used {new Date(token.last_used_at).toLocaleDateString()}
                                         </span>
                                     )}
                                 </div>
 
-                                <Form
-                                    {...McpTokenController.destroy.form(
-                                        token.id,
-                                    )}
-                                    options={{ preserveScroll: true }}
-                                >
+                                <Form {...McpTokenController.destroy.form(token.id)} options={{ preserveScroll: true }}>
                                     {({ processing }) => (
-                                        <Button
-                                            type="submit"
-                                            variant="ghost"
-                                            size="sm"
-                                            disabled={processing}
-                                        >
+                                        <Button type="submit" variant="ghost" size="sm" disabled={processing}>
                                             Revoke
                                         </Button>
                                     )}

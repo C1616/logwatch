@@ -22,27 +22,19 @@ export function UserInfo({
     return (
         <>
             <Avatar className="h-8 w-8 overflow-hidden rounded-lg border border-border">
-                {showAvatar ? (
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                ) : null}
+                {showAvatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
                 <AvatarFallback className="rounded-lg bg-muted text-xs font-bold text-foreground">
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
             <div className="ml-2 grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-bold tracking-tight text-foreground/90">
-                    {user.name}
-                </span>
+                <span className="truncate font-bold tracking-tight text-foreground/90">{user.name}</span>
                 {team ? (
                     <span className="mt-0.5 truncate text-[10px] leading-none font-black tracking-widest text-foreground/30 uppercase">
                         {team.name}
                     </span>
                 ) : null}
-                {!team && showEmail ? (
-                    <span className="truncate text-xs text-foreground/40">
-                        {user.email}
-                    </span>
-                ) : null}
+                {!team && showEmail ? <span className="truncate text-xs text-foreground/40">{user.email}</span> : null}
             </div>
         </>
     );

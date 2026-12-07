@@ -21,8 +21,13 @@ pub struct StoreThreshold {
 pub async fn store(project: Project, Valid(form): Valid<StoreThreshold>) -> laravel::Result<Redirect> {
     laravel::abort_unless(VALID_TYPES.contains(&form.r#type.as_str()), 422)?;
 
-    create!(Threshold { project: &project, r#type: form.r#type, key: form.key, value: form.value })
-        .await?;
+    create!(Threshold {
+        project: &project,
+        r#type: form.r#type,
+        key: form.key,
+        value: form.value
+    })
+    .await?;
 
     Ok(Redirect::back())
 }
@@ -30,7 +35,10 @@ pub async fn store(project: Project, Valid(form): Valid<StoreThreshold>) -> lara
 pub async fn destroy(project: Project, threshold: Threshold) -> laravel::Result<Redirect> {
     laravel::abort_unless(threshold.project_id == project.id, 404)?;
 
-    Threshold::query().filter(Threshold::id.eq(threshold.id)).delete().await?;
+    Threshold::query()
+        .filter(Threshold::id.eq(threshold.id))
+        .delete()
+        .await?;
 
     Ok(Redirect::back())
 }

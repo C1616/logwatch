@@ -8,7 +8,10 @@ use crate::models::{ConnectedRepository, Project, SupplyChainScan, Team};
 use crate::support::{finding_service, sbom_analysis};
 
 fn parse_array(json: &Option<String>) -> Vec<Value> {
-    json.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_array().cloned()).unwrap_or_default()
+    json.as_deref()
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .and_then(|value| value.as_array().cloned())
+        .unwrap_or_default()
 }
 
 /// Normalises one scan's raw vulnerabilities JSON into the same generic shape the central
@@ -65,15 +68,15 @@ fn with_dependency_info(vulnerabilities: Vec<Value>, graphs: &HashMap<i64, Store
             let repository_id = vulnerability.get("repository_id").and_then(Value::as_i64);
             let package = vulnerability.get("file").and_then(Value::as_str).map(str::to_string);
 
-            if let (Some(repository_id), Some(package)) = (repository_id, package) {
-                if let Some(graph) = graphs.get(&repository_id) {
-                    let is_direct = graph.direct.contains(&package);
-                    let depended_on_by = graph.dependents.get(&package).cloned().unwrap_or_default();
+            if let (Some(repository_id), Some(package)) = (repository_id, package)
+                && let Some(graph) = graphs.get(&repository_id)
+            {
+                let is_direct = graph.direct.contains(&package);
+                let depended_on_by = graph.dependents.get(&package).cloned().unwrap_or_default();
 
-                    if let Some(object) = vulnerability.as_object_mut() {
-                        object.insert("is_direct".to_string(), json!(is_direct));
-                        object.insert("depended_on_by".to_string(), json!(depended_on_by));
-                    }
+                if let Some(object) = vulnerability.as_object_mut() {
+                    object.insert("is_direct".to_string(), json!(is_direct));
+                    object.insert("depended_on_by".to_string(), json!(depended_on_by));
                 }
             }
 
@@ -86,13 +89,26 @@ fn with_dependency_info(vulnerabilities: Vec<Value>, graphs: &HashMap<i64, Store
 /// across every connected repository (from each repository's latest completed scan), a full scan
 /// history, and the overview stats/severity breakdown the dashboard needs.
 pub async fn index(team: Team, project: Project) -> laravel::Result<Page> {
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project.id)).get().await?;
-    let repositories_by_id: HashMap<i64, &ConnectedRepository> =
-        repositories.iter().map(|repository| (repository.id, repository)).collect();
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project.id))
+        .get()
+        .await?;
+    let repositories_by_id: HashMap<i64, &ConnectedRepository> = repositories
+        .iter()
+        .map(|repository| (repository.id, repository))
+        .collect();
 
-    let scans = SupplyChainScan::query().filter(SupplyChainScan::project_id.eq(project.id)).latest(SupplyChainScan::id).get().await?;
+    let scans = SupplyChainScan::query()
+        .filter(SupplyChainScan::project_id.eq(project.id))
+        .latest(SupplyChainScan::id)
+        .get()
+        .await?;
     let last_scan_at = scans.iter().map(|scan| scan.created_at).max();
-    let repositories_scanned = scans.iter().map(|scan| scan.connected_repository_id).collect::<std::collections::HashSet<_>>().len();
+    let repositories_scanned = scans
+        .iter()
+        .map(|scan| scan.connected_repository_id)
+        .collect::<std::collections::HashSet<_>>()
+        .len();
 
     // Package/manifest inventory size isn't a finding-level concern, so it's still aggregated
     // from each repository's latest completed scan; vulnerability findings themselves come from
@@ -114,7 +130,11 @@ pub async fn index(team: Team, project: Project) -> laravel::Result<Page> {
         license_risk_count += i64::from(scan.license_risk_count);
         licenses.extend(parse_array(&scan.licenses));
 
-        if let Some(graph) = scan.dependency_graph.as_deref().and_then(|text| serde_json::from_str(text).ok()) {
+        if let Some(graph) = scan
+            .dependency_graph
+            .as_deref()
+            .and_then(|text| serde_json::from_str(text).ok())
+        {
             dependency_graphs.insert(scan.connected_repository_id, graph);
         }
     }
@@ -128,19 +148,26 @@ pub async fn index(team: Team, project: Project) -> laravel::Result<Page> {
     // each scan's immediate predecessor for the same repository, to diff their SBOMs against.
     let mut by_repository: HashMap<i64, Vec<&SupplyChainScan>> = HashMap::new();
     for scan in &scans {
-        by_repository.entry(scan.connected_repository_id).or_default().push(scan);
+        by_repository
+            .entry(scan.connected_repository_id)
+            .or_default()
+            .push(scan);
     }
 
     let scan_history: Vec<Value> = scans
         .iter()
         .map(|scan| {
-            let repository_name =
-                repositories_by_id.get(&scan.connected_repository_id).map(|repository| repository.full_name.clone()).unwrap_or_default();
+            let repository_name = repositories_by_id
+                .get(&scan.connected_repository_id)
+                .map(|repository| repository.full_name.clone())
+                .unwrap_or_default();
 
             let sbom_diff = scan.sbom.as_deref().and_then(|current| {
                 let siblings = by_repository.get(&scan.connected_repository_id)?;
                 let position = siblings.iter().position(|sibling| sibling.id == scan.id)?;
-                let previous = siblings[position + 1..].iter().find_map(|sibling| sibling.sbom.as_deref())?;
+                let previous = siblings[position + 1..]
+                    .iter()
+                    .find_map(|sibling| sibling.sbom.as_deref())?;
                 let diff = sbom_analysis::diff_sboms(previous, current)?;
 
                 Some(json!({ "added": diff.added, "removed": diff.removed, "updated": diff.updated }))
@@ -166,8 +193,10 @@ pub async fn index(team: Team, project: Project) -> laravel::Result<Page> {
         })
         .collect();
 
-    let repository_options: Vec<Value> =
-        repositories.iter().map(|repository| json!({ "id": repository.id, "full_name": repository.full_name })).collect();
+    let repository_options: Vec<Value> = repositories
+        .iter()
+        .map(|repository| json!({ "id": repository.id, "full_name": repository.full_name }))
+        .collect();
 
     Ok(inertia::render(
         "projects/supply-chain/index",

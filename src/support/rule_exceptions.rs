@@ -7,8 +7,10 @@ use crate::support::repo_scanner::StoredFinding;
 /// whose rule is in this set, rather than reporting the same accepted/false-positive issue again
 /// on every run.
 pub async fn active_rules(connected_repository_id: i64) -> laravel::Result<HashSet<String>> {
-    let rules: Vec<String> =
-        RuleException::query().filter(RuleException::connected_repository_id.eq(connected_repository_id)).pluck(RuleException::rule).await?;
+    let rules: Vec<String> = RuleException::query()
+        .filter(RuleException::connected_repository_id.eq(connected_repository_id))
+        .pluck(RuleException::rule)
+        .await?;
 
     Ok(rules.into_iter().collect())
 }

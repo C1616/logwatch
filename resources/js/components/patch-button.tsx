@@ -1,12 +1,4 @@
-import {
-    Check,
-    Copy,
-    ExternalLink,
-    GitPullRequest,
-    Loader2,
-    RotateCcw,
-    Wand2,
-} from 'lucide-react';
+import { Check, Copy, ExternalLink, GitPullRequest, Loader2, RotateCcw, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -29,11 +21,7 @@ function xsrfToken(): string {
     );
 }
 
-function postJson(
-    url: string,
-    finding: Finding,
-    extra: Record<string, unknown> = {},
-) {
+function postJson(url: string, finding: Finding, extra: Record<string, unknown> = {}) {
     return fetch(url, {
         method: 'POST',
         headers: {
@@ -114,9 +102,7 @@ export function PatchButton({
         })
             .then((json) => {
                 setPrUrl(json.url ?? null);
-                setApplyError(
-                    json.error ?? json.message ?? 'Could not open the PR.',
-                );
+                setApplyError(json.error ?? json.message ?? 'Could not open the PR.');
             })
             .catch(() => setApplyError('Could not reach the server.'))
             .finally(() => setApplying(false));
@@ -157,9 +143,7 @@ export function PatchButton({
         return (
             <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-foreground">
-                        Proposed fix for {finding.file}
-                    </p>
+                    <p className="text-xs font-medium text-foreground">Proposed fix for {finding.file}</p>
                     <div className="flex items-center gap-1">
                         <Button
                             variant="ghost"
@@ -169,26 +153,15 @@ export function PatchButton({
                         >
                             {showOriginal ? 'Hide original' : 'Show original'}
                         </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 gap-1.5 text-xs"
-                            onClick={copyDraft}
-                        >
-                            {copied ? (
-                                <Check className="size-3.5" />
-                            ) : (
-                                <Copy className="size-3.5" />
-                            )}
+                        <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={copyDraft}>
+                            {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                             {copied ? 'Copied' : 'Copy'}
                         </Button>
                     </div>
                 </div>
 
                 {showOriginal && (
-                    <pre className="max-h-48 overflow-auto rounded-lg bg-muted p-2 text-xs">
-                        {original}
-                    </pre>
+                    <pre className="max-h-48 overflow-auto rounded-lg bg-muted p-2 text-xs">{original}</pre>
                 )}
 
                 <textarea
@@ -200,9 +173,8 @@ export function PatchButton({
                 />
 
                 <p className="text-xs text-muted-foreground">
-                    Edit the file above as needed. It's AI-generated and not
-                    verified against your build or tests, so review it before
-                    opening the PR.
+                    Edit the file above as needed. It's AI-generated and not verified against your build or tests, so
+                    review it before opening the PR.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -223,8 +195,7 @@ export function PatchButton({
                         </Button>
                     ) : (
                         <p className="text-xs text-muted-foreground">
-                            Turn on Auto-patch for this repository to open a PR
-                            from here.
+                            Turn on Auto-patch for this repository to open a PR from here.
                         </p>
                     )}
                     <Button
@@ -250,27 +221,15 @@ export function PatchButton({
                         Discard
                     </Button>
                 </div>
-                {applyError && (
-                    <p className="text-xs text-red-500">{applyError}</p>
-                )}
+                {applyError && <p className="text-xs text-red-500">{applyError}</p>}
             </div>
         );
     }
 
     return (
         <div className="space-y-2">
-            <Button
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                disabled={loading}
-                onClick={requestDraft}
-            >
-                {loading ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                    <Wand2 className="size-3.5" />
-                )}
+            <Button variant="outline" size="sm" className="gap-2" disabled={loading} onClick={requestDraft}>
+                {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Wand2 className="size-3.5" />}
                 Suggest Patch
             </Button>
             {error && <p className="text-xs text-red-500">{error}</p>}

@@ -1,31 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    ChevronDown,
-    ChevronRight,
-    Code2,
-    FileCode,
-    History,
-    ShieldCheck,
-} from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Code2, FileCode, History, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type Overview = {
     total_findings: number;
@@ -131,15 +112,7 @@ type ScanRun = {
     findings: Finding[];
 };
 
-function FindingRow({
-    finding,
-    base,
-    teamMembers,
-}: {
-    finding: Finding;
-    base: string;
-    teamMembers: TeamMember[];
-}) {
+function FindingRow({ finding, base, teamMembers }: { finding: Finding; base: string; teamMembers: TeamMember[] }) {
     const suppress = () => {
         const reason = prompt(
             `Suppress "${finding.title}" on ${finding.repository}? This stops future scans and PR reviews from reporting this rule on this repository.\n\nReason (required):`,
@@ -160,7 +133,7 @@ function FindingRow({
     };
 
     const setStatus = (status: FindingStatus) => {
-        const body: Record<string, unknown> = { status };
+        const body: Record<string, string | number | boolean | null> = { status };
 
         if (status === 'accepted') {
             const reason = prompt('Why is this risk being accepted? (required)');
@@ -212,11 +185,7 @@ function FindingRow({
                 </span>
                 <span className="font-medium text-foreground">{finding.title}</span>
                 <Badge variant="outline">{finding.repository}</Badge>
-                {finding.status && (
-                    <Badge variant={statusVariant[finding.status]}>
-                        {statusLabel[finding.status]}
-                    </Badge>
-                )}
+                {finding.status && <Badge variant={statusVariant[finding.status]}>{statusLabel[finding.status]}</Badge>}
                 {finding.priority && (
                     <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${priorityClass[finding.priority]}`}
@@ -226,9 +195,7 @@ function FindingRow({
                     </span>
                 )}
                 {finding.category && (
-                    <Badge variant="outline">
-                        {categoryLabel[finding.category] ?? finding.category}
-                    </Badge>
+                    <Badge variant="outline">{categoryLabel[finding.category] ?? finding.category}</Badge>
                 )}
                 {finding.confidence && (
                     <span
@@ -239,10 +206,7 @@ function FindingRow({
                     </span>
                 )}
                 {typeof finding.cvss_score === 'number' && (
-                    <span
-                        className="text-[11px] text-muted-foreground"
-                        title={finding.cvss_vector ?? ''}
-                    >
+                    <span className="text-[11px] text-muted-foreground" title={finding.cvss_vector ?? ''}>
                         CVSS {finding.cvss_score.toFixed(1)}
                     </span>
                 )}
@@ -262,14 +226,8 @@ function FindingRow({
                 </button>
             </div>
             <p className="text-xs text-muted-foreground">{finding.detail}</p>
-            {finding.evidence && (
-                <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">
-                    {finding.evidence}
-                </pre>
-            )}
-            {finding.remediation && (
-                <p className="text-xs text-foreground">Fix: {finding.remediation}</p>
-            )}
+            {finding.evidence && <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">{finding.evidence}</pre>}
+            {finding.remediation && <p className="text-xs text-foreground">Fix: {finding.remediation}</p>}
             {finding.resolution_reason && (
                 <p className="text-xs text-muted-foreground italic">
                     {finding.status === 'accepted' ? 'Accepted' : 'Dismissed'}: {finding.resolution_reason}
@@ -279,7 +237,10 @@ function FindingRow({
 
             {finding.id && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Select value={finding.status ?? 'open'} onValueChange={(value) => setStatus(value as FindingStatus)}>
+                    <Select
+                        value={finding.status ?? 'open'}
+                        onValueChange={(value) => setStatus(value as FindingStatus)}
+                    >
                         <SelectTrigger className="h-7 w-40 text-xs">
                             <SelectValue />
                         </SelectTrigger>
@@ -292,7 +253,10 @@ function FindingRow({
                         </SelectContent>
                     </Select>
 
-                    <Select value={finding.assigned_to ? String(finding.assigned_to) : 'unassigned'} onValueChange={assign}>
+                    <Select
+                        value={finding.assigned_to ? String(finding.assigned_to) : 'unassigned'}
+                        onValueChange={assign}
+                    >
                         <SelectTrigger className="h-7 w-40 text-xs">
                             <SelectValue placeholder="Unassigned" />
                         </SelectTrigger>
@@ -361,18 +325,11 @@ export default function CodeScansIndex({
 
     // Lets the Connected Repositories page link straight into a filtered view (e.g. clicking
     // "Secrets (4)" on a repo row) instead of just showing problems with no route into triage.
-    const initialParams =
-        typeof window !== 'undefined'
-            ? new URLSearchParams(window.location.search)
-            : null;
+    const initialParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 
-    const [repositoryFilter, setRepositoryFilter] = useState<string>(
-        initialParams?.get('repository') ?? 'all',
-    );
+    const [repositoryFilter, setRepositoryFilter] = useState<string>(initialParams?.get('repository') ?? 'all');
     const [severityFilter, setSeverityFilter] = useState<string>('all');
-    const [categoryFilter, setCategoryFilter] = useState<string>(
-        initialParams?.get('category') ?? 'all',
-    );
+    const [categoryFilter, setCategoryFilter] = useState<string>(initialParams?.get('category') ?? 'all');
     const [expandedScan, setExpandedScan] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState('findings');
 
@@ -395,34 +352,14 @@ export default function CodeScansIndex({
 
     const filteredFindings = useMemo(() => {
         return findings
-            .filter(
-                (finding) =>
-                    repositoryFilter === 'all' ||
-                    String(finding.repository_id) === repositoryFilter,
-            )
-            .filter(
-                (finding) =>
-                    severityFilter === 'all' ||
-                    finding.severity === severityFilter,
-            )
-            .filter(
-                (finding) =>
-                    categoryFilter === 'all' ||
-                    finding.category === categoryFilter,
-            )
-            .sort(
-                (a, b) =>
-                    severityOrder.indexOf(a.severity) -
-                    severityOrder.indexOf(b.severity),
-            );
+            .filter((finding) => repositoryFilter === 'all' || String(finding.repository_id) === repositoryFilter)
+            .filter((finding) => severityFilter === 'all' || finding.severity === severityFilter)
+            .filter((finding) => categoryFilter === 'all' || finding.category === categoryFilter)
+            .sort((a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity));
     }, [findings, repositoryFilter, severityFilter, categoryFilter]);
 
     const filteredScans = useMemo(() => {
-        return scans.filter(
-            (scan) =>
-                repositoryFilter === 'all' ||
-                String(scan.repository_id) === repositoryFilter,
-        );
+        return scans.filter((scan) => repositoryFilter === 'all' || String(scan.repository_id) === repositoryFilter);
     }, [scans, repositoryFilter]);
 
     const rescan = (repositoryId: number) => {
@@ -449,7 +386,12 @@ export default function CodeScansIndex({
             icon: FileCode,
             onClick: () => router.visit(`${base}/repositories`),
         },
-        { label: 'Critical', value: overview.critical, icon: ShieldCheck, onClick: () => drillIntoSeverity('critical') },
+        {
+            label: 'Critical',
+            value: overview.critical,
+            icon: ShieldCheck,
+            onClick: () => drillIntoSeverity('critical'),
+        },
         { label: 'High', value: overview.high, icon: ShieldCheck, onClick: () => drillIntoSeverity('high') },
     ];
 
@@ -466,10 +408,8 @@ export default function CodeScansIndex({
                         </span>
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Static analysis across every connected repository —
-                        native rules, Semgrep, Gitleaks and CodeQL together,
-                        covering SQL injection, insecure coding practices,
-                        exposed secrets and more.
+                        Static analysis across every connected repository — native rules, Semgrep, Gitleaks and CodeQL
+                        together, covering SQL injection, insecure coding practices, exposed secrets and more.
                     </p>
                 </div>
 
@@ -485,9 +425,7 @@ export default function CodeScansIndex({
                                     <tile.icon className="size-4 text-muted-foreground" />
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-foreground">
-                                        {tile.value}
-                                    </p>
+                                    <p className="text-2xl font-bold text-foreground">{tile.value}</p>
                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                         {tile.label}
                                     </p>
@@ -513,9 +451,7 @@ export default function CodeScansIndex({
                                 onClick={() => drillIntoSeverity(severity)}
                                 className="rounded-lg text-left transition-opacity hover:opacity-80"
                             >
-                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>
-                                    {count}
-                                </p>
+                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>{count}</p>
                                 <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                     {severity}
                                 </p>
@@ -590,7 +526,12 @@ export default function CodeScansIndex({
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {filteredFindings.map((finding, index) => (
-                                        <FindingRow key={index} finding={finding} base={base} teamMembers={teamMembers} />
+                                        <FindingRow
+                                            key={index}
+                                            finding={finding}
+                                            base={base}
+                                            teamMembers={teamMembers}
+                                        />
                                     ))}
                                 </ul>
                             )}
@@ -616,9 +557,7 @@ export default function CodeScansIndex({
                                                     <button
                                                         type="button"
                                                         disabled={!hasFindings}
-                                                        onClick={() =>
-                                                            setExpandedScan(isOpen ? null : scan.id)
-                                                        }
+                                                        onClick={() => setExpandedScan(isOpen ? null : scan.id)}
                                                         className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default"
                                                     >
                                                         {hasFindings ? (
@@ -646,22 +585,32 @@ export default function CodeScansIndex({
                                                     <div className="flex items-center gap-2">
                                                         {scan.status === 'completed' ? (
                                                             <>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.critical}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.critical}`}
+                                                                >
                                                                     {scan.critical}C
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.high}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.high}`}
+                                                                >
                                                                     {scan.high}H
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.medium}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.medium}`}
+                                                                >
                                                                     {scan.medium}M
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.low}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.low}`}
+                                                                >
                                                                     {scan.low}L
                                                                 </span>
                                                             </>
                                                         ) : (
                                                             <Badge
-                                                                variant={scan.status === 'failed' ? 'destructive' : 'outline'}
+                                                                variant={
+                                                                    scan.status === 'failed' ? 'destructive' : 'outline'
+                                                                }
                                                             >
                                                                 {scan.status}
                                                             </Badge>
@@ -678,7 +627,12 @@ export default function CodeScansIndex({
                                                 {isOpen && hasFindings && (
                                                     <ul className="divide-y divide-border border-t border-border bg-muted/20">
                                                         {scan.findings.map((finding, index) => (
-                                                            <FindingRow key={index} finding={finding} base={base} teamMembers={teamMembers} />
+                                                            <FindingRow
+                                                                key={index}
+                                                                finding={finding}
+                                                                base={base}
+                                                                teamMembers={teamMembers}
+                                                            />
                                                         ))}
                                                     </ul>
                                                 )}

@@ -23,7 +23,10 @@ async fn super_admin(
         return Ok(1);
     };
 
-    update!(user { is_super_admin: !revoke }).await?;
+    update!(user {
+        is_super_admin: !revoke
+    })
+    .await?;
 
     if revoke {
         console.info(format!("Revoked super admin access from {}.", user.email));

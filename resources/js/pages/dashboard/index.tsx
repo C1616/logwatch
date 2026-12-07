@@ -76,9 +76,7 @@ export default function Dashboard({
                                     <tile.icon className="size-4 text-muted-foreground" />
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-foreground">
-                                        {tile.value}
-                                    </p>
+                                    <p className="text-2xl font-bold text-foreground">{tile.value}</p>
                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                         {tile.label}
                                     </p>
@@ -90,9 +88,7 @@ export default function Dashboard({
 
                 <Card className="border-border bg-card shadow-2xl">
                     <div className="px-6 py-4">
-                        <h2 className="text-sm font-semibold text-foreground">
-                            Findings by Severity
-                        </h2>
+                        <h2 className="text-sm font-semibold text-foreground">Findings by Severity</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-6 px-6 pb-6 sm:grid-cols-4">
                         {(
@@ -104,9 +100,7 @@ export default function Dashboard({
                             ] as const
                         ).map(([severity, count]) => (
                             <div key={severity}>
-                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>
-                                    {count}
-                                </p>
+                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>{count}</p>
                                 <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                     {severity}
                                 </p>
@@ -117,35 +111,25 @@ export default function Dashboard({
 
                 <Card className="overflow-hidden border-border bg-card shadow-2xl">
                     <div className="px-6 py-4">
-                        <h2 className="text-sm font-semibold text-foreground">
-                            Recent Findings
-                        </h2>
+                        <h2 className="text-sm font-semibold text-foreground">Recent Findings</h2>
                     </div>
                     {recent_findings.length === 0 ? (
                         <div className="flex flex-col items-center gap-2 p-12 text-center text-sm text-muted-foreground">
                             <ShieldCheck className="size-6" />
-                            No findings yet. Connect a repository and run a
-                            scan to see results here.
+                            No findings yet. Connect a repository and run a scan to see results here.
                         </div>
                     ) : (
                         <ul className="divide-y divide-border">
                             {recent_findings.map((finding, index) => (
-                                <li
-                                    key={index}
-                                    className="space-y-1 px-6 py-4"
-                                >
+                                <li key={index} className="space-y-1 px-6 py-4">
                                     <div className="flex items-center gap-2 text-sm">
                                         <span
                                             className={`text-xs font-semibold uppercase ${severityClass[finding.severity]}`}
                                         >
                                             {finding.severity}
                                         </span>
-                                        <span className="font-medium text-foreground">
-                                            {finding.title}
-                                        </span>
-                                        <Badge variant="outline">
-                                            {finding.source}
-                                        </Badge>
+                                        <span className="font-medium text-foreground">{finding.title}</span>
+                                        <Badge variant="outline">{finding.source}</Badge>
                                     </div>
                                     <p className="text-xs text-muted-foreground">
                                         {finding.repository}

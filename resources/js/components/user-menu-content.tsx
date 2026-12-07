@@ -34,23 +34,14 @@ export function UserMenuContent({ user, isInstanceOperator }: Props) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem asChild>
-                    <Link
-                        className="block w-full cursor-pointer"
-                        href={edit()}
-                        prefetch
-                        onClick={cleanup}
-                    >
+                    <Link className="block w-full cursor-pointer" href={edit()} prefetch onClick={cleanup}>
                         <Settings className="mr-2" />
                         Settings
                     </Link>
                 </DropdownMenuItem>
                 {isInstanceOperator && (
                     <DropdownMenuItem asChild>
-                        <Link
-                            className="block w-full cursor-pointer"
-                            href="/admin"
-                            onClick={cleanup}
-                        >
+                        <Link className="block w-full cursor-pointer" href="/admin" onClick={cleanup}>
                             <ShieldCheck className="mr-2" />
                             Instance Admin
                         </Link>

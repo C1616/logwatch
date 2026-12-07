@@ -1,31 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Boxes,
-    ChevronDown,
-    ChevronRight,
-    History,
-    Package,
-    ShieldCheck,
-} from 'lucide-react';
+import { AlertTriangle, Boxes, ChevronDown, ChevronRight, History, Package, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type Overview = {
     total_vulnerabilities: number;
@@ -141,7 +122,7 @@ function VulnerabilityRow({
     teamMembers: TeamMember[];
 }) {
     const setStatus = (status: FindingStatus) => {
-        const body: Record<string, unknown> = { status };
+        const body: Record<string, string | number | boolean | null> = { status };
 
         if (status === 'accepted') {
             const reason = prompt('Why is this risk being accepted? (required)');
@@ -194,9 +175,7 @@ function VulnerabilityRow({
                 <span className="font-medium text-foreground">{vulnerability.title}</span>
                 <Badge variant="outline">{vulnerability.repository}</Badge>
                 {vulnerability.status && (
-                    <Badge variant={statusVariant[vulnerability.status]}>
-                        {statusLabel[vulnerability.status]}
-                    </Badge>
+                    <Badge variant={statusVariant[vulnerability.status]}>{statusLabel[vulnerability.status]}</Badge>
                 )}
                 {vulnerability.priority && (
                     <span
@@ -207,10 +186,7 @@ function VulnerabilityRow({
                     </span>
                 )}
                 {typeof vulnerability.cvss_score === 'number' && (
-                    <span
-                        className="text-[11px] text-muted-foreground"
-                        title={vulnerability.cvss_vector ?? ''}
-                    >
+                    <span className="text-[11px] text-muted-foreground" title={vulnerability.cvss_vector ?? ''}>
                         CVSS {vulnerability.cvss_score.toFixed(1)}
                     </span>
                 )}
@@ -221,12 +197,8 @@ function VulnerabilityRow({
                 )}
             </div>
             <p className="text-xs text-muted-foreground">{vulnerability.detail}</p>
-            {vulnerability.evidence && (
-                <p className="text-xs text-muted-foreground">{vulnerability.evidence}</p>
-            )}
-            {vulnerability.remediation && (
-                <p className="text-xs text-foreground">Fix: {vulnerability.remediation}</p>
-            )}
+            {vulnerability.evidence && <p className="text-xs text-muted-foreground">{vulnerability.evidence}</p>}
+            {vulnerability.remediation && <p className="text-xs text-foreground">Fix: {vulnerability.remediation}</p>}
             {vulnerability.depended_on_by && vulnerability.depended_on_by.length > 0 && (
                 <p className="text-xs text-muted-foreground">
                     Depended on by: {vulnerability.depended_on_by.join(', ')}
@@ -242,7 +214,10 @@ function VulnerabilityRow({
 
             {vulnerability.id && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Select value={vulnerability.status ?? 'open'} onValueChange={(value) => setStatus(value as FindingStatus)}>
+                    <Select
+                        value={vulnerability.status ?? 'open'}
+                        onValueChange={(value) => setStatus(value as FindingStatus)}
+                    >
                         <SelectTrigger className="h-7 w-40 text-xs">
                             <SelectValue />
                         </SelectTrigger>
@@ -255,7 +230,10 @@ function VulnerabilityRow({
                         </SelectContent>
                     </Select>
 
-                    <Select value={vulnerability.assigned_to ? String(vulnerability.assigned_to) : 'unassigned'} onValueChange={assign}>
+                    <Select
+                        value={vulnerability.assigned_to ? String(vulnerability.assigned_to) : 'unassigned'}
+                        onValueChange={assign}
+                    >
                         <SelectTrigger className="h-7 w-40 text-xs">
                             <SelectValue placeholder="Unassigned" />
                         </SelectTrigger>
@@ -328,13 +306,10 @@ export default function SupplyChainIndex({
     // "Supply chain (1)" on a repo row) instead of just showing problems with no route into triage.
     const initialRepositoryFilter =
         typeof window !== 'undefined'
-            ? (new URLSearchParams(window.location.search).get('repository') ??
-              'all')
+            ? (new URLSearchParams(window.location.search).get('repository') ?? 'all')
             : 'all';
 
-    const [repositoryFilter, setRepositoryFilter] = useState<string>(
-        initialRepositoryFilter,
-    );
+    const [repositoryFilter, setRepositoryFilter] = useState<string>(initialRepositoryFilter);
     const [severityFilter, setSeverityFilter] = useState<string>('all');
     const [expandedScan, setExpandedScan] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState('vulnerabilities');
@@ -348,27 +323,14 @@ export default function SupplyChainIndex({
         return vulnerabilities
             .filter(
                 (vulnerability) =>
-                    repositoryFilter === 'all' ||
-                    String(vulnerability.repository_id) === repositoryFilter,
+                    repositoryFilter === 'all' || String(vulnerability.repository_id) === repositoryFilter,
             )
-            .filter(
-                (vulnerability) =>
-                    severityFilter === 'all' ||
-                    vulnerability.severity === severityFilter,
-            )
-            .sort(
-                (a, b) =>
-                    severityOrder.indexOf(a.severity) -
-                    severityOrder.indexOf(b.severity),
-            );
+            .filter((vulnerability) => severityFilter === 'all' || vulnerability.severity === severityFilter)
+            .sort((a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity));
     }, [vulnerabilities, repositoryFilter, severityFilter]);
 
     const filteredScans = useMemo(() => {
-        return scans.filter(
-            (scan) =>
-                repositoryFilter === 'all' ||
-                String(scan.repository_id) === repositoryFilter,
-        );
+        return scans.filter((scan) => repositoryFilter === 'all' || String(scan.repository_id) === repositoryFilter);
     }, [scans, repositoryFilter]);
 
     const rescan = (repositoryId: number) => {
@@ -428,10 +390,8 @@ export default function SupplyChainIndex({
                         </span>
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Dependency vulnerabilities across every connected
-                        repository's lockfiles — outdated and vulnerable
-                        packages, license risk and the SBOM, checked against
-                        OSV.dev, Grype and Syft.
+                        Dependency vulnerabilities across every connected repository's lockfiles — outdated and
+                        vulnerable packages, license risk and the SBOM, checked against OSV.dev, Grype and Syft.
                     </p>
                 </div>
 
@@ -447,9 +407,7 @@ export default function SupplyChainIndex({
                                     <tile.icon className="size-4 text-muted-foreground" />
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-foreground">
-                                        {tile.value}
-                                    </p>
+                                    <p className="text-2xl font-bold text-foreground">{tile.value}</p>
                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                         {tile.label}
                                     </p>
@@ -475,9 +433,7 @@ export default function SupplyChainIndex({
                                 onClick={() => drillIntoSeverity(severity)}
                                 className="rounded-lg text-left transition-opacity hover:opacity-80"
                             >
-                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>
-                                    {count}
-                                </p>
+                                <p className={`text-2xl font-bold ${severityClass[severity]}`}>{count}</p>
                                 <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                     {severity}
                                 </p>
@@ -542,7 +498,12 @@ export default function SupplyChainIndex({
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {filteredVulnerabilities.map((vulnerability, index) => (
-                                        <VulnerabilityRow key={index} vulnerability={vulnerability} base={base} teamMembers={teamMembers} />
+                                        <VulnerabilityRow
+                                            key={index}
+                                            vulnerability={vulnerability}
+                                            base={base}
+                                            teamMembers={teamMembers}
+                                        />
                                     ))}
                                 </ul>
                             )}
@@ -568,9 +529,7 @@ export default function SupplyChainIndex({
                                                     <button
                                                         type="button"
                                                         disabled={!hasVulnerabilities}
-                                                        onClick={() =>
-                                                            setExpandedScan(isOpen ? null : scan.id)
-                                                        }
+                                                        onClick={() => setExpandedScan(isOpen ? null : scan.id)}
                                                         className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default"
                                                     >
                                                         {hasVulnerabilities ? (
@@ -600,12 +559,14 @@ export default function SupplyChainIndex({
                                                                     <p className="text-xs text-muted-foreground">
                                                                         {scan.sbom_diff.added.length > 0 && (
                                                                             <span className="text-emerald-500">
-                                                                                +{scan.sbom_diff.added.length} added{' '}
+                                                                                +{scan.sbom_diff.added.length}{' '}
+                                                                                added{' '}
                                                                             </span>
                                                                         )}
                                                                         {scan.sbom_diff.removed.length > 0 && (
                                                                             <span className="text-red-500">
-                                                                                -{scan.sbom_diff.removed.length} removed{' '}
+                                                                                -{scan.sbom_diff.removed.length}{' '}
+                                                                                removed{' '}
                                                                             </span>
                                                                         )}
                                                                         {scan.sbom_diff.updated.length > 0 && (
@@ -620,22 +581,32 @@ export default function SupplyChainIndex({
                                                     <div className="flex items-center gap-2">
                                                         {scan.status === 'completed' ? (
                                                             <>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.critical}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.critical}`}
+                                                                >
                                                                     {scan.critical}C
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.high}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.high}`}
+                                                                >
                                                                     {scan.high}H
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.medium}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.medium}`}
+                                                                >
                                                                     {scan.medium}M
                                                                 </span>
-                                                                <span className={`text-xs font-semibold uppercase ${severityClass.low}`}>
+                                                                <span
+                                                                    className={`text-xs font-semibold uppercase ${severityClass.low}`}
+                                                                >
                                                                     {scan.low}L
                                                                 </span>
                                                             </>
                                                         ) : (
                                                             <Badge
-                                                                variant={scan.status === 'failed' ? 'destructive' : 'outline'}
+                                                                variant={
+                                                                    scan.status === 'failed' ? 'destructive' : 'outline'
+                                                                }
                                                             >
                                                                 {scan.status}
                                                             </Badge>
@@ -652,7 +623,12 @@ export default function SupplyChainIndex({
                                                 {isOpen && hasVulnerabilities && (
                                                     <ul className="divide-y divide-border border-t border-border bg-muted/20">
                                                         {scan.vulnerabilities.map((vulnerability, index) => (
-                                                            <VulnerabilityRow key={index} vulnerability={vulnerability} base={base} teamMembers={teamMembers} />
+                                                            <VulnerabilityRow
+                                                                key={index}
+                                                                vulnerability={vulnerability}
+                                                                base={base}
+                                                                teamMembers={teamMembers}
+                                                            />
                                                         ))}
                                                     </ul>
                                                 )}
@@ -680,7 +656,9 @@ export default function SupplyChainIndex({
                                         >
                                             <span className="font-medium text-foreground">{entry.package}</span>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-muted-foreground">{entry.license || 'Unknown'}</span>
+                                                <span className="text-muted-foreground">
+                                                    {entry.license || 'Unknown'}
+                                                </span>
                                                 {entry.restrictive && (
                                                     <Badge variant="destructive">
                                                         <AlertTriangle className="mr-1 size-3" />

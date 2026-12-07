@@ -9,16 +9,24 @@ use crate::support::repository_scan_service::{self, Scanner};
 /// weekly means here.
 #[command("findings:run-scheduled-scans")]
 async fn run_scheduled_scans(console: &mut Console) -> laravel::Result<u8> {
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::auto_scan_daily.eq(true) | ConnectedRepository::auto_scan_weekly.eq(true)).get().await?;
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::auto_scan_daily.eq(true) | ConnectedRepository::auto_scan_weekly.eq(true))
+        .get()
+        .await?;
 
     let mut queued = 0;
 
     for repository in repositories {
-        if repository.auto_scan_weekly && !repository.auto_scan_daily && repository_scan_service::scanned_within_days(repository.id, 6).await? {
+        if repository.auto_scan_weekly
+            && !repository.auto_scan_daily
+            && repository_scan_service::scanned_within_days(repository.id, 6).await?
+        {
             continue;
         }
 
-        let Some(project) = Project::find(repository.project_id).await? else { continue };
+        let Some(project) = Project::find(repository.project_id).await? else {
+            continue;
+        };
 
         for scanner in Scanner::ALL {
             if repository_scan_service::queue(&project, &repository, scanner, "scheduled").await? {

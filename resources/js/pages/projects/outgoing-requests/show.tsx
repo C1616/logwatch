@@ -2,31 +2,15 @@
 import { Globe, Search, ArrowUpRight, Activity } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatMicroSeconds, formatCompactNumber } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
-export default function OutgoingRequestShow({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function OutgoingRequestShow({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const host = meta?.host || 'Unknown Host';
     const recordHref = (record: number) =>
@@ -56,9 +40,7 @@ export default function OutgoingRequestShow({
                         <Globe className="h-6 w-6 text-foreground" />
                     </div>
                     <div className="flex-1">
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            {host}
-                        </h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">{host}</h1>
                         <div className="mt-1 flex items-center gap-2">
                             <Badge
                                 variant="outline"
@@ -75,9 +57,7 @@ export default function OutgoingRequestShow({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Activity className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(records.total)} Requests
-                            </span>
+                            <span>{formatCompactNumber(records.total)} Requests</span>
                         </div>
                         <div className="relative w-64">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
@@ -96,9 +76,7 @@ export default function OutgoingRequestShow({
                                     <TableHead>Method</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>URL</TableHead>
-                                    <TableHead className="text-right">
-                                        Duration
-                                    </TableHead>
+                                    <TableHead className="text-right">Duration</TableHead>
                                     <TableHead className="w-[50px]"></TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -109,9 +87,7 @@ export default function OutgoingRequestShow({
                                         className="group border-border transition-colors hover:bg-muted/30"
                                     >
                                         <TableCell className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-                                            {new Date(
-                                                record.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(record.created_at).toLocaleString()}
                                         </TableCell>
                                         <TableCell>
                                             <Badge
@@ -125,8 +101,7 @@ export default function OutgoingRequestShow({
                                             <Badge
                                                 className={`text-[10px] font-bold ${(record.payload.status_code || record.payload.status) >= 400 ? 'bg-red-500/10 text-red-500' : 'bg-emerald-500/10 text-emerald-500'} border-none`}
                                             >
-                                                {record.payload.status_code ||
-                                                    record.payload.status}
+                                                {record.payload.status_code || record.payload.status}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
@@ -139,9 +114,7 @@ export default function OutgoingRequestShow({
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs text-foreground/90">
                                             {record.payload.duration
-                                                ? formatMicroSeconds(
-                                                      record.payload.duration,
-                                                  )
+                                                ? formatMicroSeconds(record.payload.duration)
                                                 : 'N/A'}
                                         </TableCell>
                                         <TableCell>

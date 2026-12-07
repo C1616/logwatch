@@ -6,14 +6,7 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { formatCompactNumber, formatValue } from '@/lib/utils';
@@ -24,8 +17,7 @@ export default function LogsIndex({ records }: { records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const [selectedLog, setSelectedLog] = useState<any>(null);
     const recordHref = (record: number) =>
@@ -43,12 +35,7 @@ export default function LogsIndex({ records }: { records: any }) {
     const getLevelColor = (level: string) => {
         const l = level.toLowerCase();
 
-        if (
-            l.includes('error') ||
-            l.includes('critical') ||
-            l.includes('alert') ||
-            l.includes('emergency')
-        ) {
+        if (l.includes('error') || l.includes('critical') || l.includes('alert') || l.includes('emergency')) {
             return 'text-red-500';
         }
 
@@ -94,9 +81,7 @@ export default function LogsIndex({ records }: { records: any }) {
                                         className={`group cursor-pointer border-border transition-colors hover:bg-muted/30 ${selectedLog?.id === log.id ? 'bg-muted/50' : ''}`}
                                     >
                                         <TableCell className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-                                            {new Date(
-                                                log.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(log.created_at).toLocaleString()}
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-2">
@@ -104,17 +89,13 @@ export default function LogsIndex({ records }: { records: any }) {
                                                     variant="outline"
                                                     className="border-border bg-muted py-0 text-[9px] font-bold text-muted-foreground uppercase"
                                                 >
-                                                    {log.payload
-                                                        .execution_source ||
-                                                        'REQUEST'}
+                                                    {log.payload.execution_source || 'REQUEST'}
                                                 </Badge>
                                                 <span
                                                     className="truncate font-mono text-[10px] text-muted-foreground uppercase"
                                                     title={`${log.payload.method || ''} ${log.payload.path || log.payload.command || ''}`}
                                                 >
-                                                    {log.payload.method}{' '}
-                                                    {log.payload.path ||
-                                                        log.payload.command}
+                                                    {log.payload.method} {log.payload.path || log.payload.command}
                                                 </span>
                                             </div>
                                         </TableCell>
@@ -159,8 +140,7 @@ export default function LogsIndex({ records }: { records: any }) {
                 <div className="fixed inset-y-0 right-0 z-50 flex w-[450px] animate-in flex-col border-l border-border bg-[#0f0f0f] shadow-2xl duration-300 slide-in-from-right">
                     <div className="flex items-center justify-between border-b border-border bg-muted/30 p-4">
                         <div className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-                            {new Date(selectedLog.created_at).toLocaleString()}{' '}
-                            UTC
+                            {new Date(selectedLog.created_at).toLocaleString()} UTC
                         </div>
                         <button
                             onClick={() => setSelectedLog(null)}
@@ -191,28 +171,21 @@ export default function LogsIndex({ records }: { records: any }) {
                                 className="group flex items-center justify-between rounded-lg border border-border bg-muted p-3 transition-all hover:border-border"
                             >
                                 <div className="flex items-center gap-3">
-                                    {selectedLog.payload.execution_source ===
-                                    'COMMAND' ? (
+                                    {selectedLog.payload.execution_source === 'COMMAND' ? (
                                         <Terminal className="h-4 w-4 text-muted-foreground" />
                                     ) : (
                                         <Globe className="h-4 w-4 text-muted-foreground" />
                                     )}
                                     <span className="font-mono text-xs text-foreground">
-                                        {selectedLog.payload
-                                            .execution_preview ||
+                                        {selectedLog.payload.execution_preview ||
                                             (selectedLog.payload.method
                                                 ? `${selectedLog.payload.method} ${selectedLog.payload.path}`
-                                                : selectedLog.payload
-                                                      .command) ||
+                                                : selectedLog.payload.command) ||
                                             'System'}
                                     </span>
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className="text-[9px] uppercase group-hover:bg-white/10"
-                                >
-                                    {selectedLog.payload.execution_source ||
-                                        'REQUEST'}{' '}
+                                <Badge variant="outline" className="text-[9px] uppercase group-hover:bg-white/10">
+                                    {selectedLog.payload.execution_source || 'REQUEST'}{' '}
                                     <ArrowUpRight className="ml-1 h-2 w-2" />
                                 </Badge>
                             </Link>
@@ -224,12 +197,7 @@ export default function LogsIndex({ records }: { records: any }) {
                                     Log Context
                                 </div>
                                 <div className="text-[10px] text-muted-foreground">
-                                    {formatCompactNumber(
-                                        Object.keys(
-                                            selectedLog.payload.context || {},
-                                        ).length,
-                                    )}{' '}
-                                    items
+                                    {formatCompactNumber(Object.keys(selectedLog.payload.context || {}).length)} items
                                 </div>
                             </div>
                             <div className="text-xs">
@@ -248,8 +216,7 @@ export default function LogsIndex({ records }: { records: any }) {
                                     const jsonString =
                                         typeof context === 'object'
                                             ? JSON.stringify(context, null, 4)
-                                            : formatValue(context) ||
-                                              'No context provided.';
+                                            : formatValue(context) || 'No context provided.';
 
                                     return (
                                         <SyntaxHighlighter
@@ -284,6 +251,4 @@ export default function LogsIndex({ records }: { records: any }) {
     );
 }
 
-LogsIndex.layout = (page: any) => (
-    <AppLayout children={page} breadcrumbs={[{ title: 'Logs', href: '#' }]} />
-);
+LogsIndex.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Logs', href: '#' }]} />;

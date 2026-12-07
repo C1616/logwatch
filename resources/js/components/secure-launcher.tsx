@@ -1,25 +1,9 @@
 import { router } from '@inertiajs/react';
-import {
-    ArrowUp,
-    Cloud,
-    Code2,
-    Globe,
-    Network,
-    Radar,
-    ScrollText,
-    ShieldAlert,
-} from 'lucide-react';
+import { ArrowUp, Cloud, Code2, Globe, Network, Radar, ScrollText, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
-type Category =
-    | 'web'
-    | 'code'
-    | 'cloud'
-    | 'recon'
-    | 'network'
-    | 'threat_intel'
-    | 'compliance';
+type Category = 'web' | 'code' | 'cloud' | 'recon' | 'network' | 'threat_intel' | 'compliance';
 
 type Suggestion = {
     title: string;
@@ -256,8 +240,7 @@ export function SecureLauncher({
                     </Button>
                 </div>
                 <p className="text-center text-xs text-muted-foreground">
-                    Answers are grounded in this project&apos;s real scan
-                    findings.
+                    Answers are grounded in this project&apos;s real scan findings.
                 </p>
             </form>
 
@@ -287,12 +270,8 @@ export function SecureLauncher({
                         onClick={() => runSuggestion(suggestion)}
                         className="rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-foreground/30"
                     >
-                        <p className="text-sm font-semibold text-foreground">
-                            {suggestion.title}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            {suggestion.prompt}
-                        </p>
+                        <p className="text-sm font-semibold text-foreground">{suggestion.title}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{suggestion.prompt}</p>
                     </button>
                 ))}
             </div>

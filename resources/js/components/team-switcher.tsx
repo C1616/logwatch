@@ -80,38 +80,22 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-                className={
-                    inHeader
-                        ? 'w-56'
-                        : 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
-                }
+                className={inHeader ? 'w-56' : 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'}
                 side={inHeader ? undefined : isMobile ? 'bottom' : 'right'}
                 align={inHeader ? 'end' : 'start'}
                 sideOffset={inHeader ? undefined : 4}
             >
-                <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Teams
-                </DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-muted-foreground">Teams</DropdownMenuLabel>
                 {teams.map((team) => (
                     <DropdownMenuItem
                         key={team.id}
                         data-test="team-switcher-item"
-                        className={
-                            inHeader
-                                ? 'cursor-pointer gap-2'
-                                : 'cursor-pointer gap-2 p-2'
-                        }
+                        className={inHeader ? 'cursor-pointer gap-2' : 'cursor-pointer gap-2 p-2'}
                         onSelect={() => switchTeam(team)}
                     >
                         {team.name}
                         {currentTeam?.id === team.id && (
-                            <Check
-                                className={
-                                    inHeader
-                                        ? 'ml-auto size-4'
-                                        : 'ml-auto h-4 w-4'
-                                }
-                            />
+                            <Check className={inHeader ? 'ml-auto size-4' : 'ml-auto h-4 w-4'} />
                         )}
                     </DropdownMenuItem>
                 ))}
@@ -119,11 +103,7 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                 <CreateTeamModal>
                     <DropdownMenuItem
                         data-test="team-switcher-new-team"
-                        className={
-                            inHeader
-                                ? 'cursor-pointer gap-2'
-                                : 'cursor-pointer gap-2 p-2'
-                        }
+                        className={inHeader ? 'cursor-pointer gap-2' : 'cursor-pointer gap-2 p-2'}
                         onSelect={(event) => event.preventDefault()}
                     >
                         <Plus className={inHeader ? 'size-4' : 'h-4 w-4'} />

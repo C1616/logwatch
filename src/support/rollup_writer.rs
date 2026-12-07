@@ -4,8 +4,9 @@ use serde_json::Value;
 
 /// Upper bounds of the latency histogram buckets, in microseconds (the unit `duration` arrives
 /// in on every record type that reports one).
-const LATENCY_BOUNDARIES: [i64; 12] =
-    [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
+const LATENCY_BOUNDARIES: [i64; 12] = [
+    1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1_000_000, 2_500_000, 5_000_000, 10_000_000,
+];
 
 /// Types whose users are tracked for distinct-user counts — a stricter, rollup-specific notion
 /// of "user" than the raw `records.user_key` column (see `support::user_key_for`): it excludes
@@ -49,7 +50,10 @@ struct Deltas {
 }
 
 fn str_field<'a>(payload: &'a Value, key: &str) -> Option<&'a str> {
-    payload.get(key).and_then(Value::as_str).filter(|value| !value.is_empty())
+    payload
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
 }
 
 fn numeric_field(payload: &Value, key: &str) -> Option<f64> {
@@ -83,7 +87,10 @@ fn latency_column(deltas: &mut Deltas, microseconds: f64) {
 
 /// A record's contribution to its bucket's counters, as `RollupWriter::deltasFor` computes it.
 fn deltas_for(record_type: &str, payload: &Value) -> Deltas {
-    let mut deltas = Deltas { count: 1, ..Default::default() };
+    let mut deltas = Deltas {
+        count: 1,
+        ..Default::default()
+    };
 
     let status = match record_type {
         "request" => numeric_field(payload, "status_code"),
@@ -114,11 +121,11 @@ fn deltas_for(record_type: &str, payload: &Value) -> Deltas {
         }
     }
 
-    if record_type == "command" {
-        if let Some(exit_code) = numeric_field(payload, "exit_code") {
-            deltas.ok_count = i64::from(exit_code == 0.0);
-            deltas.server_error_count = i64::from(exit_code != 0.0);
-        }
+    if record_type == "command"
+        && let Some(exit_code) = numeric_field(payload, "exit_code")
+    {
+        deltas.ok_count = i64::from(exit_code == 0.0);
+        deltas.server_error_count = i64::from(exit_code != 0.0);
     }
 
     if record_type == "scheduled-task" {
@@ -147,7 +154,8 @@ fn deltas_for(record_type: &str, payload: &Value) -> Deltas {
     }
 
     if record_type == "notification"
-        && (str_field(payload, "status") == Some("failed") || payload.get("failed").and_then(Value::as_bool) == Some(true))
+        && (str_field(payload, "status") == Some("failed")
+            || payload.get("failed").and_then(Value::as_bool) == Some(true))
     {
         deltas.server_error_count = 1;
     }
@@ -181,12 +189,22 @@ fn group_labels_for(record_type: &str, payload: &Value) -> (Option<String>, Opti
             Some(first(&["route_path", "path"]).unwrap_or_else(|| "/".to_string())),
         ),
         "exception" => (first(&["class"]), first(&["message"])),
-        "query" => (Some(first(&["connection"]).unwrap_or_else(|| "mysql".to_string())), first(&["sql"])),
-        "job-attempt" | "queued-job" => (Some(first(&["name", "job", "job_class"]).unwrap_or_else(|| "Unknown Job".to_string())), None),
-        "command" => (Some(first(&["command", "name"]).unwrap_or_else(|| "Unknown Command".to_string())), None),
-        "scheduled-task" => {
-            (Some(first(&["command", "name"]).unwrap_or_else(|| "Unknown Task".to_string())), first(&["cron", "expression", "schedule"]))
-        }
+        "query" => (
+            Some(first(&["connection"]).unwrap_or_else(|| "mysql".to_string())),
+            first(&["sql"]),
+        ),
+        "job-attempt" | "queued-job" => (
+            Some(first(&["name", "job", "job_class"]).unwrap_or_else(|| "Unknown Job".to_string())),
+            None,
+        ),
+        "command" => (
+            Some(first(&["command", "name"]).unwrap_or_else(|| "Unknown Command".to_string())),
+            None,
+        ),
+        "scheduled-task" => (
+            Some(first(&["command", "name"]).unwrap_or_else(|| "Unknown Task".to_string())),
+            first(&["cron", "expression", "schedule"]),
+        ),
         "outgoing-request" => (first(&["host"]), None),
         "cache-event" => (first(&["key"]), first(&["store"])),
         "notification" => (first(&["class"]), first(&["channel"])),
@@ -226,14 +244,29 @@ fn tracked_user_key_for(record_type: &str, payload: &Value) -> Option<String> {
 /// Folds one ingested record into the rollup tables. Unlike the original app's batch-merging
 /// `RollupWriter::record()`, this upserts per record rather than pre-merging a whole ingest
 /// batch into one upsert per table — simpler, at the cost of more round trips on a large batch.
-pub async fn record(project_id: i64, record_type: &str, payload: &Value, fingerprint: Option<&str>, created_at: Timestamp) -> laravel::Result<()> {
+pub async fn record(
+    project_id: i64,
+    record_type: &str,
+    payload: &Value,
+    fingerprint: Option<&str>,
+    created_at: Timestamp,
+) -> laravel::Result<()> {
     let deltas = deltas_for(record_type, payload);
 
     write_rollup(project_id, record_type, created_at, deltas).await?;
 
     if let Some(fingerprint) = fingerprint {
         let (label, sublabel) = group_labels_for(record_type, payload);
-        write_group_rollup(project_id, record_type, created_at, fingerprint, &label, &sublabel, deltas).await?;
+        write_group_rollup(
+            project_id,
+            record_type,
+            created_at,
+            fingerprint,
+            &label,
+            &sublabel,
+            deltas,
+        )
+        .await?;
     }
 
     if let Some(ip) = str_field(payload, "ip") {
@@ -245,10 +278,10 @@ pub async fn record(project_id: i64, record_type: &str, payload: &Value, fingerp
         let error_count = deltas.client_error_count + deltas.server_error_count;
         write_user_bucket(project_id, record_type, created_at, &user_key, error_count).await?;
 
-        if let Some(fingerprint) = fingerprint {
-            if GROUP_USER_TYPES.contains(&record_type) {
-                write_group_user_bucket(project_id, record_type, created_at, fingerprint, &user_key).await?;
-            }
+        if let Some(fingerprint) = fingerprint
+            && GROUP_USER_TYPES.contains(&record_type)
+        {
+            write_group_user_bucket(project_id, record_type, created_at, fingerprint, &user_key).await?;
         }
     }
 

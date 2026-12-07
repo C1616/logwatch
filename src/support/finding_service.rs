@@ -10,7 +10,10 @@ use crate::support::notification_service::{self, NotifyInput};
 pub async fn team_members_json(team: &Team) -> laravel::Result<Vec<Value>> {
     let members = team.members().joined().get().await?;
 
-    Ok(members.into_iter().map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email })).collect())
+    Ok(members
+        .into_iter()
+        .map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email }))
+        .collect())
 }
 
 /// Every finding for a project's repositories from one scanner source, newest-activity first,
@@ -18,11 +21,20 @@ pub async fn team_members_json(team: &Team) -> laravel::Result<Vec<Value>> {
 /// behind Code Scans' and Supply Chain Scans' findings lists. Includes every status; the
 /// frontend's status filter decides what to show by default.
 pub async fn for_project(project_id: i64, source: &str) -> laravel::Result<Vec<Value>> {
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project_id)).get().await?;
-    let repositories_by_id: HashMap<i64, &ConnectedRepository> = repositories.iter().map(|repository| (repository.id, repository)).collect();
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project_id))
+        .get()
+        .await?;
+    let repositories_by_id: HashMap<i64, &ConnectedRepository> = repositories
+        .iter()
+        .map(|repository| (repository.id, repository))
+        .collect();
 
-    let findings =
-        Finding::query().filter(Finding::project_id.eq(project_id) & Finding::source.eq(source)).order_by(Finding::last_seen_at.desc()).get().await?;
+    let findings = Finding::query()
+        .filter(Finding::project_id.eq(project_id) & Finding::source.eq(source))
+        .order_by(Finding::last_seen_at.desc())
+        .get()
+        .await?;
 
     let assignee_ids: Vec<i64> = findings.iter().filter_map(|finding| finding.assigned_to).collect();
     let assignees = users_by_id(&assignee_ids).await?;
@@ -31,7 +43,9 @@ pub async fn for_project(project_id: i64, source: &str) -> laravel::Result<Vec<V
         .iter()
         .map(|finding| {
             let repository = repositories_by_id.get(&finding.connected_repository_id);
-            let repository_name = repository.map(|repository| repository.full_name.clone()).unwrap_or_default();
+            let repository_name = repository
+                .map(|repository| repository.full_name.clone())
+                .unwrap_or_default();
             let production_facing = repository.is_some_and(|repository| repository.production_facing);
 
             json!({
@@ -135,7 +149,10 @@ async fn users_by_id(ids: &[i64]) -> laravel::Result<HashMap<i64, Value>> {
 
     let users = User::query().filter(User::id.is_in(ids.to_vec())).get().await?;
 
-    Ok(users.into_iter().map(|user| (user.id, json!({ "id": user.id, "name": user.name }))).collect())
+    Ok(users
+        .into_iter()
+        .map(|user| (user.id, json!({ "id": user.id, "name": user.name })))
+        .collect())
 }
 
 pub struct FindingUpdate {
@@ -147,7 +164,11 @@ pub struct FindingUpdate {
 
 /// Applies a status/assignment/acceptance change and logs an activity entry for each one that
 /// actually changed — mirroring `issue_service::update_issue`.
-pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_user_id: Option<i64>) -> laravel::Result<()> {
+pub async fn update_finding(
+    mut finding: Finding,
+    update: FindingUpdate,
+    actor_user_id: Option<i64>,
+) -> laravel::Result<()> {
     let old_status = finding.status.clone();
     let old_assigned_to = finding.assigned_to;
 
@@ -162,12 +183,19 @@ pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_u
     }
 
     if let Some(reason) = update.resolution_reason.clone() {
-        update!(finding { resolution_reason: Some(reason) }).await?;
+        update!(finding {
+            resolution_reason: Some(reason)
+        })
+        .await?;
     }
 
     if let Some(accepted_until) = update.accepted_until {
         // A new (or cleared) review date means any past expiry reminder no longer applies.
-        update!(finding { accepted_until, reminder_sent_at: None::<Timestamp> }).await?;
+        update!(finding {
+            accepted_until,
+            reminder_sent_at: None::<Timestamp>
+        })
+        .await?;
     }
 
     if let Some(assigned_to) = update.assigned_to {
@@ -177,24 +205,44 @@ pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_u
     if let Some(status) = &update.status
         && *status != old_status
     {
-        log_activity(finding.id, actor_user_id, "status_change", format!("changed status from {old_status} to {status}")).await?;
+        log_activity(
+            finding.id,
+            actor_user_id,
+            "status_change",
+            format!("changed status from {old_status} to {status}"),
+        )
+        .await?;
     }
 
     if let Some(assigned_to) = update.assigned_to
         && assigned_to != old_assigned_to
     {
         let assignee_name = match assigned_to {
-            Some(id) => User::find(id).await?.map(|user| user.name).unwrap_or_else(|| "Unknown User".to_string()),
+            Some(id) => User::find(id)
+                .await?
+                .map(|user| user.name)
+                .unwrap_or_else(|| "Unknown User".to_string()),
             None => "Unassigned".to_string(),
         };
 
-        log_activity(finding.id, actor_user_id, "assignment", format!("assigned this finding to {assignee_name}")).await?;
+        log_activity(
+            finding.id,
+            actor_user_id,
+            "assignment",
+            format!("assigned this finding to {assignee_name}"),
+        )
+        .await?;
 
         if let Some(assignee_id) = assigned_to
             && let Some(project) = Project::find(finding.project_id).await?
             && let Some(team) = Team::find(project.team_id).await?
         {
-            let url = format!("{}/{}/{}/code-scans", laravel::config().app.url, team.slug, project.slug);
+            let url = format!(
+                "{}/{}/{}/code-scans",
+                laravel::config().app.url,
+                team.slug,
+                project.slug
+            );
 
             let _ = notification_service::notify_user(
                 assignee_id,
@@ -203,7 +251,12 @@ pub async fn update_finding(mut finding: Finding, update: FindingUpdate, actor_u
                     kind: "finding_assigned",
                     severity: Some(finding.severity.as_str()),
                     title: format!("You were assigned a {} finding", finding.severity.to_uppercase()),
-                    body: format!("{} was assigned to you.\n\nFile: {}\n\n{}", finding.title, finding.file.as_deref().unwrap_or("—"), finding.detail),
+                    body: format!(
+                        "{} was assigned to you.\n\nFile: {}\n\n{}",
+                        finding.title,
+                        finding.file.as_deref().unwrap_or("—"),
+                        finding.detail
+                    ),
                     url: Some(url),
                     related_type: Some("finding_assignment"),
                     related_id: Some(finding.id),
@@ -220,8 +273,19 @@ pub async fn add_comment(finding_id: i64, actor_user_id: Option<i64>, content: S
     log_activity(finding_id, actor_user_id, "comment", content).await
 }
 
-async fn log_activity(finding_id: i64, user_id: Option<i64>, activity_type: &str, content: String) -> laravel::Result<()> {
-    create!(FindingActivity { finding_id, user_id, r#type: activity_type.to_string(), content }).await?;
+async fn log_activity(
+    finding_id: i64,
+    user_id: Option<i64>,
+    activity_type: &str,
+    content: String,
+) -> laravel::Result<()> {
+    create!(FindingActivity {
+        finding_id,
+        user_id,
+        r#type: activity_type.to_string(),
+        content
+    })
+    .await?;
 
     Ok(())
 }

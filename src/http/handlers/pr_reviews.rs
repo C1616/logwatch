@@ -14,8 +14,10 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         .get()
         .await?;
 
-    let repositories_by_id: HashMap<i64, ConnectedRepository> =
-        repositories.into_iter().map(|repository| (repository.id, repository)).collect();
+    let repositories_by_id: HashMap<i64, ConnectedRepository> = repositories
+        .into_iter()
+        .map(|repository| (repository.id, repository))
+        .collect();
 
     let reviews = PrReview::query()
         .filter(PrReview::project_id.eq(project.id))
@@ -70,7 +72,10 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         webhook_secret: Option<String>,
     }
     let github_settings: GithubSettings = crate::support::get_setting("integrations.github").await?;
-    let github_webhook_configured = github_settings.webhook_secret.as_ref().is_some_and(|secret| !secret.is_empty());
+    let github_webhook_configured = github_settings
+        .webhook_secret
+        .as_ref()
+        .is_some_and(|secret| !secret.is_empty());
 
     let app_url = laravel::config().app.url.clone();
 

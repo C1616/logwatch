@@ -11,11 +11,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-export function Breadcrumbs({
-    breadcrumbs = [],
-}: {
-    breadcrumbs?: BreadcrumbItemType[];
-}) {
+export function Breadcrumbs({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
     return (
         <>
             {breadcrumbs.length > 0 && (
@@ -36,9 +32,7 @@ export function Breadcrumbs({
                                                 asChild
                                                 className="text-sm font-bold tracking-wide text-foreground/40 transition-all hover:text-foreground md:text-base"
                                             >
-                                                <Link href={item.href}>
-                                                    {item.title}
-                                                </Link>
+                                                <Link href={item.href}>{item.title}</Link>
                                             </BreadcrumbLink>
                                         )}
                                     </BreadcrumbItem>

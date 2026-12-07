@@ -25,9 +25,15 @@ struct GithubSettings {
 pub async fn github(request: Request) -> laravel::Result<Json<Value>> {
     let settings: GithubSettings = get_setting("integrations.github").await?;
 
-    let Some(secret) = settings.webhook_secret.filter(|value| !value.is_empty()).and_then(|value| {
-        laravel::crypt::decrypt_string(&value).ok().filter(|decrypted| !decrypted.is_empty())
-    }) else {
+    let Some(secret) = settings
+        .webhook_secret
+        .filter(|value| !value.is_empty())
+        .and_then(|value| {
+            laravel::crypt::decrypt_string(&value)
+                .ok()
+                .filter(|decrypted| !decrypted.is_empty())
+        })
+    else {
         return Err(laravel::abort_with(503, "Webhook secret is not configured."));
     };
 
@@ -64,12 +70,26 @@ pub async fn github(request: Request) -> laravel::Result<Json<Value>> {
     }
 
     let pr_number = payload.get("number").and_then(Value::as_i64).unwrap_or_default() as i32;
-    let head_sha = pull_request.get("head").and_then(|head| head.get("sha")).and_then(Value::as_str).unwrap_or("");
-    let title = pull_request.get("title").and_then(Value::as_str).unwrap_or("Untitled pull request").to_string();
-    let author =
-        pull_request.get("user").and_then(|user| user.get("login")).and_then(Value::as_str).map(str::to_string);
+    let head_sha = pull_request
+        .get("head")
+        .and_then(|head| head.get("sha"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let title = pull_request
+        .get("title")
+        .and_then(Value::as_str)
+        .unwrap_or("Untitled pull request")
+        .to_string();
+    let author = pull_request
+        .get("user")
+        .and_then(|user| user.get("login"))
+        .and_then(Value::as_str)
+        .map(str::to_string);
     let html_url = pull_request.get("html_url").and_then(Value::as_str).map(str::to_string);
-    let repository_id = payload.get("repository").and_then(|repo| repo.get("id")).map(|id| id.to_string());
+    let repository_id = payload
+        .get("repository")
+        .and_then(|repo| repo.get("id"))
+        .map(|id| id.to_string());
 
     let Some(repository_id) = repository_id else {
         return Ok(Json(json!({ "message": "Ignored." })));
@@ -134,7 +154,10 @@ async fn handle_push(payload: &Value) -> laravel::Result<Json<Value>> {
     }
 
     let repository_payload = payload.get("repository").cloned().unwrap_or(Value::Null);
-    let default_branch = repository_payload.get("default_branch").and_then(Value::as_str).unwrap_or("main");
+    let default_branch = repository_payload
+        .get("default_branch")
+        .and_then(Value::as_str)
+        .unwrap_or("main");
     let pushed_ref = payload.get("ref").and_then(Value::as_str).unwrap_or_default();
 
     if pushed_ref != format!("refs/heads/{default_branch}") {

@@ -14,9 +14,15 @@ pub struct NotifyFinding {
 #[job(name = "findings.notify")]
 impl NotifyFinding {
     async fn handle(self) -> laravel::Result<()> {
-        let Some(finding) = Finding::find(self.finding_id).await? else { return Ok(()) };
-        let Some(project) = Project::find(finding.project_id).await? else { return Ok(()) };
-        let Some(team) = Team::find(project.team_id).await? else { return Ok(()) };
+        let Some(finding) = Finding::find(self.finding_id).await? else {
+            return Ok(());
+        };
+        let Some(project) = Project::find(finding.project_id).await? else {
+            return Ok(());
+        };
+        let Some(team) = Team::find(project.team_id).await? else {
+            return Ok(());
+        };
 
         let repository_name = ConnectedRepository::find(finding.connected_repository_id)
             .await?
@@ -24,15 +30,37 @@ impl NotifyFinding {
             .unwrap_or_else(|| "a connected repository".to_string());
 
         let (kind, verb, headline): (&'static str, &str, &str) = match self.event.as_str() {
-            "reopened" => ("finding_reopened", "reopened", "A previously fixed security finding has reappeared"),
+            "reopened" => (
+                "finding_reopened",
+                "reopened",
+                "A previously fixed security finding has reappeared",
+            ),
             "fixed" => ("finding_fixed", "fixed", "A security finding has been fixed"),
-            _ => ("finding_critical", "detected", "A new critical/high security finding was detected"),
+            _ => (
+                "finding_critical",
+                "detected",
+                "A new critical/high security finding was detected",
+            ),
         };
 
-        let url = format!("{}/{}/{}/code-scans", laravel::config().app.url, team.slug, project.slug);
+        let url = format!(
+            "{}/{}/{}/code-scans",
+            laravel::config().app.url,
+            team.slug,
+            project.slug
+        );
 
-        let title = format!("{} severity finding {verb} in {repository_name}", finding.severity.to_uppercase());
-        let body = format!("{headline} in {repository_name}.\n\nSeverity: {}\nTitle: {}\nFile: {}\n\n{}", finding.severity.to_uppercase(), finding.title, finding.file.as_deref().unwrap_or("—"), finding.detail);
+        let title = format!(
+            "{} severity finding {verb} in {repository_name}",
+            finding.severity.to_uppercase()
+        );
+        let body = format!(
+            "{headline} in {repository_name}.\n\nSeverity: {}\nTitle: {}\nFile: {}\n\n{}",
+            finding.severity.to_uppercase(),
+            finding.title,
+            finding.file.as_deref().unwrap_or("—"),
+            finding.detail
+        );
 
         notification_service::notify_team(
             &project,

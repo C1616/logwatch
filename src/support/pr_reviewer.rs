@@ -66,7 +66,8 @@ pub async fn review(
             .await
             .unwrap_or(None);
 
-    let full_diff = github_app_client::pull_request_diff(installation_id, &repository.full_name, pr_number as i64).await?;
+    let full_diff =
+        github_app_client::pull_request_diff(installation_id, &repository.full_name, pr_number as i64).await?;
 
     let diff = truncate_bytes(&full_diff, MAX_DIFF_BYTES);
     let mut findings = repo_scanner::analyze_diff(diff);
@@ -87,7 +88,11 @@ pub async fn review(
 
     let introduced_count = findings.iter().filter(|finding| finding.introduced).count() + tool_findings.len();
     let risk_level = worst_severity(
-        findings.iter().filter(|finding| finding.introduced).map(|finding| finding.severity).chain(tool_findings.iter().map(|finding| finding.severity.as_str())),
+        findings
+            .iter()
+            .filter(|finding| finding.introduced)
+            .map(|finding| finding.severity)
+            .chain(tool_findings.iter().map(|finding| finding.severity.as_str())),
     );
 
     let summary = if introduced_count > 0 {
@@ -95,11 +100,21 @@ pub async fn review(
     } else if findings.is_empty() {
         "No security issues were found in the changes.".to_string()
     } else {
-        format!("No issues in the changed lines themselves, but {} nearby existing issue(s) may be worth a look.", findings.len())
+        format!(
+            "No issues in the changed lines themselves, but {} nearby existing issue(s) may be worth a look.",
+            findings.len()
+        )
     };
 
     let body = comment_body(&summary, &findings, &tool_findings);
-    let comment_id = post_or_update_comment(installation_id, &repository.full_name, pr_number as i64, &body, previous_comment_id).await?;
+    let comment_id = post_or_update_comment(
+        installation_id,
+        &repository.full_name,
+        pr_number as i64,
+        &body,
+        previous_comment_id,
+    )
+    .await?;
 
     let check_conclusion = if let Some(check_run_id) = check_run_id {
         let conclusion = check_conclusion(repository, &risk_level, introduced_count);
@@ -140,7 +155,12 @@ pub async fn review(
 /// vulnerability without "adding a line" in the usual sense, so it isn't file-diff-filtered).
 /// Any failure (clone failed, a tool isn't installed, timed out) is logged and treated as "no
 /// additional findings" — the native diff scanner's result always stands on its own regardless.
-async fn run_tools(installation_id: &str, full_name: &str, head_sha: &str, touched: &HashSet<String>) -> Vec<RawFinding> {
+async fn run_tools(
+    installation_id: &str,
+    full_name: &str,
+    head_sha: &str,
+    touched: &HashSet<String>,
+) -> Vec<RawFinding> {
     let dir = match scanner_tools::clone_repository_at(installation_id, full_name, head_sha).await {
         Ok(dir) => dir,
         Err(error) => {
@@ -161,7 +181,10 @@ async fn run_tools(installation_id: &str, full_name: &str, head_sha: &str, touch
         Err(error) => tracing::warn!("pr review: gitleaks failed for {full_name}@{head_sha}: {error}"),
     }
 
-    if touched.iter().any(|file| LOCKFILE_NAMES.contains(&file.rsplit('/').next().unwrap_or(file))) {
+    if touched
+        .iter()
+        .any(|file| LOCKFILE_NAMES.contains(&file.rsplit('/').next().unwrap_or(file)))
+    {
         match scanner_tools::run_osv_scanner(&dir).await {
             Ok(found) => findings.extend(found),
             Err(error) => tracing::warn!("pr review: osv-scanner failed for {full_name}@{head_sha}: {error}"),
@@ -215,9 +238,15 @@ async fn baseline_pairs(connected_repository_id: i64) -> HashSet<(String, String
         .flatten();
 
     let Some(scan) = scan else { return HashSet::new() };
-    let Some(findings_json) = scan.findings else { return HashSet::new() };
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(&findings_json) else { return HashSet::new() };
-    let Some(array) = value.as_array() else { return HashSet::new() };
+    let Some(findings_json) = scan.findings else {
+        return HashSet::new();
+    };
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(&findings_json) else {
+        return HashSet::new();
+    };
+    let Some(array) = value.as_array() else {
+        return HashSet::new();
+    };
 
     array
         .iter()
@@ -267,8 +296,11 @@ fn check_annotations(findings: &[StoredFinding]) -> Vec<CheckAnnotation> {
                 }
             };
 
-            let title =
-                if finding.introduced { finding.title.to_string() } else { format!("{} (existing code nearby)", finding.title) };
+            let title = if finding.introduced {
+                finding.title.to_string()
+            } else {
+                format!("{} (existing code nearby)", finding.title)
+            };
 
             Some(CheckAnnotation {
                 path: file,
@@ -349,11 +381,17 @@ fn comment_body(summary: &str, findings: &[StoredFinding], tool_findings: &[RawF
 
             let scope = if finding.introduced { "Added" } else { "Nearby" };
 
-            body.push_str(&format!("| {} | {} | {location} | {scope} |\n", finding.severity, finding.title));
+            body.push_str(&format!(
+                "| {} | {} | {location} | {scope} |\n",
+                finding.severity, finding.title
+            ));
         }
 
         if findings.len() > MAX_COMMENT_ROWS {
-            body.push_str(&format!("\n…and {} more in the Logwatch dashboard.\n", findings.len() - MAX_COMMENT_ROWS));
+            body.push_str(&format!(
+                "\n…and {} more in the Logwatch dashboard.\n",
+                findings.len() - MAX_COMMENT_ROWS
+            ));
         }
     }
 
@@ -372,7 +410,10 @@ fn comment_body(summary: &str, findings: &[StoredFinding], tool_findings: &[RawF
         }
 
         if tool_findings.len() > MAX_COMMENT_ROWS {
-            body.push_str(&format!("\n…and {} more in the Logwatch dashboard.\n", tool_findings.len() - MAX_COMMENT_ROWS));
+            body.push_str(&format!(
+                "\n…and {} more in the Logwatch dashboard.\n",
+                tool_findings.len() - MAX_COMMENT_ROWS
+            ));
         }
     }
 

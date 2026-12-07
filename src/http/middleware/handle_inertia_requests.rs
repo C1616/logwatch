@@ -51,9 +51,11 @@ impl inertia::Middleware for HandleInertiaRequests {
         let is_instance_operator = user.as_ref().is_some_and(User::is_instance_operator);
 
         let unread_notifications_count = match &user {
-            Some(user) => {
-                Notification::query().filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null()).count().await.unwrap_or(0)
-            }
+            Some(user) => Notification::query()
+                .filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null())
+                .count()
+                .await
+                .unwrap_or(0),
             None => 0,
         };
 

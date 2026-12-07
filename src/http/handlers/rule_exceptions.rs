@@ -28,18 +28,30 @@ pub async fn store(
         .await?;
 
     if !exists {
-        create!(RuleException { repository: &repository, rule: form.rule, reason: form.reason, created_by: Some(user.id) })
-            .await?;
+        create!(RuleException {
+            repository: &repository,
+            rule: form.rule,
+            reason: form.reason,
+            created_by: Some(user.id)
+        })
+        .await?;
     }
 
     Ok(Redirect::back())
 }
 
-pub async fn destroy(project: Project, repository: ConnectedRepository, rule_exception: RuleException) -> laravel::Result<Redirect> {
+pub async fn destroy(
+    project: Project,
+    repository: ConnectedRepository,
+    rule_exception: RuleException,
+) -> laravel::Result<Redirect> {
     laravel::abort_unless(repository.project_id == project.id, 404)?;
     laravel::abort_unless(rule_exception.connected_repository_id == repository.id, 404)?;
 
-    RuleException::query().filter(RuleException::id.eq(rule_exception.id)).delete().await?;
+    RuleException::query()
+        .filter(RuleException::id.eq(rule_exception.id))
+        .delete()
+        .await?;
 
     Ok(Redirect::back())
 }

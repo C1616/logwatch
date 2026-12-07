@@ -2,31 +2,15 @@
 import { Terminal, Search, ArrowUpRight, Activity } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatMicroSeconds, formatCompactNumber } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
-export default function CommandShow({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function CommandShow({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const commandName = meta?.command || 'Unknown Command';
     const recordHref = (record: number) =>
@@ -53,13 +37,9 @@ export default function CommandShow({
                         <Terminal className="h-6 w-6 text-foreground" />
                     </div>
                     <div className="flex-1">
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            {commandName}
-                        </h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">{commandName}</h1>
                         <div className="mt-1 flex items-center gap-3">
-                            <span className="font-mono text-[10px] text-muted-foreground">
-                                HASH: {hash}
-                            </span>
+                            <span className="font-mono text-[10px] text-muted-foreground">HASH: {hash}</span>
                         </div>
                     </div>
                 </div>
@@ -69,9 +49,7 @@ export default function CommandShow({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Activity className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(records.total)} Executions
-                            </span>
+                            <span>{formatCompactNumber(records.total)} Executions</span>
                         </div>
                         <div className="relative w-64">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
@@ -88,12 +66,8 @@ export default function CommandShow({
                                 <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
                                     <TableHead>Date</TableHead>
                                     <TableHead>Arguments</TableHead>
-                                    <TableHead className="text-center">
-                                        Exit Code
-                                    </TableHead>
-                                    <TableHead className="text-right">
-                                        Duration
-                                    </TableHead>
+                                    <TableHead className="text-center">Exit Code</TableHead>
+                                    <TableHead className="text-right">Duration</TableHead>
                                     <TableHead className="w-[50px]"></TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -104,20 +78,14 @@ export default function CommandShow({
                                         className="group border-border transition-colors hover:bg-muted/30"
                                     >
                                         <TableCell className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-                                            {new Date(
-                                                record.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(record.created_at).toLocaleString()}
                                         </TableCell>
                                         <TableCell>
                                             <span className="max-w-md truncate font-mono text-xs text-foreground/90">
                                                 {record.payload.arguments ||
-                                                    (record.payload.command?.includes(
-                                                        ' ',
-                                                    )
+                                                    (record.payload.command?.includes(' ')
                                                         ? record.payload.command.substring(
-                                                              record.payload.command.indexOf(
-                                                                  ' ',
-                                                              ) + 1,
+                                                              record.payload.command.indexOf(' ') + 1,
                                                           )
                                                         : 'NONE')}
                                             </span>
@@ -127,16 +95,11 @@ export default function CommandShow({
                                                 className={`text-[10px] font-bold ${record.payload.exit_code != 0 && record.payload.exit_code !== undefined ? 'bg-red-500/10 text-red-500' : 'bg-emerald-500/10 text-emerald-500'} border-none`}
                                             >
                                                 {record.payload.exit_code ??
-                                                    (record.payload.status ===
-                                                    'started'
-                                                        ? 'RUNNING'
-                                                        : 0)}
+                                                    (record.payload.status === 'started' ? 'RUNNING' : 0)}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                            {formatMicroSeconds(
-                                                record.payload.duration,
-                                            )}
+                                            {formatMicroSeconds(record.payload.duration)}
                                         </TableCell>
                                         <TableCell>
                                             <Link href={recordHref(record.id)}>

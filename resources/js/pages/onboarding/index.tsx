@@ -67,13 +67,10 @@ export default function OnboardingIndex() {
                             <CardContent className="space-y-5 p-6">
                                 <div className="flex items-center gap-2">
                                     <InfinityIcon className="size-4 text-primary" />
-                                    <h2 className="text-lg font-semibold text-foreground">
-                                        Platform
-                                    </h2>
+                                    <h2 className="text-lg font-semibold text-foreground">Platform</h2>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Continuous security built into your
-                                    workflow.
+                                    Continuous security built into your workflow.
                                 </p>
                                 <ul className="space-y-2.5 text-xs text-muted-foreground">
                                     <li className="flex items-center gap-2">
@@ -98,9 +95,7 @@ export default function OnboardingIndex() {
                                     disabled={savingPlan}
                                     onClick={() => choosePlan('platform')}
                                 >
-                                    {savingPlan && (
-                                        <Loader2 className="size-3.5 animate-spin" />
-                                    )}
+                                    {savingPlan && <Loader2 className="size-3.5 animate-spin" />}
                                     Start Free
                                 </Button>
                             </CardContent>
@@ -110,9 +105,7 @@ export default function OnboardingIndex() {
                             <CardContent className="space-y-5 p-6">
                                 <div className="flex items-center gap-2">
                                     <Search className="size-4 text-primary" />
-                                    <h2 className="text-lg font-semibold text-foreground">
-                                        One-time Pentest
-                                    </h2>
+                                    <h2 className="text-lg font-semibold text-foreground">One-time Pentest</h2>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     A self-serve pentest of your app or API.
@@ -141,9 +134,7 @@ export default function OnboardingIndex() {
                                     disabled={savingPlan}
                                     onClick={() => choosePlan('one_time')}
                                 >
-                                    {savingPlan && (
-                                        <Loader2 className="size-3.5 animate-spin" />
-                                    )}
+                                    {savingPlan && <Loader2 className="size-3.5 animate-spin" />}
                                     Start a Pentest
                                 </Button>
                             </CardContent>
@@ -159,8 +150,7 @@ export default function OnboardingIndex() {
                             Connect your repositories
                         </h1>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            Connect your code provider to run security tests
-                            on your repositories.
+                            Connect your code provider to run security tests on your repositories.
                         </p>
                     </div>
 
@@ -168,18 +158,10 @@ export default function OnboardingIndex() {
                         <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                             <div className="flex items-center gap-2">
                                 <Github className="size-4 text-foreground" />
-                                <span className="text-sm font-medium text-foreground">
-                                    GitHub
-                                </span>
+                                <span className="text-sm font-medium text-foreground">GitHub</span>
                             </div>
                             {githubAppConfigured ? (
-                                <Button
-                                    size="sm"
-                                    onClick={() =>
-                                        (window.location.href =
-                                            '/onboarding/github/connect')
-                                    }
-                                >
+                                <Button size="sm" onClick={() => (window.location.href = '/onboarding/github/connect')}>
                                     Connect
                                 </Button>
                             ) : (
@@ -197,26 +179,16 @@ export default function OnboardingIndex() {
                         <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                             <div className="flex items-center gap-2">
                                 <Gitlab className="size-4 text-foreground" />
-                                <span className="text-sm font-medium text-foreground">
-                                    GitLab
-                                </span>
+                                <span className="text-sm font-medium text-foreground">GitLab</span>
                             </div>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                disabled
-                                title="Coming soon"
-                            >
+                            <Button size="sm" variant="outline" disabled title="Coming soon">
                                 Coming soon
                             </Button>
                         </div>
                     </div>
 
                     <div className="space-y-3">
-                        <Button
-                            className="w-full"
-                            onClick={() => setStep('trial')}
-                        >
+                        <Button className="w-full" onClick={() => setStep('trial')}>
                             Continue
                         </Button>
                         <button
@@ -233,12 +205,9 @@ export default function OnboardingIndex() {
             {step === 'trial' && (
                 <div className="w-full max-w-md space-y-8 text-center">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Start your free trial
-                        </h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Start your free trial</h1>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            Get full access to every platform feature with a
-                            7-day free trial.
+                            Get full access to every platform feature with a 7-day free trial.
                         </p>
                     </div>
 
@@ -252,10 +221,7 @@ export default function OnboardingIndex() {
                                 { icon: Calendar, label: 'Scheduled pentesting' },
                                 { icon: Sparkles, label: 'AI-assisted remediation' },
                             ].map(({ icon: Icon, label }) => (
-                                <div
-                                    key={label}
-                                    className="flex items-center gap-2.5 text-sm text-foreground"
-                                >
+                                <div key={label} className="flex items-center gap-2.5 text-sm text-foreground">
                                     <Icon className="size-4 text-muted-foreground" />
                                     {label}
                                 </div>
@@ -263,14 +229,8 @@ export default function OnboardingIndex() {
                         </CardContent>
                     </Card>
 
-                    <Button
-                        className="w-full gap-2"
-                        disabled={completing}
-                        onClick={finishOnboarding}
-                    >
-                        {completing && (
-                            <Loader2 className="size-3.5 animate-spin" />
-                        )}
+                    <Button className="w-full gap-2" disabled={completing} onClick={finishOnboarding}>
+                        {completing && <Loader2 className="size-3.5 animate-spin" />}
                         Start Free Trial
                     </Button>
                 </div>

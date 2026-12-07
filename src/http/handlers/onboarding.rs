@@ -21,8 +21,12 @@ async fn github_app_slug() -> laravel::Result<String> {
 }
 
 async fn current_team_first_project(user: &User) -> laravel::Result<Option<(Team, Project)>> {
-    let Some(team_id) = user.current_team_id else { return Ok(None) };
-    let Some(team) = Team::find(team_id).await? else { return Ok(None) };
+    let Some(team_id) = user.current_team_id else {
+        return Ok(None);
+    };
+    let Some(team) = Team::find(team_id).await? else {
+        return Ok(None);
+    };
     let project = team.projects().first().await?;
 
     Ok(project.map(|project| (team, project)))
@@ -58,14 +62,20 @@ pub async fn store_plan(
         let mut settings = project.settings_value();
         settings["onboarding_plan"] = json!(form.plan);
 
-        update!(project { settings: Some(settings.to_string()) }).await?;
+        update!(project {
+            settings: Some(settings.to_string())
+        })
+        .await?;
     }
 
     Ok(Redirect::back())
 }
 
 pub async fn complete(Authenticated(mut user): Authenticated<User>) -> laravel::Result<Redirect> {
-    update!(user { onboarded_at: laravel::now() }).await?;
+    update!(user {
+        onboarded_at: laravel::now()
+    })
+    .await?;
 
     match current_team_first_project(&user).await? {
         Some((team, _)) => Ok(Redirect::to(format!("/{}/dashboard", team.slug))),
@@ -87,9 +97,14 @@ pub async fn connect_github(Authenticated(user): Authenticated<User>) -> laravel
     }
 
     let project_id = current_team_first_project(&user).await?.map(|(_, project)| project.id);
-    let state = laravel::crypt::encrypt(GithubInstallState { project_id, user_id: user.id })?;
+    let state = laravel::crypt::encrypt(GithubInstallState {
+        project_id,
+        user_id: user.id,
+    })?;
 
-    Ok(Redirect::to(format!("https://github.com/apps/{slug}/installations/new?state={state}")))
+    Ok(Redirect::to(format!(
+        "https://github.com/apps/{slug}/installations/new?state={state}"
+    )))
 }
 
 #[laravel::query]
@@ -99,20 +114,21 @@ pub struct GithubCallbackQuery {
 }
 
 pub async fn github_callback(Query(query): Query<GithubCallbackQuery>) -> laravel::Result<Redirect> {
-    if let (Some(installation_id), Some(state)) = (query.installation_id, query.state) {
-        if let Ok(state) = laravel::crypt::decrypt::<GithubInstallState>(&state) {
-            if let Some(project_id) = state.project_id {
-                if let Some(mut project) = Project::find(project_id).await? {
-                    let mut settings = project.settings_value();
-                    if !settings.get("github").is_some_and(|value| value.is_object()) {
-                        settings["github"] = json!({});
-                    }
-                    settings["github"]["installation_id"] = json!(installation_id);
-
-                    update!(project { settings: Some(settings.to_string()) }).await?;
-                }
-            }
+    if let (Some(installation_id), Some(state)) = (query.installation_id, query.state)
+        && let Ok(state) = laravel::crypt::decrypt::<GithubInstallState>(&state)
+        && let Some(project_id) = state.project_id
+        && let Some(mut project) = Project::find(project_id).await?
+    {
+        let mut settings = project.settings_value();
+        if !settings.get("github").is_some_and(|value| value.is_object()) {
+            settings["github"] = json!({});
         }
+        settings["github"]["installation_id"] = json!(installation_id);
+
+        update!(project {
+            settings: Some(settings.to_string())
+        })
+        .await?;
     }
 
     Ok(Redirect::to("/onboarding"))

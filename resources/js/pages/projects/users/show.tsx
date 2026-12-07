@@ -3,20 +3,9 @@ import { User, Search, ArrowUpRight, Activity } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
-import {
-    formatMicroSeconds,
-    formatCompactNumber,
-    formatValue,
-} from '@/lib/utils';
+import { formatMicroSeconds, formatCompactNumber, formatValue } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
 export default function UserShow({
@@ -36,8 +25,7 @@ export default function UserShow({
 }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
     const displayName = user_name || user_identifier || 'Unknown User';
     const recordHref = (record: number) =>
         showRecord.url(
@@ -63,16 +51,12 @@ export default function UserShow({
                         <User className="h-8 w-8 text-emerald-500" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            {displayName}
-                        </h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">{displayName}</h1>
                         <p className="mt-1 font-mono text-xs text-muted-foreground">
                             {user_email || (user_id && `ID: ${user_id}`)}
                         </p>
                         {user_email && user_id && (
-                            <p className="mt-1 font-mono text-[10px] text-muted-foreground/70">
-                                ID: {user_id}
-                            </p>
+                            <p className="mt-1 font-mono text-[10px] text-muted-foreground/70">ID: {user_id}</p>
                         )}
                     </div>
                 </div>
@@ -90,11 +74,7 @@ export default function UserShow({
                                         Last Seen
                                     </span>
                                     <span className="font-mono text-xs text-foreground">
-                                        {stats.last_seen
-                                            ? new Date(
-                                                  stats.last_seen,
-                                              ).toLocaleString()
-                                            : 'N/A'}
+                                        {stats.last_seen ? new Date(stats.last_seen).toLocaleString() : 'N/A'}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between">
@@ -102,11 +82,7 @@ export default function UserShow({
                                         First Seen
                                     </span>
                                     <span className="font-mono text-xs text-foreground">
-                                        {stats.first_seen
-                                            ? new Date(
-                                                  stats.first_seen,
-                                              ).toLocaleString()
-                                            : 'N/A'}
+                                        {stats.first_seen ? new Date(stats.first_seen).toLocaleString() : 'N/A'}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between">
@@ -133,9 +109,7 @@ export default function UserShow({
                             </div>
                             <div className="text-center">
                                 <div className="text-3xl font-bold text-emerald-500">
-                                    {formatCompactNumber(
-                                        stats.ok_count || stats.total,
-                                    )}
+                                    {formatCompactNumber(stats.ok_count || stats.total)}
                                 </div>
                                 <div className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                     Successful
@@ -143,9 +117,7 @@ export default function UserShow({
                             </div>
                             <div className="text-center">
                                 <div className="text-3xl font-bold text-red-500">
-                                    {formatCompactNumber(
-                                        stats.error_count || 0,
-                                    )}
+                                    {formatCompactNumber(stats.error_count || 0)}
                                 </div>
                                 <div className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                     Errors
@@ -160,10 +132,7 @@ export default function UserShow({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Activity className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(records.total)} Latest
-                                Requests
-                            </span>
+                            <span>{formatCompactNumber(records.total)} Latest Requests</span>
                         </div>
                         <div className="relative w-64">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
@@ -182,9 +151,7 @@ export default function UserShow({
                                     <TableHead>Method</TableHead>
                                     <TableHead>URL</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead className="text-right">
-                                        Duration
-                                    </TableHead>
+                                    <TableHead className="text-right">Duration</TableHead>
                                     <TableHead className="w-[50px]"></TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -195,9 +162,7 @@ export default function UserShow({
                                         className="group border-border transition-colors hover:bg-muted/30"
                                     >
                                         <TableCell className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-                                            {new Date(
-                                                record.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(record.created_at).toLocaleString()}
                                         </TableCell>
                                         <TableCell>
                                             <Badge
@@ -206,31 +171,22 @@ export default function UserShow({
                                             >
                                                 {record.type === 'request'
                                                     ? record.payload.method
-                                                    : record.type.replace(
-                                                          '-',
-                                                          ' ',
-                                                      )}
+                                                    : record.type.replace('-', ' ')}
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
                                             <span
                                                 className="block max-w-xs truncate font-mono text-xs text-muted-foreground"
-                                                title={formatValue(
-                                                    record.payload.url ||
-                                                        record.payload.name,
-                                                )}
+                                                title={formatValue(record.payload.url || record.payload.name)}
                                             >
                                                 {record.type === 'request'
-                                                    ? record.payload
-                                                          .route_path ||
+                                                    ? record.payload.route_path ||
                                                       record.payload.url ||
                                                       record.payload.path
                                                     : formatValue(
                                                           record.payload.name ||
-                                                              record.payload
-                                                                  .command ||
-                                                              record.payload
-                                                                  .job ||
+                                                              record.payload.command ||
+                                                              record.payload.job ||
                                                               'No Identifier',
                                                       )}
                                             </span>
@@ -241,19 +197,15 @@ export default function UserShow({
                                             >
                                                 {record.payload.status_code ||
                                                     record.payload.status ||
-                                                    (record.payload
-                                                        .exit_code === 0
+                                                    (record.payload.exit_code === 0
                                                         ? 'SUCCESS'
-                                                        : record.payload
-                                                              .exit_code) ||
+                                                        : record.payload.exit_code) ||
                                                     'OK'}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs text-foreground/90">
                                             {record.payload.duration
-                                                ? formatMicroSeconds(
-                                                      record.payload.duration,
-                                                  )
+                                                ? formatMicroSeconds(record.payload.duration)
                                                 : 'N/A'}
                                         </TableCell>
                                         <TableCell>

@@ -57,7 +57,10 @@ pub struct SecurityDashboard {
 }
 
 fn parse_findings(json: &Option<String>) -> Vec<Value> {
-    json.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_array().cloned()).unwrap_or_default()
+    json.as_deref()
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .and_then(|value| value.as_array().cloned())
+        .unwrap_or_default()
 }
 
 /// Everything the project's security dashboard shows: a rollup of the latest scan of each kind
@@ -69,7 +72,10 @@ fn parse_findings(json: &Option<String>) -> Vec<Value> {
 pub async fn for_project(project: &Project) -> laravel::Result<SecurityDashboard> {
     let security = security_metrics::for_project(project).await?;
 
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project.id)).get().await?;
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project.id))
+        .get()
+        .await?;
 
     let mut severity_counts = SeverityCounts::default();
     let mut scans_run = 0i64;
@@ -90,16 +96,30 @@ pub async fn for_project(project: &Project) -> laravel::Result<SecurityDashboard
                 recent.push(Finding {
                     source: "Code Scan",
                     repository: repository.full_name.clone(),
-                    severity: finding.get("severity").and_then(Value::as_str).unwrap_or("low").to_string(),
-                    title: finding.get("title").and_then(Value::as_str).unwrap_or("Finding").to_string(),
-                    detail: finding.get("detail").and_then(Value::as_str).unwrap_or_default().to_string(),
+                    severity: finding
+                        .get("severity")
+                        .and_then(Value::as_str)
+                        .unwrap_or("low")
+                        .to_string(),
+                    title: finding
+                        .get("title")
+                        .and_then(Value::as_str)
+                        .unwrap_or("Finding")
+                        .to_string(),
+                    detail: finding
+                        .get("detail")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
                     occurred_at: Some(scan.created_at),
                 });
             }
         }
 
         let supply_chain_scan = SupplyChainScan::query()
-            .filter(SupplyChainScan::connected_repository_id.eq(repository.id) & SupplyChainScan::status.eq("completed"))
+            .filter(
+                SupplyChainScan::connected_repository_id.eq(repository.id) & SupplyChainScan::status.eq("completed"),
+            )
             .latest(SupplyChainScan::id)
             .first()
             .await?;
@@ -109,25 +129,41 @@ pub async fn for_project(project: &Project) -> laravel::Result<SecurityDashboard
             severity_counts.add_counts(scan.critical_count, scan.high_count, scan.medium_count, scan.low_count);
 
             for vulnerability in parse_findings(&scan.vulnerabilities) {
-                let package = vulnerability.get("package").and_then(Value::as_str).unwrap_or("a dependency");
+                let package = vulnerability
+                    .get("package")
+                    .and_then(Value::as_str)
+                    .unwrap_or("a dependency");
                 let version = vulnerability.get("version").and_then(Value::as_str).unwrap_or("");
 
                 recent.push(Finding {
                     source: "Supply Chain",
                     repository: repository.full_name.clone(),
-                    severity: vulnerability.get("severity").and_then(Value::as_str).unwrap_or("low").to_string(),
+                    severity: vulnerability
+                        .get("severity")
+                        .and_then(Value::as_str)
+                        .unwrap_or("low")
+                        .to_string(),
                     title: format!("{package} {version}"),
-                    detail: vulnerability.get("summary").and_then(Value::as_str).unwrap_or_default().to_string(),
+                    detail: vulnerability
+                        .get("summary")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
                     occurred_at: Some(scan.created_at),
                 });
             }
         }
     }
 
-    let repositories_by_id: std::collections::HashMap<i64, &ConnectedRepository> =
-        repositories.iter().map(|repository| (repository.id, repository)).collect();
+    let repositories_by_id: std::collections::HashMap<i64, &ConnectedRepository> = repositories
+        .iter()
+        .map(|repository| (repository.id, repository))
+        .collect();
 
-    let pr_reviews = PrReview::query().filter(PrReview::project_id.eq(project.id) & PrReview::status.eq("completed")).get().await?;
+    let pr_reviews = PrReview::query()
+        .filter(PrReview::project_id.eq(project.id) & PrReview::status.eq("completed"))
+        .get()
+        .await?;
 
     let prs_reviewed = pr_reviews.len() as i64;
     scans_run += prs_reviewed;
@@ -139,21 +175,33 @@ pub async fn for_project(project: &Project) -> laravel::Result<SecurityDashboard
             .unwrap_or_else(|| review.title.clone());
 
         for finding in parse_findings(&review.findings) {
-            let severity = finding.get("severity").and_then(Value::as_str).unwrap_or("low").to_string();
+            let severity = finding
+                .get("severity")
+                .and_then(Value::as_str)
+                .unwrap_or("low")
+                .to_string();
             severity_counts.add(&severity);
 
             recent.push(Finding {
                 source: "PR Review",
                 repository: repository_name.clone(),
                 severity,
-                title: finding.get("title").and_then(Value::as_str).unwrap_or("Finding").to_string(),
-                detail: finding.get("detail").and_then(Value::as_str).unwrap_or_default().to_string(),
+                title: finding
+                    .get("title")
+                    .and_then(Value::as_str)
+                    .unwrap_or("Finding")
+                    .to_string(),
+                detail: finding
+                    .get("detail")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
                 occurred_at: Some(review.created_at),
             });
         }
     }
 
-    recent.sort_by(|a, b| b.occurred_at.cmp(&a.occurred_at));
+    recent.sort_by_key(|a| std::cmp::Reverse(a.occurred_at));
     recent.truncate(MAX_RECENT_FINDINGS);
 
     Ok(SecurityDashboard {

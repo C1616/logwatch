@@ -75,9 +75,7 @@ export function ProjectSwitcher() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64" align="start">
-                <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Projects
-                </DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-muted-foreground">Projects</DropdownMenuLabel>
                 {projects.map((project: any) => (
                     <DropdownMenuItem
                         key={project.id}
@@ -85,9 +83,7 @@ export function ProjectSwitcher() {
                         className="flex cursor-pointer items-center justify-between"
                     >
                         <span>{project.name}</span>
-                        {currentProject?.id === project.id && (
-                            <Check className="h-4 w-4" />
-                        )}
+                        {currentProject?.id === project.id && <Check className="h-4 w-4" />}
                     </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
@@ -98,25 +94,14 @@ export function ProjectSwitcher() {
                             placeholder="Project name..."
                             value={newName}
                             onChange={(e) => setNewName(e.target.value)}
-                            onKeyDown={(e) =>
-                                e.key === 'Enter' && handleAddProject(e)
-                            }
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddProject(e)}
                             className="h-8 text-sm"
                         />
                         <div className="flex gap-2">
-                            <Button
-                                size="sm"
-                                className="h-7 flex-1"
-                                onClick={handleAddProject}
-                            >
+                            <Button size="sm" className="h-7 flex-1" onClick={handleAddProject}>
                                 Add
                             </Button>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 flex-1"
-                                onClick={() => setIsAdding(false)}
-                            >
+                            <Button size="sm" variant="ghost" className="h-7 flex-1" onClick={() => setIsAdding(false)}>
                                 Cancel
                             </Button>
                         </div>

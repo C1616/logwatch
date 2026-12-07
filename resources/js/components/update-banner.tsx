@@ -20,9 +20,7 @@ const DISMISSED_KEY = 'xlog:update-dismissed';
 export function UpdateBanner() {
     const { update, version } = usePage<SharedData>().props;
     const [dismissedVersion, setDismissedVersion] = useState(() =>
-        typeof window === 'undefined'
-            ? null
-            : localStorage.getItem(DISMISSED_KEY),
+        typeof window === 'undefined' ? null : localStorage.getItem(DISMISSED_KEY),
     );
     const [instructionsOpen, setInstructionsOpen] = useState(false);
     const [copied, setCopied] = useState(false);
@@ -57,21 +55,13 @@ export function UpdateBanner() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
                 <ArrowUpCircle className="size-4 shrink-0 text-primary" />
 
-                <p className="font-medium">
-                    Logwatch v{update.version} is available
-                </p>
+                <p className="font-medium">Logwatch v{update.version} is available</p>
 
-                <p className="text-muted-foreground">
-                    You are running v{version}.
-                </p>
+                <p className="text-muted-foreground">You are running v{version}.</p>
 
                 <div className="ms-auto flex items-center gap-2">
                     <Button variant="secondary" size="sm" asChild>
-                        <a
-                            href={update.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
+                        <a href={update.url} target="_blank" rel="noopener noreferrer">
                             Release notes
                         </a>
                     </Button>
@@ -80,12 +70,7 @@ export function UpdateBanner() {
                         How to update
                     </Button>
 
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Dismiss update notice"
-                        onClick={dismiss}
-                    >
+                    <Button variant="ghost" size="icon" aria-label="Dismiss update notice" onClick={dismiss}>
                         <X className="size-4" />
                     </Button>
                 </div>
@@ -96,52 +81,31 @@ export function UpdateBanner() {
                     <DialogHeader>
                         <DialogTitle>Update to v{update.version}</DialogTitle>
                         <DialogDescription>
-                            Back up your database first — the update runs
-                            migrations. Then run this on the server, from the
-                            application root:
+                            Back up your database first — the update runs migrations. Then run this on the server, from
+                            the application root:
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 font-mono text-sm">
-                        <code className="flex-1 truncate">
-                            {UPDATE_COMMAND}
-                        </code>
+                        <code className="flex-1 truncate">{UPDATE_COMMAND}</code>
 
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Copy update command"
-                            onClick={copyCommand}
-                        >
-                            {copied ? (
-                                <Check className="size-4" />
-                            ) : (
-                                <Copy className="size-4" />
-                            )}
+                        <Button variant="ghost" size="icon" aria-label="Copy update command" onClick={copyCommand}>
+                            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
                         </Button>
                     </div>
 
                     <p className="text-sm text-muted-foreground">
-                        Logwatch goes into maintenance mode, pulls the release,
-                        installs dependencies, rebuilds assets, and migrates.
-                        Add <code>--dry-run</code> to preview the steps without
-                        running them.
+                        Logwatch goes into maintenance mode, pulls the release, installs dependencies, rebuilds assets,
+                        and migrates. Add <code>--dry-run</code> to preview the steps without running them.
                     </p>
 
                     <DialogFooter className="gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={() => setInstructionsOpen(false)}
-                        >
+                        <Button variant="secondary" onClick={() => setInstructionsOpen(false)}>
                             Close
                         </Button>
 
                         <Button asChild>
-                            <a
-                                href={update.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
+                            <a href={update.url} target="_blank" rel="noopener noreferrer">
                                 View release notes
                             </a>
                         </Button>

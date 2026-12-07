@@ -22,13 +22,7 @@ type Scan = {
     scanned_at: string;
 };
 
-export default function AttackSurfaceIndex({
-    scan,
-    domain,
-}: {
-    scan: Scan | null;
-    domain: string | null;
-}) {
+export default function AttackSurfaceIndex({ scan, domain }: { scan: Scan | null; domain: string | null }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || '';
     const projectSlug = props.currentProject?.slug || '';
@@ -45,10 +39,7 @@ export default function AttackSurfaceIndex({
             return;
         }
 
-        const timer = setInterval(
-            () => router.reload({ only: ['scan'] }),
-            4000,
-        );
+        const timer = setInterval(() => router.reload({ only: ['scan'] }), 4000);
 
         return () => clearInterval(timer);
     }, [scanning]);
@@ -76,13 +67,10 @@ export default function AttackSurfaceIndex({
 
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                        Attack Surface
-                    </h1>
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Attack Surface</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Passive subdomain discovery via certificate transparency
-                        logs and DNS resolution — no port scanning or active
-                        probing of the target.
+                        Passive subdomain discovery via certificate transparency logs and DNS resolution — no port
+                        scanning or active probing of the target.
                     </p>
                 </div>
 
@@ -98,14 +86,8 @@ export default function AttackSurfaceIndex({
                         onChange={(e) => setDomainInput(e.target.value)}
                         placeholder="example.com"
                     />
-                    <Button
-                        onClick={startScan}
-                        disabled={submitting || scanning}
-                        className="gap-2 whitespace-nowrap"
-                    >
-                        {(submitting || scanning) && (
-                            <Loader2 className="size-4 animate-spin" />
-                        )}
+                    <Button onClick={startScan} disabled={submitting || scanning} className="gap-2 whitespace-nowrap">
+                        {(submitting || scanning) && <Loader2 className="size-4 animate-spin" />}
                         Scan
                     </Button>
                 </div>
@@ -114,8 +96,7 @@ export default function AttackSurfaceIndex({
                     {!scan ? (
                         <div className="flex flex-col items-center gap-2 p-12 text-center text-sm text-muted-foreground">
                             <Radar className="size-6" />
-                            Enter a domain above and run a scan to discover its
-                            subdomains.
+                            Enter a domain above and run a scan to discover its subdomains.
                         </div>
                     ) : scanning ? (
                         <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground">
@@ -123,9 +104,7 @@ export default function AttackSurfaceIndex({
                             Scanning {scan.domain}…
                         </div>
                     ) : scan.status === 'failed' ? (
-                        <div className="p-6 text-center text-sm text-red-500">
-                            {scan.error ?? 'The scan failed.'}
-                        </div>
+                        <div className="p-6 text-center text-sm text-red-500">{scan.error ?? 'The scan failed.'}</div>
                     ) : scan.subdomains.length === 0 ? (
                         <div className="p-12 text-center text-sm text-muted-foreground">
                             No subdomains found for {scan.domain}.
@@ -135,44 +114,19 @@ export default function AttackSurfaceIndex({
                             <div className="flex flex-wrap gap-4 border-b border-border px-4 py-3 text-xs text-muted-foreground">
                                 <span>
                                     {scan.subdomains_count} subdomain
-                                    {scan.subdomains_count === 1
-                                        ? ''
-                                        : 's'}{' '}
-                                    found
+                                    {scan.subdomains_count === 1 ? '' : 's'} found
                                 </span>
-                                <span>
-                                    {scan.live_subdomains_count} resolving
-                                </span>
-                                <span>
-                                    Last scanned{' '}
-                                    {new Date(scan.scanned_at).toLocaleString()}
-                                </span>
+                                <span>{scan.live_subdomains_count} resolving</span>
+                                <span>Last scanned {new Date(scan.scanned_at).toLocaleString()}</span>
                             </div>
                             <ul className="divide-y divide-border">
                                 {scan.subdomains.map((sub) => (
-                                    <li
-                                        key={sub.name}
-                                        className="flex items-center justify-between gap-3 px-4 py-3"
-                                    >
-                                        <span className="font-mono text-sm text-foreground">
-                                            {sub.name}
-                                        </span>
+                                    <li key={sub.name} className="flex items-center justify-between gap-3 px-4 py-3">
+                                        <span className="font-mono text-sm text-foreground">{sub.name}</span>
                                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                            {sub.ips.length > 0 && (
-                                                <span>
-                                                    {sub.ips.join(', ')}
-                                                </span>
-                                            )}
-                                            <Badge
-                                                variant={
-                                                    sub.resolves
-                                                        ? 'secondary'
-                                                        : 'outline'
-                                                }
-                                            >
-                                                {sub.resolves
-                                                    ? 'Resolves'
-                                                    : 'No DNS record'}
+                                            {sub.ips.length > 0 && <span>{sub.ips.join(', ')}</span>}
+                                            <Badge variant={sub.resolves ? 'secondary' : 'outline'}>
+                                                {sub.resolves ? 'Resolves' : 'No DNS record'}
                                             </Badge>
                                         </div>
                                     </li>

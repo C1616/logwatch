@@ -1,13 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import {
-    Check,
-    Cloud,
-    Database,
-    Loader2,
-    Rocket,
-    Server,
-    Triangle,
-} from 'lucide-react';
+import { Check, Cloud, Database, Loader2, Rocket, Server, Triangle } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -39,11 +31,7 @@ const icons: Record<string, typeof Cloud> = {
     railway: Rocket,
 };
 
-export default function InfrastructureIndex({
-    providers,
-}: {
-    providers: Provider[];
-}) {
+export default function InfrastructureIndex({ providers }: { providers: Provider[] }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || '';
     const projectSlug = props.currentProject?.slug || '';
@@ -98,13 +86,10 @@ export default function InfrastructureIndex({
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Infrastructure
-                        </h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Infrastructure</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Cloud accounts, hosting and databases, connected
-                            over MCP so a pentest can read how your app is
-                            deployed.
+                            Cloud accounts, hosting and databases, connected over MCP so a pentest can read how your app
+                            is deployed.
                         </p>
                     </div>
                 </div>
@@ -115,26 +100,18 @@ export default function InfrastructureIndex({
                             const Icon = icons[provider.key] ?? Cloud;
 
                             return (
-                                <li
-                                    key={provider.key}
-                                    className="flex items-center justify-between gap-4 px-4 py-4"
-                                >
+                                <li key={provider.key} className="flex items-center justify-between gap-4 px-4 py-4">
                                     <div className="flex items-center gap-3">
                                         <Icon className="size-5 text-muted-foreground" />
                                         <div>
-                                            <p className="text-sm font-medium text-foreground">
-                                                {provider.name}
-                                            </p>
+                                            <p className="text-sm font-medium text-foreground">{provider.name}</p>
                                             {provider.connected && (
                                                 <p className="text-xs text-muted-foreground">
-                                                    {provider.tool_count} tools
-                                                    available over MCP
+                                                    {provider.tool_count} tools available over MCP
                                                 </p>
                                             )}
                                             {!provider.available && (
-                                                <p className="text-xs text-muted-foreground">
-                                                    Coming soon
-                                                </p>
+                                                <p className="text-xs text-muted-foreground">Coming soon</p>
                                             )}
                                         </div>
                                     </div>
@@ -154,9 +131,7 @@ export default function InfrastructureIndex({
                                             variant="outline"
                                             size="sm"
                                             disabled={!provider.available}
-                                            onClick={() =>
-                                                openConnect(provider)
-                                            }
+                                            onClick={() => openConnect(provider)}
                                         >
                                             Connect
                                         </Button>
@@ -168,25 +143,19 @@ export default function InfrastructureIndex({
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                    Only Cloudflare is wired up right now — it has a documented,
-                    token-authenticated hosted MCP server. The others need
-                    either an OAuth flow or a locally-run MCP server this
-                    hosting can&apos;t support yet.
+                    Only Cloudflare is wired up right now — it has a documented, token-authenticated hosted MCP server.
+                    The others need either an OAuth flow or a locally-run MCP server this hosting can&apos;t support
+                    yet.
                 </p>
             </div>
 
-            <Dialog
-                open={connecting !== null}
-                onOpenChange={(open) => !open && setConnecting(null)}
-            >
+            <Dialog open={connecting !== null} onOpenChange={(open) => !open && setConnecting(null)}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Connect {connecting?.name}</DialogTitle>
                         <DialogDescription>
-                            Paste an API token scoped to what you want Logwatch to
-                            be able to read. This calls{' '}
-                            <code>mcp.cloudflare.com</code> directly to verify
-                            it works before saving anything.
+                            Paste an API token scoped to what you want Logwatch to be able to read. This calls{' '}
+                            <code>mcp.cloudflare.com</code> directly to verify it works before saving anything.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -199,27 +168,15 @@ export default function InfrastructureIndex({
                             onChange={(e) => setApiToken(e.target.value)}
                             placeholder="Cloudflare API token"
                         />
-                        {pageErrors.api_token && (
-                            <p className="text-xs text-red-500">
-                                {pageErrors.api_token}
-                            </p>
-                        )}
+                        {pageErrors.api_token && <p className="text-xs text-red-500">{pageErrors.api_token}</p>}
                     </div>
 
                     <DialogFooter>
-                        <Button
-                            variant="ghost"
-                            onClick={() => setConnecting(null)}
-                        >
+                        <Button variant="ghost" onClick={() => setConnecting(null)}>
                             Cancel
                         </Button>
-                        <Button
-                            disabled={!apiToken.trim() || submitting}
-                            onClick={submitConnect}
-                        >
-                            {submitting && (
-                                <Loader2 className="size-4 animate-spin" />
-                            )}
+                        <Button disabled={!apiToken.trim() || submitting} onClick={submitConnect}>
+                            {submitting && <Loader2 className="size-4 animate-spin" />}
                             Connect
                         </Button>
                     </DialogFooter>

@@ -6,11 +6,7 @@ export type MonitoringQuery = {
     to?: string | null;
 };
 
-export function monitoringQuery({
-    period,
-    from,
-    to,
-}: MonitoringQuery): RouteQueryOptions {
+export function monitoringQuery({ period, from, to }: MonitoringQuery): RouteQueryOptions {
     return {
         query: {
             period,
@@ -20,10 +16,7 @@ export function monitoringQuery({
     };
 }
 
-export function appendMonitoringQuery(
-    url: string,
-    { period, from, to }: MonitoringQuery,
-): string {
+export function appendMonitoringQuery(url: string, { period, from, to }: MonitoringQuery): string {
     const params = new URLSearchParams();
 
     if (period) {

@@ -11,7 +11,10 @@ const VALID_ENVIRONMENTS: [&str; 3] = ["production", "uat", "development"];
 const VALID_CRITICALITIES: [&str; 4] = ["low", "medium", "high", "critical"];
 
 fn str_field<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.get(key).and_then(Value::as_str).filter(|value| !value.trim().is_empty())
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
 }
 
 fn bool_field(value: &Value, key: &str) -> bool {
@@ -42,24 +45,37 @@ fn build_details(asset_type: &str, body: &Value) -> laravel::Result<(String, Str
 
     let environment = str_field(body, "environment").unwrap_or("");
     if !VALID_ENVIRONMENTS.contains(&environment) {
-        return Err(laravel::abort_with(422, "Environment must be Production, UAT, or Development."));
+        return Err(laravel::abort_with(
+            422,
+            "Environment must be Production, UAT, or Development.",
+        ));
     }
 
     let criticality = str_field(body, "criticality").unwrap_or("");
     if !VALID_CRITICALITIES.contains(&criticality) {
-        return Err(laravel::abort_with(422, "Criticality must be Low, Medium, High, or Critical."));
+        return Err(laravel::abort_with(
+            422,
+            "Criticality must be Low, Medium, High, or Critical.",
+        ));
     }
 
     let authorized = bool_field(body, "authorized");
     if !authorized {
-        return Err(laravel::abort_with(422, "You must confirm you're authorised to scan this asset."));
+        return Err(laravel::abort_with(
+            422,
+            "You must confirm you're authorised to scan this asset.",
+        ));
     }
 
     let technical = body.get("technical").cloned().unwrap_or_else(|| json!({}));
     let identifier = extract_identifier(asset_type, &technical)
         .ok_or_else(|| laravel::abort_with(422, "The main address/hostname/URL for this asset type is required."))?;
 
-    let tags: Vec<String> = body.get("tags").and_then(Value::as_array).map(|values| values.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+    let tags: Vec<String> = body
+        .get("tags")
+        .and_then(Value::as_array)
+        .map(|values| values.iter().filter_map(Value::as_str).map(str::to_string).collect())
+        .unwrap_or_default();
 
     let alert_recipients: Vec<String> = body
         .get("alert_recipients")
@@ -115,13 +131,21 @@ fn build_details(asset_type: &str, body: &Value) -> laravel::Result<(String, Str
 /// scanners) — repositories aren't duplicated into this table, they're joined in here so there's
 /// one place that owns repository scan status.
 pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
-    let assets = Asset::query().filter(Asset::project_id.eq(project.id)).latest(Asset::id).get().await?;
+    let assets = Asset::query()
+        .filter(Asset::project_id.eq(project.id))
+        .latest(Asset::id)
+        .get()
+        .await?;
 
     let mut rows: Vec<Value> = assets
         .into_iter()
         .map(|asset| {
             let details = asset.details_value();
-            let scanning_enabled = details.get("scanning").and_then(|scanning| scanning.get("enabled")).and_then(Value::as_bool).unwrap_or(false);
+            let scanning_enabled = details
+                .get("scanning")
+                .and_then(|scanning| scanning.get("enabled"))
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
 
             json!({
                 "id": asset.id,
@@ -139,7 +163,11 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         })
         .collect();
 
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project.id)).latest(ConnectedRepository::id).get().await?;
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project.id))
+        .latest(ConnectedRepository::id)
+        .get()
+        .await?;
 
     let open_counts = repository_scan_service::open_findings_counts(project.id).await?;
 
@@ -174,7 +202,9 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
 }
 
 pub async fn store(project: Project, Json(body): Json<Value>) -> laravel::Result<Redirect> {
-    let name = str_field(&body, "name").ok_or_else(|| laravel::abort_with(422, "Name is required."))?.to_string();
+    let name = str_field(&body, "name")
+        .ok_or_else(|| laravel::abort_with(422, "Name is required."))?
+        .to_string();
     let asset_type = str_field(&body, "type").unwrap_or("");
     if !VALID_TYPES.contains(&asset_type) {
         return Err(laravel::abort_with(422, "Invalid asset type."));
@@ -182,7 +212,14 @@ pub async fn store(project: Project, Json(body): Json<Value>) -> laravel::Result
 
     let (identifier, details) = build_details(asset_type, &body)?;
 
-    create!(Asset { project: &project, name, r#type: asset_type, identifier, details: Some(details) }).await?;
+    create!(Asset {
+        project: &project,
+        name,
+        r#type: asset_type,
+        identifier,
+        details: Some(details)
+    })
+    .await?;
 
     Ok(Redirect::back())
 }
@@ -190,7 +227,9 @@ pub async fn store(project: Project, Json(body): Json<Value>) -> laravel::Result
 pub async fn update(project: Project, mut asset: Asset, Json(body): Json<Value>) -> laravel::Result<Redirect> {
     laravel::abort_unless(asset.project_id == project.id, 404)?;
 
-    let name = str_field(&body, "name").ok_or_else(|| laravel::abort_with(422, "Name is required."))?.to_string();
+    let name = str_field(&body, "name")
+        .ok_or_else(|| laravel::abort_with(422, "Name is required."))?
+        .to_string();
     let asset_type = str_field(&body, "type").unwrap_or("");
     if !VALID_TYPES.contains(&asset_type) {
         return Err(laravel::abort_with(422, "Invalid asset type."));
@@ -198,7 +237,13 @@ pub async fn update(project: Project, mut asset: Asset, Json(body): Json<Value>)
 
     let (identifier, details) = build_details(asset_type, &body)?;
 
-    update!(asset { name: name, r#type: asset_type, identifier: identifier, details: Some(details) }).await?;
+    update!(asset {
+        name: name,
+        r#type: asset_type,
+        identifier: identifier,
+        details: Some(details)
+    })
+    .await?;
 
     Ok(Redirect::back())
 }

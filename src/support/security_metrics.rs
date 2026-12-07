@@ -29,7 +29,10 @@ pub struct Security {
 /// Penalises open findings from supply-chain scans and completed PR reviews (pentest scanning
 /// isn't ported yet, so `pentests` always reads as zero for now).
 pub async fn for_project(project: &Project) -> laravel::Result<Security> {
-    let repositories = ConnectedRepository::query().filter(ConnectedRepository::project_id.eq(project.id)).get().await?;
+    let repositories = ConnectedRepository::query()
+        .filter(ConnectedRepository::project_id.eq(project.id))
+        .get()
+        .await?;
 
     let mut penalty = 0i64;
     let mut supply_chain_vulnerability_count = 0i64;
@@ -43,8 +46,12 @@ pub async fn for_project(project: &Project) -> laravel::Result<Security> {
 
         let Some(scan) = scan else { continue };
 
-        let vulnerabilities =
-            scan.vulnerabilities.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_array().cloned()).unwrap_or_default();
+        let vulnerabilities = scan
+            .vulnerabilities
+            .as_deref()
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+            .and_then(|value| value.as_array().cloned())
+            .unwrap_or_default();
 
         for vulnerability in &vulnerabilities {
             let severity = vulnerability.get("severity").and_then(Value::as_str).unwrap_or("");
@@ -72,7 +79,12 @@ pub async fn for_project(project: &Project) -> laravel::Result<Security> {
         .sum();
 
     for review in &prs_reviewed {
-        let findings = review.findings.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_array().cloned()).unwrap_or_default();
+        let findings = review
+            .findings
+            .as_deref()
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+            .and_then(|value| value.as_array().cloned())
+            .unwrap_or_default();
 
         for finding in &findings {
             let severity = finding.get("severity").and_then(Value::as_str).unwrap_or("");
@@ -84,9 +96,19 @@ pub async fn for_project(project: &Project) -> laravel::Result<Security> {
     let issues_found = pr_findings_count + supply_chain_vulnerability_count;
 
     let total_issues = Issue::query().filter(Issue::project_id.eq(project.id)).count().await? as i64;
-    let open_issues = Issue::query().filter(Issue::project_id.eq(project.id) & Issue::status.eq("open")).count().await? as i64;
-    let resolved_issues = Issue::query().filter(Issue::project_id.eq(project.id) & Issue::status.eq("resolved")).count().await? as i64;
-    let fix_rate = if total_issues > 0 { ((resolved_issues as f64 / total_issues as f64) * 100.0).round() as i64 } else { 0 };
+    let open_issues = Issue::query()
+        .filter(Issue::project_id.eq(project.id) & Issue::status.eq("open"))
+        .count()
+        .await? as i64;
+    let resolved_issues = Issue::query()
+        .filter(Issue::project_id.eq(project.id) & Issue::status.eq("resolved"))
+        .count()
+        .await? as i64;
+    let fix_rate = if total_issues > 0 {
+        ((resolved_issues as f64 / total_issues as f64) * 100.0).round() as i64
+    } else {
+        0
+    };
 
     Ok(Security {
         security_score: (100 - penalty).max(0),

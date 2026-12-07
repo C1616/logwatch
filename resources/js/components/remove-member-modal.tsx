@@ -20,12 +20,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function RemoveMemberModal({
-    team,
-    member,
-    open,
-    onOpenChange,
-}: Props) {
+export default function RemoveMemberModal({ team, member, open, onOpenChange }: Props) {
     const [processing, setProcessing] = useState(false);
 
     const removeMember = () => {
@@ -46,8 +41,7 @@ export default function RemoveMemberModal({
                 <DialogHeader>
                     <DialogTitle>Remove team member</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to remove{' '}
-                        <strong>{member?.name}</strong> from this team?
+                        Are you sure you want to remove <strong>{member?.name}</strong> from this team?
                     </DialogDescription>
                 </DialogHeader>
 

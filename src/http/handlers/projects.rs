@@ -15,8 +15,10 @@ pub async fn create_page() -> Page {
 /// yet, so this page shows them empty rather than 404ing the whole settings page over it.
 pub async fn settings(team: Team, project: Project) -> laravel::Result<Page> {
     let members = team.members().joined().get().await?;
-    let team_members: Vec<Value> =
-        members.into_iter().map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email })).collect();
+    let team_members: Vec<Value> = members
+        .into_iter()
+        .map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email }))
+        .collect();
 
     let settings = project.settings_value();
     let testing_context = settings.get("testing_context").and_then(Value::as_str).unwrap_or("");
@@ -99,11 +101,7 @@ pub struct SaveProject {
     retention_days: Option<i32>,
 }
 
-pub async fn update(
-    team: Team,
-    mut project: Project,
-    Valid(form): Valid<SaveProject>,
-) -> laravel::Result<Redirect> {
+pub async fn update(team: Team, mut project: Project, Valid(form): Valid<SaveProject>) -> laravel::Result<Redirect> {
     laravel::abort_unless(project.team_id == team.id, 404)?;
 
     update!(project {

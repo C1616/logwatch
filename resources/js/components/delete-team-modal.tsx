@@ -49,8 +49,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                             <DialogHeader>
                                 <DialogTitle>Are you sure?</DialogTitle>
                                 <DialogDescription>
-                                    This action cannot be undone. This will
-                                    permanently delete the team{' '}
+                                    This action cannot be undone. This will permanently delete the team{' '}
                                     <strong>"{team.name}"</strong>.
                                 </DialogDescription>
                             </DialogHeader>
@@ -58,19 +57,14 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                             <div className="space-y-4 py-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="confirmation-name">
-                                        Type <strong>"{team.name}"</strong> to
-                                        confirm
+                                        Type <strong>"{team.name}"</strong> to confirm
                                     </Label>
                                     <Input
                                         id="confirmation-name"
                                         name="name"
                                         data-test="delete-team-name"
                                         value={confirmationName}
-                                        onChange={(event) =>
-                                            setConfirmationName(
-                                                event.target.value,
-                                            )
-                                        }
+                                        onChange={(event) => setConfirmationName(event.target.value)}
                                         placeholder="Enter team name"
                                         autoComplete="off"
                                     />

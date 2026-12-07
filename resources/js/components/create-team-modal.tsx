@@ -24,20 +24,12 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
-                <Form
-                    key={String(open)}
-                    {...store.form()}
-                    className="space-y-6"
-                    onSuccess={() => setOpen(false)}
-                >
+                <Form key={String(open)} {...store.form()} className="space-y-6" onSuccess={() => setOpen(false)}>
                     {({ errors, processing }) => (
                         <>
                             <DialogHeader>
                                 <DialogTitle>Create a new team</DialogTitle>
-                                <DialogDescription>
-                                    Create a new team to collaborate with
-                                    others.
-                                </DialogDescription>
+                                <DialogDescription>Create a new team to collaborate with others.</DialogDescription>
                             </DialogHeader>
 
                             <div className="grid gap-2">
@@ -57,11 +49,7 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
                                     <Button variant="secondary">Cancel</Button>
                                 </DialogClose>
 
-                                <Button
-                                    type="submit"
-                                    data-test="create-team-submit"
-                                    disabled={processing}
-                                >
+                                <Button type="submit" data-test="create-team-submit" disabled={processing}>
                                     Create team
                                 </Button>
                             </DialogFooter>

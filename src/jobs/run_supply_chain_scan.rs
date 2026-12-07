@@ -15,7 +15,10 @@ impl RunSupplyChainScan {
     async fn handle(self) -> laravel::Result<()> {
         let mut scan = self.scan;
 
-        update!(scan { status: "running".to_string() }).await?;
+        update!(scan {
+            status: "running".to_string()
+        })
+        .await?;
 
         let result = run(&scan).await;
 
@@ -35,10 +38,16 @@ impl RunSupplyChainScan {
                         severity: vulnerability.severity.clone(),
                         title: format!("{} in {}", vulnerability.id, vulnerability.package),
                         detail: vulnerability.summary.clone(),
-                        evidence: Some(format!("{} {}@{}", vulnerability.ecosystem, vulnerability.package, vulnerability.version)),
+                        evidence: Some(format!(
+                            "{} {}@{}",
+                            vulnerability.ecosystem, vulnerability.package, vulnerability.version
+                        )),
                         remediation: match &vulnerability.fixed_in {
                             Some(version) => format!("Upgrade {} to {version} or later.", vulnerability.package),
-                            None => format!("No fixed version is published yet for {} — track the advisory for an update.", vulnerability.package),
+                            None => format!(
+                                "No fixed version is published yet for {} — track the advisory for an update.",
+                                vulnerability.package
+                            ),
                         },
                         rule: vulnerability.id.clone(),
                         file: Some(vulnerability.package.clone()),
@@ -56,13 +65,16 @@ impl RunSupplyChainScan {
                 // Read straight from Syft's own SBOM rather than re-parsing lockfiles: the real
                 // direct/transitive graph and each component's license, for the dependency-tree
                 // and license-compliance views.
-                let dependency_graph = sbom.as_deref().and_then(sbom_analysis::parse_dependency_graph).map(|graph| {
-                    serde_json::json!({
-                        "direct": graph.direct,
-                        "dependents": graph.dependents,
-                    })
-                    .to_string()
-                });
+                let dependency_graph = sbom
+                    .as_deref()
+                    .and_then(sbom_analysis::parse_dependency_graph)
+                    .map(|graph| {
+                        serde_json::json!({
+                            "direct": graph.direct,
+                            "dependents": graph.dependents,
+                        })
+                        .to_string()
+                    });
 
                 let licenses = sbom.as_deref().map(sbom_analysis::parse_licenses).unwrap_or_default();
                 let license_risk_count = licenses.iter().filter(|license| license.restrictive).count() as i32;
@@ -91,7 +103,11 @@ impl RunSupplyChainScan {
                 .await?;
             }
             Err(error) => {
-                update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await?;
+                update!(scan {
+                    status: "failed".to_string(),
+                    error: Some(error.to_string())
+                })
+                .await?;
                 notify_failed(&scan, &error.to_string()).await;
             }
         }
@@ -103,7 +119,11 @@ impl RunSupplyChainScan {
     /// leaves the scan stuck on "running"/"queued" forever and blocks any new scan for the repository.
     async fn failed(self, error: &laravel::Error) {
         let mut scan = self.scan;
-        let _ = update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await;
+        let _ = update!(scan {
+            status: "failed".to_string(),
+            error: Some(error.to_string())
+        })
+        .await;
         notify_failed(&scan, &error.to_string()).await;
     }
 }
@@ -122,13 +142,21 @@ async fn notify_failed(scan: &SupplyChainScan, error: &str) {
 #[allow(clippy::type_complexity)]
 async fn run(
     scan: &SupplyChainScan,
-) -> laravel::Result<(Vec<supply_chain_scanner::Package>, Vec<String>, Vec<supply_chain_scanner::Vulnerability>, Vec<RawFinding>, Option<String>)> {
+) -> laravel::Result<(
+    Vec<supply_chain_scanner::Package>,
+    Vec<String>,
+    Vec<supply_chain_scanner::Vulnerability>,
+    Vec<RawFinding>,
+    Option<String>,
+)> {
     let repository = ConnectedRepository::find(scan.connected_repository_id)
         .await?
         .ok_or_else(|| laravel::Error::msg("The connected repository no longer exists."))?;
 
     if repository.provider != "github" {
-        return Err(laravel::Error::msg("Only GitHub repositories support dependency scanning so far."));
+        return Err(laravel::Error::msg(
+            "Only GitHub repositories support dependency scanning so far.",
+        ));
     }
 
     let project = Project::find(repository.project_id)
@@ -146,7 +174,13 @@ async fn run(
     let result = supply_chain_scanner::scan(&installation_id, &repository.full_name).await?;
     let (tool_findings, sbom) = run_external_tools(&installation_id, &repository.full_name).await;
 
-    Ok((result.packages, result.manifests, result.vulnerabilities, tool_findings, sbom))
+    Ok((
+        result.packages,
+        result.manifests,
+        result.vulnerabilities,
+        tool_findings,
+        sbom,
+    ))
 }
 
 /// Runs OSV-Scanner, Syft and Grype against one cloned working tree, on top of the direct OSV.dev

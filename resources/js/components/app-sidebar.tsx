@@ -40,8 +40,7 @@ export function AppSidebar() {
 
     const projects = (props as any).projects || [];
     const currentProject = (props as any).currentProject;
-    const projectSlug =
-        currentProject?.slug || (projects.length > 0 ? projects[0].slug : '');
+    const projectSlug = currentProject?.slug || (projects.length > 0 ? projects[0].slug : '');
 
     const currentPeriod = (props as any).period || '1h';
     const from = (props as any).from;
@@ -163,24 +162,12 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar
-            collapsible="icon"
-            variant="inset"
-            className="border-r border-sidebar-border bg-sidebar"
-        >
+        <Sidebar collapsible="icon" variant="inset" className="border-r border-sidebar-border bg-sidebar">
             <SidebarHeader className="px-4 pt-4 pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton
-                            size="lg"
-                            asChild
-                            className="hover:bg-transparent"
-                        >
-                            <Link
-                                href={dashboardUrl}
-                                prefetch
-                                className="flex items-center gap-3"
-                            >
+                        <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
+                            <Link href={dashboardUrl} prefetch className="flex items-center gap-3">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -199,9 +186,7 @@ export function AppSidebar() {
                             },
                             {
                                 title: 'Issues',
-                                href: withPeriod(
-                                    `/${teamSlug}/${projectSlug}/issues`,
-                                ),
+                                href: withPeriod(`/${teamSlug}/${projectSlug}/issues`),
                                 icon: AlertCircle,
                             },
                         ]}

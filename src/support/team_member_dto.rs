@@ -16,6 +16,13 @@ pub struct TeamMemberDto {
 
 impl TeamMemberDto {
     pub fn new(user: &User, role: TeamRole) -> Self {
-        Self { id: user.id, name: user.name.clone(), email: user.email.clone(), avatar: None, role, role_label: role.label() }
+        Self {
+            id: user.id,
+            name: user.name.clone(),
+            email: user.email.clone(),
+            avatar: None,
+            role,
+            role_label: role.label(),
+        }
     }
 }

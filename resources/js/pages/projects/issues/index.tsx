@@ -1,21 +1,7 @@
 ﻿import { Head, usePage, router } from '@inertiajs/react';
-import {
-    Search,
-    TrendingUp,
-    CheckCircle,
-    Clock,
-    AlertCircle,
-    LayoutGrid,
-} from 'lucide-react';
+import { Search, TrendingUp, CheckCircle, Clock, AlertCircle, LayoutGrid } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import {
-    AreaChart,
-    Area,
-    XAxis,
-    YAxis,
-    Tooltip,
-    ResponsiveContainer,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
 import { IssueTable } from '@/components/issue-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -40,8 +26,7 @@ export default function Issues({
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
     const currentProject = props.current_project || props.currentProject;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
 
     const [search, setSearch] = useState(filters.search || '');
 
@@ -113,28 +98,18 @@ export default function Issues({
 
                 {view === 'exceptions' && (
                     <div className="scrollbar-hide flex w-fit items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1">
-                        {[
-                            'open',
-                            'unassigned',
-                            'mine',
-                            'resolved',
-                            'ignored',
-                        ].map((status) => (
+                        {['open', 'unassigned', 'mine', 'resolved', 'ignored'].map((status) => (
                             <button
                                 key={status}
                                 onClick={() => updateFilter({ status })}
                                 className={`rounded-md px-4 py-1.5 text-[11px] font-medium whitespace-nowrap capitalize transition-all sm:text-xs ${filters.status === status ? 'border border-border bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted'}`}
                             >
                                 {status}
-                                {(status === 'open' ||
-                                    status === 'unassigned') &&
-                                    counts[status] !== undefined && (
-                                        <span className="ml-1 text-[10px] opacity-50">
-                                            {formatCompactNumber(
-                                                counts[status],
-                                            )}
-                                        </span>
-                                    )}
+                                {(status === 'open' || status === 'unassigned') && counts[status] !== undefined && (
+                                    <span className="ml-1 text-[10px] opacity-50">
+                                        {formatCompactNumber(counts[status])}
+                                    </span>
+                                )}
                             </button>
                         ))}
                     </div>
@@ -145,10 +120,7 @@ export default function Issues({
                 {view === 'exceptions' ? (
                     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
                         {data.length > 0 ? (
-                            <IssueTable
-                                issues={issues}
-                                team_members={team_members}
-                            />
+                            <IssueTable issues={issues} team_members={team_members} />
                         ) : (
                             <div className="p-12">
                                 <EmptyState
@@ -199,9 +171,7 @@ export default function Issues({
                                         <CheckCircle className="h-5 w-5 text-emerald-500" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
-                                        {formatCompactNumber(
-                                            performance.total_resolved,
-                                        )}
+                                        {formatCompactNumber(performance.total_resolved)}
                                     </div>
                                     <div className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                         Total Resolved
@@ -215,9 +185,7 @@ export default function Issues({
                                         <AlertCircle className="h-5 w-5 text-red-500" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
-                                        {formatCompactNumber(
-                                            performance.open_issues,
-                                        )}
+                                        {formatCompactNumber(performance.open_issues)}
                                     </div>
                                     <div className="mt-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                         Currently Open
@@ -235,39 +203,19 @@ export default function Issues({
                             </CardHeader>
                             <CardContent className="p-0">
                                 <div className="mt-6 h-[300px] w-full px-4">
-                                    <ResponsiveContainer
-                                        width="100%"
-                                        height="100%"
-                                    >
-                                        <AreaChart
-                                            data={performance.daily_trend}
-                                        >
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <AreaChart data={performance.daily_trend}>
                                             <defs>
-                                                <linearGradient
-                                                    id="colorCount"
-                                                    x1="0"
-                                                    y1="0"
-                                                    x2="0"
-                                                    y2="1"
-                                                >
-                                                    <stop
-                                                        offset="5%"
-                                                        stopColor="#3b82f6"
-                                                        stopOpacity={0.3}
-                                                    />
-                                                    <stop
-                                                        offset="95%"
-                                                        stopColor="#3b82f6"
-                                                        stopOpacity={0}
-                                                    />
+                                                <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                                                 </linearGradient>
                                             </defs>
                                             <XAxis dataKey="date" hide />
                                             <YAxis hide />
                                             <Tooltip
                                                 contentStyle={{
-                                                    backgroundColor:
-                                                        'var(--card)',
+                                                    backgroundColor: 'var(--card)',
                                                     border: '1px solid var(--border)',
                                                     borderRadius: '8px',
                                                     fontSize: '12px',
@@ -296,6 +244,4 @@ export default function Issues({
     );
 }
 
-Issues.layout = (page: any) => (
-    <AppLayout children={page} breadcrumbs={[{ title: 'Issues', href: '#' }]} />
-);
+Issues.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Issues', href: '#' }]} />;

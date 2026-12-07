@@ -57,7 +57,15 @@ fn finding(
     file: &str,
     line: usize,
 ) -> Finding {
-    Finding { severity, title, detail: detail.into(), evidence: evidence.into(), remediation, file: file.to_string(), line }
+    Finding {
+        severity,
+        title,
+        detail: detail.into(),
+        evidence: evidence.into(),
+        remediation,
+        file: file.to_string(),
+        line,
+    }
 }
 
 fn is_eol_image(image: &str) -> bool {
@@ -122,7 +130,9 @@ pub fn analyze_dockerfile(path: &str, content: &str) -> Vec<Finding> {
             }
         }
 
-        if upper_start.starts_with("ADD ") && (trimmed[4..].trim_start().starts_with("http://") || trimmed[4..].trim_start().starts_with("https://")) {
+        if upper_start.starts_with("ADD ")
+            && (trimmed[4..].trim_start().starts_with("http://") || trimmed[4..].trim_start().starts_with("https://"))
+        {
             findings.push(finding(
                 "medium",
                 "ADD used to fetch a remote URL",
@@ -182,12 +192,17 @@ fn has_inline_credential(line: &str) -> bool {
     let lower = line.to_lowercase();
     const KEYWORDS: [&str; 6] = ["password", "passwd", "secret", "api_key", "access_token", "auth_token"];
 
-    let Some(keyword_pos) = KEYWORDS.iter().find_map(|keyword| lower.find(keyword).map(|pos| pos + keyword.len())) else {
+    let Some(keyword_pos) = KEYWORDS
+        .iter()
+        .find_map(|keyword| lower.find(keyword).map(|pos| pos + keyword.len()))
+    else {
         return false;
     };
 
     let rest = line[keyword_pos..].trim_start();
-    let Some(rest) = rest.strip_prefix('=') else { return false };
+    let Some(rest) = rest.strip_prefix('=') else {
+        return false;
+    };
     let value = rest.trim();
 
     value.chars().filter(|c| !c.is_whitespace()).count() >= 8
@@ -245,5 +260,12 @@ pub async fn scan(installation_id: &str, full_name: &str) -> laravel::Result<Sca
         }
     }
 
-    Ok(ScanResult { dockerfiles_scanned_count: paths.len(), findings, critical_count, high_count, medium_count, low_count })
+    Ok(ScanResult {
+        dockerfiles_scanned_count: paths.len(),
+        findings,
+        critical_count,
+        high_count,
+        medium_count,
+        low_count,
+    })
 }

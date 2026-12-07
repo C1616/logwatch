@@ -1,97 +1,125 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults, validateParameters } from './../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+    applyUrlDefaults,
+    validateParameters,
+} from './../../../wayfinder';
 /**
-* @see \App\Http\Controllers\Projects\InfrastructureController::connect
+ * @see \App\Http\Controllers\Projects\InfrastructureController::connect
  * @see app/Http/Controllers/Projects/InfrastructureController.php:50
  * @param current_team - Default: '$currentTeam'
  * @param project - Default: '$currentTeam'
  * @route '/{current_team?}/{project?}/infrastructure/cloudflare'
  */
-export const connect = (args?: { current_team?: string | { slug: string }, project?: string | { slug: string } } | [current_team: string | { slug: string }, project: string | { slug: string } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const connect = (
+    args?:
+        | { current_team?: string | { slug: string }; project?: string | { slug: string } }
+        | [current_team: string | { slug: string }, project: string | { slug: string }],
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: connect.url(args, options),
     method: 'post',
-})
+});
 
 connect.definition = {
-    methods: ["post"],
+    methods: ['post'],
     url: '/{current_team?}/{project?}/infrastructure/cloudflare',
-} satisfies RouteDefinition<["post"]>
+} satisfies RouteDefinition<['post']>;
 
 /**
-* @see \App\Http\Controllers\Projects\InfrastructureController::connect
+ * @see \App\Http\Controllers\Projects\InfrastructureController::connect
  * @see app/Http/Controllers/Projects/InfrastructureController.php:50
  * @param current_team - Default: '$currentTeam'
  * @param project - Default: '$currentTeam'
  * @route '/{current_team?}/{project?}/infrastructure/cloudflare'
  */
-connect.url = (args?: { current_team?: string | { slug: string }, project?: string | { slug: string } } | [current_team: string | { slug: string }, project: string | { slug: string } ], options?: RouteQueryOptions) => {
+connect.url = (
+    args?:
+        | { current_team?: string | { slug: string }; project?: string | { slug: string } }
+        | [current_team: string | { slug: string }, project: string | { slug: string }],
+    options?: RouteQueryOptions,
+) => {
     if (Array.isArray(args)) {
         args = {
-                    current_team: args[0],
-                    project: args[1],
-                }
+            current_team: args[0],
+            project: args[1],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
-    validateParameters(args, [
-            "current_team",
-            "project",
-        ])
+    validateParameters(args, ['current_team', 'project']);
 
     const parsedArgs = {
-                        current_team: (typeof args?.current_team === 'object'
-                ? args.current_team.slug
-                : args?.current_team) ?? '$currentTeam',
-                                project: (typeof args?.project === 'object'
-                ? args.project.slug
-                : args?.project) ?? '$currentTeam',
-                }
+        current_team:
+            (typeof args?.current_team === 'object' ? args.current_team.slug : args?.current_team) ?? '$currentTeam',
+        project: (typeof args?.project === 'object' ? args.project.slug : args?.project) ?? '$currentTeam',
+    };
 
-    return connect.definition.url
+    return (
+        connect.definition.url
             .replace('{current_team?}', parsedArgs.current_team?.toString() ?? '')
             .replace('{project?}', parsedArgs.project?.toString() ?? '')
             .replace(/\/+$/, '') + queryParams(options)
-}
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Projects\InfrastructureController::connect
+ * @see \App\Http\Controllers\Projects\InfrastructureController::connect
  * @see app/Http/Controllers/Projects/InfrastructureController.php:50
  * @param current_team - Default: '$currentTeam'
  * @param project - Default: '$currentTeam'
  * @route '/{current_team?}/{project?}/infrastructure/cloudflare'
  */
-connect.post = (args?: { current_team?: string | { slug: string }, project?: string | { slug: string } } | [current_team: string | { slug: string }, project: string | { slug: string } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+connect.post = (
+    args?:
+        | { current_team?: string | { slug: string }; project?: string | { slug: string } }
+        | [current_team: string | { slug: string }, project: string | { slug: string }],
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: connect.url(args, options),
     method: 'post',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Projects\InfrastructureController::connect
+/**
+ * @see \App\Http\Controllers\Projects\InfrastructureController::connect
  * @see app/Http/Controllers/Projects/InfrastructureController.php:50
  * @param current_team - Default: '$currentTeam'
  * @param project - Default: '$currentTeam'
  * @route '/{current_team?}/{project?}/infrastructure/cloudflare'
  */
-    const connectForm = (args?: { current_team?: string | { slug: string }, project?: string | { slug: string } } | [current_team: string | { slug: string }, project: string | { slug: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: connect.url(args, options),
-        method: 'post',
-    })
+const connectForm = (
+    args?:
+        | { current_team?: string | { slug: string }; project?: string | { slug: string } }
+        | [current_team: string | { slug: string }, project: string | { slug: string }],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: connect.url(args, options),
+    method: 'post',
+});
 
-            /**
-* @see \App\Http\Controllers\Projects\InfrastructureController::connect
+/**
+ * @see \App\Http\Controllers\Projects\InfrastructureController::connect
  * @see app/Http/Controllers/Projects/InfrastructureController.php:50
  * @param current_team - Default: '$currentTeam'
  * @param project - Default: '$currentTeam'
  * @route '/{current_team?}/{project?}/infrastructure/cloudflare'
  */
-        connectForm.post = (args?: { current_team?: string | { slug: string }, project?: string | { slug: string } } | [current_team: string | { slug: string }, project: string | { slug: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: connect.url(args, options),
-            method: 'post',
-        })
-    
-    connect.form = connectForm
+connectForm.post = (
+    args?:
+        | { current_team?: string | { slug: string }; project?: string | { slug: string } }
+        | [current_team: string | { slug: string }, project: string | { slug: string }],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: connect.url(args, options),
+    method: 'post',
+});
+
+connect.form = connectForm;
 const cloudflare = {
     connect: Object.assign(connect, connect),
-}
+};
 
-export default cloudflare
+export default cloudflare;

@@ -31,8 +31,9 @@ const SKIP_PREFIXES: [&str; 12] = [
 ];
 
 /// Source file extensions worth reading; everything else (images, binaries, locks) is skipped.
-const SCANNABLE_EXTENSIONS: [&str; 16] =
-    ["php", "js", "jsx", "ts", "tsx", "py", "rb", "java", "go", "rs", "cs", "env", "yml", "yaml", "json", "sh"];
+const SCANNABLE_EXTENSIONS: [&str; 16] = [
+    "php", "js", "jsx", "ts", "tsx", "py", "rb", "java", "go", "rs", "cs", "env", "yml", "yaml", "json", "sh",
+];
 
 #[derive(Serialize)]
 pub struct StoredFinding {
@@ -156,7 +157,12 @@ const RULES: &[Rule] = &[
         remediation: "Replace it with a fixed function, a lookup table or a safe parser.",
         category: "injection",
         confidence: "medium",
-        matches: |line| contains_call(line, "eval") || line.contains("new Function(") || line.contains("new Function (") || line.contains("new Function  ("),
+        matches: |line| {
+            contains_call(line, "eval")
+                || line.contains("new Function(")
+                || line.contains("new Function (")
+                || line.contains("new Function  (")
+        },
     },
     Rule {
         id: "unserialize-variable",
@@ -208,7 +214,10 @@ const RULES: &[Rule] = &[
         confidence: "high",
         matches: |line| {
             let normalized = line.replace(' ', "");
-            normalized.contains("$guarded=[]") || line.contains("permit!") || line.contains("permit! (") || line.contains("permit! ()")
+            normalized.contains("$guarded=[]")
+                || line.contains("permit!")
+                || line.contains("permit! (")
+                || line.contains("permit! ()")
         },
     },
     Rule {
@@ -286,7 +295,10 @@ fn find_api_token(line: &str) -> bool {
     for prefix in ["xoxb-", "xoxp-", "xoxa-", "xoxr-", "xoxs-"] {
         if let Some(pos) = line.find(prefix) {
             let rest = &line[pos + prefix.len()..];
-            let run: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+            let run: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-')
+                .collect();
 
             if run.len() >= 10 {
                 return true;
@@ -305,8 +317,10 @@ fn find_api_token(line: &str) -> bool {
 
     if let Some(pos) = line.find("AIza") {
         let rest = &line[pos + "AIza".len()..];
-        let run: String =
-            rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect();
+        let run: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+            .collect();
 
         if run.len() == 35 {
             return true;
@@ -339,7 +353,10 @@ fn find_secret_assignment(line: &str) -> bool {
     }
 
     let rest = line[end..].trim_start();
-    let Some(rest) = rest.strip_prefix("=>").or_else(|| rest.strip_prefix('=')).or_else(|| rest.strip_prefix(':'))
+    let Some(rest) = rest
+        .strip_prefix("=>")
+        .or_else(|| rest.strip_prefix('='))
+        .or_else(|| rest.strip_prefix(':'))
     else {
         return false;
     };
@@ -347,9 +364,14 @@ fn find_secret_assignment(line: &str) -> bool {
     let rest = rest.trim_start();
     let quote = rest.chars().next();
 
-    let Some(quote) = quote.filter(|c| *c == '"' || *c == '\'') else { return false };
+    let Some(quote) = quote.filter(|c| *c == '"' || *c == '\'') else {
+        return false;
+    };
 
-    let value: String = rest[1..].chars().take_while(|c| *c != quote && *c != '$' && !c.is_whitespace()).collect();
+    let value: String = rest[1..]
+        .chars()
+        .take_while(|c| *c != quote && *c != '$' && !c.is_whitespace())
+        .collect();
     let closed = rest[1..].chars().nth(value.chars().count()) == Some(quote);
 
     closed && value.chars().count() >= 8
@@ -403,9 +425,7 @@ fn find_sql_raw_variable(line: &str) -> bool {
 
     if let Some(pos) = line.find('`') {
         let rest = &line[pos..];
-        if (line[..pos].ends_with(".query(") || line[..pos].ends_with(".execute("))
-            && rest.contains("${")
-        {
+        if (line[..pos].ends_with(".query(") || line[..pos].ends_with(".execute(")) && rest.contains("${") {
             return true;
         }
     }
@@ -439,7 +459,13 @@ fn find_command_exec(line: &str) -> bool {
         return true;
     }
 
-    for name in ["subprocess.call", "subprocess.run", "subprocess.Popen", "subprocess.check_output", "subprocess.check_call"] {
+    for name in [
+        "subprocess.call",
+        "subprocess.run",
+        "subprocess.Popen",
+        "subprocess.check_output",
+        "subprocess.check_call",
+    ] {
         if line.contains(name) && line.contains("shell") && line.contains("True") {
             return true;
         }
@@ -456,11 +482,9 @@ fn find_command_exec(line: &str) -> bool {
         }
     }
 
-    if line.contains("Runtime.getRuntime().exec(") || contains_call(line, "ProcessBuilder") || contains_call(line, "exec.Command") {
-        return true;
-    }
-
-    false
+    line.contains("Runtime.getRuntime().exec(")
+        || contains_call(line, "ProcessBuilder")
+        || contains_call(line, "exec.Command")
 }
 
 fn find_unsafe_deserialization(line: &str) -> bool {
@@ -544,28 +568,25 @@ fn find_debug_enabled(line: &str) -> bool {
 
     if let Some(rest) = trimmed.strip_prefix("APP_DEBUG") {
         let rest = rest.trim_start();
-        if let Some(rest) = rest.strip_prefix('=') {
-            if rest.trim_start().starts_with("true") {
-                return true;
-            }
+        if let Some(rest) = rest.strip_prefix('=')
+            && rest.trim_start().starts_with("true")
+        {
+            return true;
         }
     }
 
     if let Some(rest) = trimmed.strip_prefix("DEBUG") {
         let rest = rest.trim_start();
-        if let Some(rest) = rest.strip_prefix('=') {
-            if rest.trim_start().starts_with("True") {
-                return true;
-            }
+        if let Some(rest) = rest.strip_prefix('=')
+            && rest.trim_start().starts_with("True")
+        {
+            return true;
         }
     }
 
     let lower = line.to_lowercase();
-    if (lower.contains("'debug'") || lower.contains("\"debug\"")) && line.contains("=>") && lower.contains("true") {
-        return true;
-    }
 
-    false
+    (lower.contains("'debug'") || lower.contains("\"debug\"")) && line.contains("=>") && lower.contains("true")
 }
 
 /// Never echo a secret back in full: findings are stored and shown in the UI.
@@ -689,7 +710,7 @@ fn parse_hunk_header(row: &str) -> Option<usize> {
     let rest = row.strip_prefix("@@ -")?;
     let (_, rest) = rest.split_once(' ')?;
     let rest = rest.strip_prefix('+')?;
-    let plus_side = rest.split(|c: char| c == ' ' || c == ',').next()?;
+    let plus_side = rest.split([' ', ',']).next()?;
 
     plus_side.parse().ok()
 }
@@ -753,7 +774,11 @@ pub struct ScanResult {
 pub async fn scan(installation_id: &str, full_name: &str) -> laravel::Result<ScanResult> {
     let all_paths = github_app_client::repository_file_paths(installation_id, full_name).await?;
 
-    let paths: Vec<String> = all_paths.into_iter().filter(|path| is_scannable(path)).take(MAX_FILES).collect();
+    let paths: Vec<String> = all_paths
+        .into_iter()
+        .filter(|path| is_scannable(path))
+        .take(MAX_FILES)
+        .collect();
 
     let mut findings = Vec::new();
 
@@ -783,5 +808,12 @@ pub async fn scan(installation_id: &str, full_name: &str) -> laravel::Result<Sca
 
     findings.truncate(MAX_STORED);
 
-    Ok(ScanResult { files_scanned_count: paths.len(), findings, critical_count, high_count, medium_count, low_count })
+    Ok(ScanResult {
+        files_scanned_count: paths.len(),
+        findings,
+        critical_count,
+        high_count,
+        medium_count,
+        low_count,
+    })
 }

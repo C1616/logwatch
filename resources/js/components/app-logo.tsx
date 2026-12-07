@@ -10,9 +10,7 @@ export default function AppLogo() {
             <div className="flex aspect-square size-9 items-center justify-center overflow-hidden rounded-xl bg-neutral-900 p-1 shadow-lg ring-1 ring-white/10 transition-all">
                 <AppLogoIcon className="size-full object-contain" />
             </div>
-            <span className="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
-                {name}
-            </span>
+            <span className="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-100">{name}</span>
         </div>
     );
 }

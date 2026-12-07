@@ -16,8 +16,17 @@ pub struct Filters {
 /// time this fingerprint is seen, otherwise bumping its occurrence count — and links the record
 /// to it. The full original app also fires alerts and spike detection here; neither integrations
 /// nor alert rules are built yet, so this only does the grouping itself.
-pub async fn record_exception(project_id: i64, record_id: i64, hash: &str, title: &str, message: &str) -> laravel::Result<()> {
-    let existing = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::hash.eq(hash)).first().await?;
+pub async fn record_exception(
+    project_id: i64,
+    record_id: i64,
+    hash: &str,
+    title: &str,
+    message: &str,
+) -> laravel::Result<()> {
+    let existing = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::hash.eq(hash))
+        .first()
+        .await?;
 
     let now = laravel::now().timestamp();
 
@@ -46,7 +55,10 @@ pub async fn record_exception(project_id: i64, record_id: i64, hash: &str, title
         }
     };
 
-    Record::query().filter(Record::id.eq(record_id)).update_values(values! { issue_id: issue.id }).await?;
+    Record::query()
+        .filter(Record::id.eq(record_id))
+        .update_values(values! { issue_id: issue.id })
+        .await?;
 
     Ok(())
 }
@@ -56,8 +68,16 @@ pub async fn record_exception(project_id: i64, record_id: i64, hash: &str, title
 /// but tagged `r#type: "performance"` (exceptions default to "exception") so the Issues page's
 /// own exceptions/performance view toggle can tell them apart. Returns the issue id and whether
 /// this call created it, so the caller only notifies on a breach it hasn't already alerted on.
-pub async fn record_slow_performance(project_id: i64, hash: &str, title: &str, message: &str) -> laravel::Result<(i64, bool)> {
-    let existing = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::hash.eq(hash)).first().await?;
+pub async fn record_slow_performance(
+    project_id: i64,
+    hash: &str,
+    title: &str,
+    message: &str,
+) -> laravel::Result<(i64, bool)> {
+    let existing = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::hash.eq(hash))
+        .first()
+        .await?;
 
     let now = laravel::now().timestamp();
 
@@ -158,7 +178,10 @@ async fn records_count_by_issue(issue_ids: &[i64]) -> laravel::Result<HashMap<i6
         .get::<Row>()
         .await?;
 
-    Ok(rows.into_iter().filter_map(|row| row.issue_id.map(|id| (id, row.count))).collect())
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| row.issue_id.map(|id| (id, row.count)))
+        .collect())
 }
 
 async fn users_by_id(ids: &[i64]) -> laravel::Result<HashMap<i64, Value>> {
@@ -168,14 +191,31 @@ async fn users_by_id(ids: &[i64]) -> laravel::Result<HashMap<i64, Value>> {
 
     let users = User::query().filter(User::id.is_in(ids.to_vec())).get().await?;
 
-    Ok(users.into_iter().map(|user| (user.id, json!({ "id": user.id, "name": user.name, "email": user.email }))).collect())
+    Ok(users
+        .into_iter()
+        .map(|user| {
+            (
+                user.id,
+                json!({ "id": user.id, "name": user.name, "email": user.email }),
+            )
+        })
+        .collect())
 }
 
 /// Open/resolved/ignored counts for the issues summary strip.
 pub async fn issue_counts(project_id: i64) -> laravel::Result<Value> {
-    let open = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::status.eq("open")).count().await?;
-    let resolved = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::status.eq("resolved")).count().await?;
-    let ignored = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::status.eq("ignored")).count().await?;
+    let open = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::status.eq("open"))
+        .count()
+        .await?;
+    let resolved = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::status.eq("resolved"))
+        .count()
+        .await?;
+    let ignored = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::status.eq("ignored"))
+        .count()
+        .await?;
 
     Ok(json!({ "open": open, "resolved": resolved, "ignored": ignored }))
 }
@@ -183,10 +223,20 @@ pub async fn issue_counts(project_id: i64) -> laravel::Result<Value> {
 /// Resolution-rate and average-resolution-time stats for the issues dashboard.
 pub async fn performance_stats(project_id: i64) -> laravel::Result<Value> {
     let total = Issue::query().filter(Issue::project_id.eq(project_id)).count().await?;
-    let resolved = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::status.eq("resolved")).count().await?;
-    let open = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::status.eq("open")).count().await?;
+    let resolved = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::status.eq("resolved"))
+        .count()
+        .await?;
+    let open = Issue::query()
+        .filter(Issue::project_id.eq(project_id) & Issue::status.eq("open"))
+        .count()
+        .await?;
 
-    let resolution_rate = if total > 0 { (resolved as f64 / total as f64 * 1000.0).round() / 10.0 } else { 0.0 };
+    let resolution_rate = if total > 0 {
+        (resolved as f64 / total as f64 * 1000.0).round() / 10.0
+    } else {
+        0.0
+    };
 
     #[derive(FromRow)]
     struct AvgRow {
@@ -199,7 +249,10 @@ pub async fn performance_stats(project_id: i64) -> laravel::Result<Value> {
         .first::<AvgRow>()
         .await?;
 
-    let avg_resolution_hours = avg_row.and_then(|row| row.avg_seconds).map(|seconds| (seconds / 3600.0 * 10.0).round() / 10.0).unwrap_or(0.0);
+    let avg_resolution_hours = avg_row
+        .and_then(|row| row.avg_seconds)
+        .map(|seconds| (seconds / 3600.0 * 10.0).round() / 10.0)
+        .unwrap_or(0.0);
 
     #[derive(FromRow)]
     struct TrendRow {
@@ -209,7 +262,10 @@ pub async fn performance_stats(project_id: i64) -> laravel::Result<Value> {
 
     let trend: Vec<TrendRow> = db::table("issues")
         .filter(col("project_id").eq(project_id) & col("created_at").ge(db::raw!("DATE_SUB(NOW(), INTERVAL 30 DAY)")))
-        .select([db::raw!("DATE(created_at)").alias("date"), col("id").count().alias("count")])
+        .select([
+            db::raw!("DATE(created_at)").alias("date"),
+            col("id").count().alias("count"),
+        ])
         .group_by([db::raw!("date")])
         .get::<TrendRow>()
         .await?;
@@ -251,10 +307,19 @@ pub async fn update_issue(mut issue: Issue, update: IssueUpdate, actor_user_id: 
     if let Some(status) = &update.status
         && *status != old_status
     {
-        log_activity(issue.id, actor_user_id, "status_change", format!("changed status from {old_status} to {status}")).await?;
+        log_activity(
+            issue.id,
+            actor_user_id,
+            "status_change",
+            format!("changed status from {old_status} to {status}"),
+        )
+        .await?;
 
         if status == "resolved" && issue.resolved_at.is_none() {
-            laravel::model::update!(issue { resolved_at: Some(laravel::now().timestamp()) }).await?;
+            laravel::model::update!(issue {
+                resolved_at: Some(laravel::now().timestamp())
+            })
+            .await?;
         }
     }
 
@@ -262,17 +327,32 @@ pub async fn update_issue(mut issue: Issue, update: IssueUpdate, actor_user_id: 
         && assigned_to != old_assigned_to
     {
         let assignee_name = match assigned_to {
-            Some(id) => User::find(id).await?.map(|user| user.name).unwrap_or_else(|| "Unknown User".to_string()),
+            Some(id) => User::find(id)
+                .await?
+                .map(|user| user.name)
+                .unwrap_or_else(|| "Unknown User".to_string()),
             None => "Unassigned".to_string(),
         };
 
-        log_activity(issue.id, actor_user_id, "assignment", format!("assigned this issue to {assignee_name}")).await?;
+        log_activity(
+            issue.id,
+            actor_user_id,
+            "assignment",
+            format!("assigned this issue to {assignee_name}"),
+        )
+        .await?;
     }
 
     if let Some(priority) = &update.priority
         && *priority != old_priority
     {
-        log_activity(issue.id, actor_user_id, "priority_change", format!("changed priority from {old_priority} to {priority}")).await?;
+        log_activity(
+            issue.id,
+            actor_user_id,
+            "priority_change",
+            format!("changed priority from {old_priority} to {priority}"),
+        )
+        .await?;
     }
 
     Ok(())
@@ -282,7 +362,12 @@ pub async fn add_comment(issue_id: i64, actor_user_id: Option<i64>, content: Str
     log_activity(issue_id, actor_user_id, "comment", content).await
 }
 
-async fn log_activity(issue_id: i64, user_id: Option<i64>, activity_type: &str, content: String) -> laravel::Result<()> {
+async fn log_activity(
+    issue_id: i64,
+    user_id: Option<i64>,
+    activity_type: &str,
+    content: String,
+) -> laravel::Result<()> {
     laravel::model::create!(IssueActivity {
         issue_id,
         user_id,

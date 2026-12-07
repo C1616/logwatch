@@ -39,7 +39,11 @@ struct LipilaSettings {
 
 impl Default for LipilaSettings {
     fn default() -> Self {
-        Self { mode: default_mode(), api_key: None, webhook_secret: None }
+        Self {
+            mode: default_mode(),
+            api_key: None,
+            webhook_secret: None,
+        }
     }
 }
 
@@ -58,7 +62,11 @@ struct AiDefaultSettings {
 
 impl Default for AiDefaultSettings {
     fn default() -> Self {
-        Self { provider: default_ai_provider(), model: String::new(), api_key: None }
+        Self {
+            provider: default_ai_provider(),
+            model: String::new(),
+            api_key: None,
+        }
     }
 }
 

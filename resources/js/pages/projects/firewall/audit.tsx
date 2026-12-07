@@ -38,10 +38,7 @@ const ActionBadge = ({ action }: { action: string }) => {
             );
         default:
             return (
-                <Badge
-                    variant="outline"
-                    className="text-[9px] font-black uppercase"
-                >
+                <Badge variant="outline" className="text-[9px] font-black uppercase">
                     {action}
                 </Badge>
             );
@@ -51,8 +48,7 @@ const ActionBadge = ({ action }: { action: string }) => {
 export default function FirewallAudit({ logs }: { logs: any[] }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
 
     const navItems = [
         {
@@ -104,9 +100,7 @@ export default function FirewallAudit({ logs }: { logs: any[] }) {
                 <div className="space-y-6">
                     <div className="flex items-center justify-between">
                         <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-black tracking-tight text-foreground">
-                                Audit Log
-                            </h2>
+                            <h2 className="text-xl font-black tracking-tight text-foreground">Audit Log</h2>
                             <p className="text-xs text-muted-foreground">
                                 Track manual and automated firewall actions.
                             </p>
@@ -144,14 +138,9 @@ export default function FirewallAudit({ logs }: { logs: any[] }) {
                                 </thead>
                                 <tbody className="divide-y divide-border">
                                     {logs.map((log) => (
-                                        <tr
-                                            key={log.id}
-                                            className="group transition-colors hover:bg-muted/20"
-                                        >
+                                        <tr key={log.id} className="group transition-colors hover:bg-muted/20">
                                             <td className="p-4">
-                                                <ActionBadge
-                                                    action={log.action}
-                                                />
+                                                <ActionBadge action={log.action} />
                                             </td>
                                             <td className="p-4">
                                                 <span className="text-xs font-bold text-foreground">
@@ -179,9 +168,7 @@ export default function FirewallAudit({ logs }: { logs: any[] }) {
                                             <td className="p-4">
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                     <Clock className="size-3.5" />
-                                                    {new Date(
-                                                        log.created_at,
-                                                    ).toLocaleString()}
+                                                    {new Date(log.created_at).toLocaleString()}
                                                 </div>
                                             </td>
                                         </tr>
@@ -197,12 +184,9 @@ export default function FirewallAudit({ logs }: { logs: any[] }) {
                                 <List className="size-8 text-muted-foreground/30" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="text-lg font-black text-foreground">
-                                    No logs found
-                                </h3>
+                                <h3 className="text-lg font-black text-foreground">No logs found</h3>
                                 <p className="max-w-xs text-xs text-muted-foreground">
-                                    There are no firewall events matching your
-                                    current filters.
+                                    There are no firewall events matching your current filters.
                                 </p>
                             </div>
                         </div>

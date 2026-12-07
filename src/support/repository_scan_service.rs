@@ -40,11 +40,19 @@ impl Scanner {
 /// Queues one scanner for a repository, unless one of its scans is already queued or running.
 /// Returns whether it was actually queued, so a caller running several scanners (or a scheduled
 /// job running over many repositories) can report what it skipped.
-pub async fn queue(project: &Project, repository: &ConnectedRepository, scanner: Scanner, triggered_by: &str) -> laravel::Result<bool> {
+pub async fn queue(
+    project: &Project,
+    repository: &ConnectedRepository,
+    scanner: Scanner,
+    triggered_by: &str,
+) -> laravel::Result<bool> {
     match scanner {
         Scanner::Code => {
             if RepoScan::query()
-                .filter(RepoScan::connected_repository_id.eq(repository.id) & (RepoScan::status.eq("queued") | RepoScan::status.eq("running")))
+                .filter(
+                    RepoScan::connected_repository_id.eq(repository.id)
+                        & (RepoScan::status.eq("queued") | RepoScan::status.eq("running")),
+                )
                 .exists()
                 .await?
             {
@@ -71,7 +79,10 @@ pub async fn queue(project: &Project, repository: &ConnectedRepository, scanner:
         }
         Scanner::Secrets => {
             if SecretScan::query()
-                .filter(SecretScan::connected_repository_id.eq(repository.id) & (SecretScan::status.eq("queued") | SecretScan::status.eq("running")))
+                .filter(
+                    SecretScan::connected_repository_id.eq(repository.id)
+                        & (SecretScan::status.eq("queued") | SecretScan::status.eq("running")),
+                )
                 .exists()
                 .await?
             {
@@ -147,8 +158,16 @@ pub async fn queue(project: &Project, repository: &ConnectedRepository, scanner:
 /// heap exceeds this box's entire RAM (see that comment). Kept ready to re-enable with a one-line
 /// change once the server has more memory.
 #[allow(dead_code)]
-async fn queue_codeql_alongside_code(project: &Project, repository: &ConnectedRepository, triggered_by: &str) -> laravel::Result<bool> {
-    if CodeqlScan::query().filter(CodeqlScan::status.eq("queued") | CodeqlScan::status.eq("running")).exists().await? {
+async fn queue_codeql_alongside_code(
+    project: &Project,
+    repository: &ConnectedRepository,
+    triggered_by: &str,
+) -> laravel::Result<bool> {
+    if CodeqlScan::query()
+        .filter(CodeqlScan::status.eq("queued") | CodeqlScan::status.eq("running"))
+        .exists()
+        .await?
+    {
         return Ok(false);
     }
 
@@ -170,32 +189,73 @@ async fn queue_codeql_alongside_code(project: &Project, repository: &ConnectedRe
 pub async fn last_scanned_at(connected_repository_id: i64) -> laravel::Result<Option<Timestamp>> {
     let mut latest: Option<Timestamp> = None;
 
-    if let Some(scan) = RepoScan::query().filter(RepoScan::connected_repository_id.eq(connected_repository_id)).latest(RepoScan::id).first().await? {
+    if let Some(scan) = RepoScan::query()
+        .filter(RepoScan::connected_repository_id.eq(connected_repository_id))
+        .latest(RepoScan::id)
+        .first()
+        .await?
+    {
         latest = Some(scan.created_at);
     }
 
-    if let Some(scan) =
-        SupplyChainScan::query().filter(SupplyChainScan::connected_repository_id.eq(connected_repository_id)).latest(SupplyChainScan::id).first().await?
+    if let Some(scan) = SupplyChainScan::query()
+        .filter(SupplyChainScan::connected_repository_id.eq(connected_repository_id))
+        .latest(SupplyChainScan::id)
+        .first()
+        .await?
     {
-        latest = latest.map_or(Some(scan.created_at), |current| Some(if scan.created_at > current { scan.created_at } else { current }));
+        latest = latest.map_or(Some(scan.created_at), |current| {
+            Some(if scan.created_at > current {
+                scan.created_at
+            } else {
+                current
+            })
+        });
     }
 
-    if let Some(scan) =
-        ContainerScan::query().filter(ContainerScan::connected_repository_id.eq(connected_repository_id)).latest(ContainerScan::id).first().await?
+    if let Some(scan) = ContainerScan::query()
+        .filter(ContainerScan::connected_repository_id.eq(connected_repository_id))
+        .latest(ContainerScan::id)
+        .first()
+        .await?
     {
-        latest = latest.map_or(Some(scan.created_at), |current| Some(if scan.created_at > current { scan.created_at } else { current }));
+        latest = latest.map_or(Some(scan.created_at), |current| {
+            Some(if scan.created_at > current {
+                scan.created_at
+            } else {
+                current
+            })
+        });
     }
 
-    if let Some(scan) =
-        SecretScan::query().filter(SecretScan::connected_repository_id.eq(connected_repository_id)).latest(SecretScan::id).first().await?
+    if let Some(scan) = SecretScan::query()
+        .filter(SecretScan::connected_repository_id.eq(connected_repository_id))
+        .latest(SecretScan::id)
+        .first()
+        .await?
     {
-        latest = latest.map_or(Some(scan.created_at), |current| Some(if scan.created_at > current { scan.created_at } else { current }));
+        latest = latest.map_or(Some(scan.created_at), |current| {
+            Some(if scan.created_at > current {
+                scan.created_at
+            } else {
+                current
+            })
+        });
     }
 
-    if let Some(scan) =
-        CodeqlScan::query().filter(CodeqlScan::connected_repository_id.eq(connected_repository_id)).latest(CodeqlScan::id).first().await?
+    if let Some(scan) = CodeqlScan::query()
+        .filter(CodeqlScan::connected_repository_id.eq(connected_repository_id))
+        .latest(CodeqlScan::id)
+        .first()
+        .await?
     {
-        latest = latest.map_or(Some(scan.created_at), |current| Some(if scan.created_at > current { scan.created_at } else { current }));
+        latest = latest.map_or(Some(scan.created_at), |current| {
+            Some(if scan.created_at > current {
+                scan.created_at
+            } else {
+                current
+            })
+        });
     }
 
     Ok(latest)
@@ -205,7 +265,13 @@ pub async fn last_scanned_at(connected_repository_id: i64) -> laravel::Result<Op
 /// used to decide whether a weekly auto-scan is due, without needing `Timestamp` arithmetic in
 /// Rust (the comparison runs in SQL instead).
 pub async fn scanned_within_days(connected_repository_id: i64, days: i64) -> laravel::Result<bool> {
-    for table_name in ["repo_scans", "supply_chain_scans", "container_scans", "secret_scans", "codeql_scans"] {
+    for table_name in [
+        "repo_scans",
+        "supply_chain_scans",
+        "container_scans",
+        "secret_scans",
+        "codeql_scans",
+    ] {
         let exists = db::table(table_name)
             .filter(
                 col("connected_repository_id").eq(connected_repository_id)
@@ -251,7 +317,10 @@ pub async fn open_findings_breakdown(project_id: i64) -> laravel::Result<HashMap
 
     let mut breakdown: HashMap<i64, HashMap<String, i64>> = HashMap::new();
     for row in rows {
-        breakdown.entry(row.connected_repository_id).or_default().insert(row.source, row.count);
+        breakdown
+            .entry(row.connected_repository_id)
+            .or_default()
+            .insert(row.source, row.count);
     }
 
     Ok(breakdown)
@@ -262,5 +331,8 @@ pub async fn open_findings_breakdown(project_id: i64) -> laravel::Result<HashMap
 pub async fn open_findings_counts(project_id: i64) -> laravel::Result<HashMap<i64, i64>> {
     let breakdown = open_findings_breakdown(project_id).await?;
 
-    Ok(breakdown.into_iter().map(|(repository_id, by_source)| (repository_id, by_source.values().sum())).collect())
+    Ok(breakdown
+        .into_iter()
+        .map(|(repository_id, by_source)| (repository_id, by_source.values().sum()))
+        .collect())
 }

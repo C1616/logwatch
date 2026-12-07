@@ -20,12 +20,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function CancelInvitationModal({
-    team,
-    invitation,
-    open,
-    onOpenChange,
-}: Props) {
+export default function CancelInvitationModal({ team, invitation, open, onOpenChange }: Props) {
     const [processing, setProcessing] = useState(false);
 
     const cancelInvitation = () => {
@@ -46,8 +41,7 @@ export default function CancelInvitationModal({
                 <DialogHeader>
                     <DialogTitle>Cancel invitation</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to cancel the invitation for{' '}
-                        <strong>{invitation?.email}</strong>?
+                        Are you sure you want to cancel the invitation for <strong>{invitation?.email}</strong>?
                     </DialogDescription>
                 </DialogHeader>
 

@@ -3,7 +3,10 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::models::{CodeqlScan, ConnectedRepository, ContainerScan, Project, RepoScan, RuleException, SecretScan, SupplyChainScan, Team, User};
+use crate::models::{
+    CodeqlScan, ConnectedRepository, ContainerScan, Project, RepoScan, RuleException, SecretScan, SupplyChainScan,
+    Team, User,
+};
 use crate::support::repository_scan_service::Scanner;
 use crate::support::{get_setting, github_app_client, repository_scan_service};
 
@@ -14,14 +17,22 @@ async fn rule_exceptions_summary(connected_repository_id: i64) -> laravel::Resul
         .get()
         .await?;
 
-    Ok(exceptions.into_iter().map(|exception| json!({ "id": exception.id, "rule": exception.rule, "reason": exception.reason })).collect())
+    Ok(exceptions
+        .into_iter()
+        .map(|exception| json!({ "id": exception.id, "rule": exception.rule, "reason": exception.reason }))
+        .collect())
 }
 
 /// Most vulnerabilities (or flagged licenses) sent to the browser per repository.
 const MAX_VULNERABILITIES_SHOWN: usize = 50;
 
 fn github_installation_id(project: &Project) -> Option<String> {
-    project.settings_value().get("github")?.get("installation_id")?.as_str().map(str::to_string)
+    project
+        .settings_value()
+        .get("github")?
+        .get("installation_id")?
+        .as_str()
+        .map(str::to_string)
 }
 
 async fn supply_chain_summary(connected_repository_id: i64, open_count: i64) -> laravel::Result<Option<Value>> {
@@ -33,14 +44,22 @@ async fn supply_chain_summary(connected_repository_id: i64, open_count: i64) -> 
 
     let Some(scan) = scan else { return Ok(None) };
 
-    let parse = |value: &Option<String>| value.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok());
+    let parse = |value: &Option<String>| {
+        value
+            .as_deref()
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+    };
 
-    let mut vulnerabilities = parse(&scan.vulnerabilities).and_then(|v| v.as_array().cloned()).unwrap_or_default();
+    let mut vulnerabilities = parse(&scan.vulnerabilities)
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default();
     vulnerabilities.truncate(MAX_VULNERABILITIES_SHOWN);
 
     let manifests = parse(&scan.manifests).unwrap_or_else(|| json!([]));
     let sbom_available = scan.sbom.as_ref().is_some_and(|sbom| !sbom.is_empty());
-    let licenses = parse(&scan.licenses).and_then(|value| value.as_array().cloned()).unwrap_or_default();
+    let licenses = parse(&scan.licenses)
+        .and_then(|value| value.as_array().cloned())
+        .unwrap_or_default();
 
     Ok(Some(json!({
         "status": scan.status,
@@ -172,7 +191,9 @@ async fn codeql_scan_summary(connected_repository_id: i64, open_count: i64) -> l
 /// One scan's status, as every `*_scan_summary` reports it — used to roll four separate scan
 /// types (plus CodeQL, folded into "code") up into one overall repository status.
 fn scan_status(scan: &Option<Value>) -> Option<&str> {
-    scan.as_ref().and_then(|scan| scan.get("status")).and_then(Value::as_str)
+    scan.as_ref()
+        .and_then(|scan| scan.get("status"))
+        .and_then(Value::as_str)
 }
 
 /// The repository's overall status: a real scan result instead of the permanent placeholder this
@@ -190,13 +211,21 @@ fn repository_status(
     // CodeQL attempt — if it ever ran one before being disabled — would otherwise sit there
     // forever as a stale "failed" scan, permanently poisoning the repo's overall status even
     // after every active scanner genuinely passes.
-    let statuses = [scan_status(code_scan), scan_status(secret_scan), scan_status(supply_chain), scan_status(container_scan)];
+    let statuses = [
+        scan_status(code_scan),
+        scan_status(secret_scan),
+        scan_status(supply_chain),
+        scan_status(container_scan),
+    ];
 
-    if statuses.iter().any(|status| matches!(status, Some("queued") | Some("running"))) {
+    if statuses
+        .iter()
+        .any(|status| matches!(status, Some("queued") | Some("running")))
+    {
         return "scanning";
     }
 
-    if statuses.iter().any(|status| *status == Some("failed")) {
+    if statuses.contains(&Some("failed")) {
         return "scan_failed";
     }
 
@@ -220,7 +249,10 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         webhook_secret: Option<String>,
     }
     let github_settings: GithubSettings = get_setting("integrations.github").await?;
-    let github_webhook_configured = github_settings.webhook_secret.as_ref().is_some_and(|secret| !secret.is_empty());
+    let github_webhook_configured = github_settings
+        .webhook_secret
+        .as_ref()
+        .is_some_and(|secret| !secret.is_empty());
 
     let connected_repositories = ConnectedRepository::query()
         .filter(ConnectedRepository::project_id.eq(project.id))
@@ -252,7 +284,13 @@ pub async fn index(_team: Team, project: Project) -> laravel::Result<Page> {
         let rule_exceptions = rule_exceptions_summary(repo.id).await?;
         let last_scanned_at = repository_scan_service::last_scanned_at(repo.id).await?;
 
-        let status = repository_status(&code_scan, &secret_scan, &supply_chain, &container_scan, total_open_count);
+        let status = repository_status(
+            &code_scan,
+            &secret_scan,
+            &supply_chain,
+            &container_scan,
+            total_open_count,
+        );
 
         repositories.push(json!({
             "id": repo.id,
@@ -301,7 +339,10 @@ pub async fn scan_supply_chain(project: Project, repository: ConnectedRepository
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
     if !repository_scan_service::queue(&project, &repository, Scanner::SupplyChain, "manual").await? {
-        return Err(laravel::abort_with(422, "A dependency scan was started for this repository a moment ago. Please wait a minute."));
+        return Err(laravel::abort_with(
+            422,
+            "A dependency scan was started for this repository a moment ago. Please wait a minute.",
+        ));
     }
 
     Ok(Redirect::back())
@@ -324,7 +365,10 @@ pub async fn scan_container(project: Project, repository: ConnectedRepository) -
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
     if !repository_scan_service::queue(&project, &repository, Scanner::Container, "manual").await? {
-        return Err(laravel::abort_with(422, "A container scan was started for this repository a moment ago. Please wait a couple of minutes."));
+        return Err(laravel::abort_with(
+            422,
+            "A container scan was started for this repository a moment ago. Please wait a couple of minutes.",
+        ));
     }
 
     Ok(Redirect::back())
@@ -334,7 +378,10 @@ pub async fn scan_secrets(project: Project, repository: ConnectedRepository) -> 
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
     if !repository_scan_service::queue(&project, &repository, Scanner::Secrets, "manual").await? {
-        return Err(laravel::abort_with(422, "A secret history scan was started for this repository a moment ago. Please wait a couple of minutes."));
+        return Err(laravel::abort_with(
+            422,
+            "A secret history scan was started for this repository a moment ago. Please wait a couple of minutes.",
+        ));
     }
 
     Ok(Redirect::back())
@@ -342,13 +389,23 @@ pub async fn scan_secrets(project: Project, repository: ConnectedRepository) -> 
 
 /// Replaces the four separate "Scan" buttons: the user picks which scanner(s) to run and they're
 /// all queued through the same guarded path (skipping any already queued/running), in one action.
-pub async fn scan_now(project: Project, repository: ConnectedRepository, Json(body): Json<Value>) -> laravel::Result<Redirect> {
+pub async fn scan_now(
+    project: Project,
+    repository: ConnectedRepository,
+    Json(body): Json<Value>,
+) -> laravel::Result<Redirect> {
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
     let requested: Vec<Scanner> = body
         .get("scanners")
         .and_then(Value::as_array)
-        .map(|values| values.iter().filter_map(Value::as_str).filter_map(Scanner::parse).collect())
+        .map(|values| {
+            values
+                .iter()
+                .filter_map(Value::as_str)
+                .filter_map(Scanner::parse)
+                .collect()
+        })
         .unwrap_or_else(|| Scanner::ALL.to_vec());
 
     laravel::abort_if(requested.is_empty(), 422)?;
@@ -366,14 +423,24 @@ pub struct AvailableQuery {
 }
 
 pub async fn available(project: Project, Query(query): Query<AvailableQuery>) -> laravel::Result<Json<Value>> {
-    let provider = if query.provider.as_deref() == Some("gitlab") { "gitlab" } else { "github" };
+    let provider = if query.provider.as_deref() == Some("gitlab") {
+        "gitlab"
+    } else {
+        "github"
+    };
 
     if provider == "gitlab" {
-        return Err(laravel::abort_with(422, "GitLab is not connected for this project yet."));
+        return Err(laravel::abort_with(
+            422,
+            "GitLab is not connected for this project yet.",
+        ));
     }
 
     let Some(installation_id) = github_installation_id(&project) else {
-        return Err(laravel::abort_with(422, "GitHub is not connected for this project yet."));
+        return Err(laravel::abort_with(
+            422,
+            "GitHub is not connected for this project yet.",
+        ));
     };
 
     let repositories = github_app_client::installation_repositories(&installation_id)
@@ -399,9 +466,17 @@ pub async fn store(
     project: Project,
     Json(body): Json<Value>,
 ) -> laravel::Result<Redirect> {
-    let provider = body.get("provider").and_then(Value::as_str).unwrap_or("github").to_string();
+    let provider = body
+        .get("provider")
+        .and_then(Value::as_str)
+        .unwrap_or("github")
+        .to_string();
 
-    let repos = body.get("repositories").and_then(Value::as_array).cloned().unwrap_or_default();
+    let repos = body
+        .get("repositories")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     laravel::abort_if(repos.is_empty(), 422)?;
 
     for repo in &repos {
@@ -412,7 +487,9 @@ pub async fn store(
             continue;
         };
 
-        let Some(full_name) = repo.get("full_name").and_then(Value::as_str) else { continue };
+        let Some(full_name) = repo.get("full_name").and_then(Value::as_str) else {
+            continue;
+        };
         let html_url = repo.get("html_url").and_then(Value::as_str);
 
         let exists = ConnectedRepository::query()
@@ -460,31 +537,52 @@ pub async fn update(
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
     if let Some(enabled) = form.pr_reviews_enabled {
-        update!(repository { pr_reviews_enabled: enabled }).await?;
+        update!(repository {
+            pr_reviews_enabled: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.auto_patch_enabled {
-        update!(repository { auto_patch_enabled: enabled }).await?;
+        update!(repository {
+            auto_patch_enabled: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.block_merge_on_findings {
-        update!(repository { block_merge_on_findings: enabled }).await?;
+        update!(repository {
+            block_merge_on_findings: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.auto_scan_on_push {
-        update!(repository { auto_scan_on_push: enabled }).await?;
+        update!(repository {
+            auto_scan_on_push: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.auto_scan_daily {
-        update!(repository { auto_scan_daily: enabled }).await?;
+        update!(repository {
+            auto_scan_daily: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.auto_scan_weekly {
-        update!(repository { auto_scan_weekly: enabled }).await?;
+        update!(repository {
+            auto_scan_weekly: enabled
+        })
+        .await?;
     }
 
     if let Some(enabled) = form.production_facing {
-        update!(repository { production_facing: enabled }).await?;
+        update!(repository {
+            production_facing: enabled
+        })
+        .await?;
     }
 
     Ok(Redirect::back())
@@ -502,7 +600,10 @@ pub async fn sbom(project: Project, repository: ConnectedRepository) -> laravel:
         .await?;
 
     let Some(sbom) = scan.and_then(|scan| scan.sbom).filter(|sbom| !sbom.is_empty()) else {
-        return Err(laravel::abort_with(404, "No SBOM has been generated for this repository yet."));
+        return Err(laravel::abort_with(
+            404,
+            "No SBOM has been generated for this repository yet.",
+        ));
     };
 
     let filename = format!("{}-sbom.cdx.json", repository.full_name.replace('/', "-"));
@@ -513,7 +614,10 @@ pub async fn sbom(project: Project, repository: ConnectedRepository) -> laravel:
 pub async fn destroy(project: Project, repository: ConnectedRepository) -> laravel::Result<Redirect> {
     laravel::abort_unless(repository.project_id == project.id, 404)?;
 
-    ConnectedRepository::query().filter(ConnectedRepository::id.eq(repository.id)).delete().await?;
+    ConnectedRepository::query()
+        .filter(ConnectedRepository::id.eq(repository.id))
+        .delete()
+        .await?;
 
     Ok(Redirect::back())
 }

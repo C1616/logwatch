@@ -1,289 +1,377 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults, validateParameters } from './../../../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+    applyUrlDefaults,
+    validateParameters,
+} from './../../../../../wayfinder';
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::store
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::store
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations'
  */
-export const store = (args?: { team?: string | { slug: string } } | [team: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (
+    args?: { team?: string | { slug: string } } | [team: string | { slug: string }] | string | { slug: string },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
-})
+});
 
 store.definition = {
-    methods: ["post"],
+    methods: ['post'],
     url: '/settings/teams/{team?}/invitations',
-} satisfies RouteDefinition<["post"]>
+} satisfies RouteDefinition<['post']>;
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::store
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::store
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations'
  */
-store.url = (args?: { team?: string | { slug: string } } | [team: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
+store.url = (
+    args?: { team?: string | { slug: string } } | [team: string | { slug: string }] | string | { slug: string },
+    options?: RouteQueryOptions,
+) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { team: args }
+        args = { team: args };
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
-            args = { team: args.slug }
-        }
-    
+    if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
+        args = { team: args.slug };
+    }
+
     if (Array.isArray(args)) {
         args = {
-                    team: args[0],
-                }
+            team: args[0],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
-    validateParameters(args, [
-            "team",
-        ])
+    validateParameters(args, ['team']);
 
     const parsedArgs = {
-                        team: (typeof args?.team === 'object'
-                ? args.team.slug
-                : args?.team) ?? '$currentTeam',
-                }
+        team: (typeof args?.team === 'object' ? args.team.slug : args?.team) ?? '$currentTeam',
+    };
 
-    return store.definition.url
-            .replace('{team?}', parsedArgs.team?.toString() ?? '')
-            .replace(/\/+$/, '') + queryParams(options)
-}
+    return (
+        store.definition.url.replace('{team?}', parsedArgs.team?.toString() ?? '').replace(/\/+$/, '') +
+        queryParams(options)
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::store
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::store
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations'
  */
-store.post = (args?: { team?: string | { slug: string } } | [team: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (
+    args?: { team?: string | { slug: string } } | [team: string | { slug: string }] | string | { slug: string },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::store
- * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
- * @param team - Default: '$currentTeam'
- * @route '/settings/teams/{team?}/invitations'
- */
-    const storeForm = (args?: { team?: string | { slug: string } } | [team: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::store
- * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
- * @param team - Default: '$currentTeam'
- * @route '/settings/teams/{team?}/invitations'
- */
-        storeForm.post = (args?: { team?: string | { slug: string } } | [team: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(args, options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::store
+ * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
+ * @param team - Default: '$currentTeam'
+ * @route '/settings/teams/{team?}/invitations'
+ */
+const storeForm = (
+    args?: { team?: string | { slug: string } } | [team: string | { slug: string }] | string | { slug: string },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::store
+ * @see app/Http/Controllers/Teams/TeamInvitationController.php:23
+ * @param team - Default: '$currentTeam'
+ * @route '/settings/teams/{team?}/invitations'
+ */
+storeForm.post = (
+    args?: { team?: string | { slug: string } } | [team: string | { slug: string }] | string | { slug: string },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(args, options),
+    method: 'post',
+});
+
+store.form = storeForm;
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations/{invitation}'
  */
-export const destroy = (args: { team?: string | { slug: string }, invitation: string | { code: string } } | [team: string | { slug: string }, invitation: string | { code: string } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (
+    args:
+        | { team?: string | { slug: string }; invitation: string | { code: string } }
+        | [team: string | { slug: string }, invitation: string | { code: string }],
+    options?: RouteQueryOptions,
+): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
-})
+});
 
 destroy.definition = {
-    methods: ["delete"],
+    methods: ['delete'],
     url: '/settings/teams/{team?}/invitations/{invitation}',
-} satisfies RouteDefinition<["delete"]>
+} satisfies RouteDefinition<['delete']>;
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations/{invitation}'
  */
-destroy.url = (args: { team?: string | { slug: string }, invitation: string | { code: string } } | [team: string | { slug: string }, invitation: string | { code: string } ], options?: RouteQueryOptions) => {
+destroy.url = (
+    args:
+        | { team?: string | { slug: string }; invitation: string | { code: string } }
+        | [team: string | { slug: string }, invitation: string | { code: string }],
+    options?: RouteQueryOptions,
+) => {
     if (Array.isArray(args)) {
         args = {
-                    team: args[0],
-                    invitation: args[1],
-                }
+            team: args[0],
+            invitation: args[1],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
-    validateParameters(args, [
-            "team",
-        ])
+    validateParameters(args, ['team']);
 
     const parsedArgs = {
-                        team: (typeof args.team === 'object'
-                ? args.team.slug
-                : args.team) ?? '$currentTeam',
-                                invitation: typeof args.invitation === 'object'
-                ? args.invitation.code
-                : args.invitation,
-                }
+        team: (typeof args.team === 'object' ? args.team.slug : args.team) ?? '$currentTeam',
+        invitation: typeof args.invitation === 'object' ? args.invitation.code : args.invitation,
+    };
 
-    return destroy.definition.url
+    return (
+        destroy.definition.url
             .replace('{team?}', parsedArgs.team?.toString() ?? '')
             .replace('{invitation}', parsedArgs.invitation.toString())
             .replace(/\/+$/, '') + queryParams(options)
-}
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
  * @param team - Default: '$currentTeam'
  * @route '/settings/teams/{team?}/invitations/{invitation}'
  */
-destroy.delete = (args: { team?: string | { slug: string }, invitation: string | { code: string } } | [team: string | { slug: string }, invitation: string | { code: string } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (
+    args:
+        | { team?: string | { slug: string }; invitation: string | { code: string } }
+        | [team: string | { slug: string }, invitation: string | { code: string }],
+    options?: RouteQueryOptions,
+): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
- * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
- * @param team - Default: '$currentTeam'
- * @route '/settings/teams/{team?}/invitations/{invitation}'
- */
-    const destroyForm = (args: { team?: string | { slug: string }, invitation: string | { code: string } } | [team: string | { slug: string }, invitation: string | { code: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: destroy.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'DELETE',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
- * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
- * @param team - Default: '$currentTeam'
- * @route '/settings/teams/{team?}/invitations/{invitation}'
- */
-        destroyForm.delete = (args: { team?: string | { slug: string }, invitation: string | { code: string } } | [team: string | { slug: string }, invitation: string | { code: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: destroy.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'DELETE',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    destroy.form = destroyForm
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
+ * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
+ * @param team - Default: '$currentTeam'
+ * @route '/settings/teams/{team?}/invitations/{invitation}'
+ */
+const destroyForm = (
+    args:
+        | { team?: string | { slug: string }; invitation: string | { code: string } }
+        | [team: string | { slug: string }, invitation: string | { code: string }],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: destroy.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery),
+        },
+    }),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::destroy
+ * @see app/Http/Controllers/Teams/TeamInvitationController.php:45
+ * @param team - Default: '$currentTeam'
+ * @route '/settings/teams/{team?}/invitations/{invitation}'
+ */
+destroyForm.delete = (
+    args:
+        | { team?: string | { slug: string }; invitation: string | { code: string } }
+        | [team: string | { slug: string }, invitation: string | { code: string }],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: destroy.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery),
+        },
+    }),
+    method: 'post',
+});
+
+destroy.form = destroyForm;
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-export const accept = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const accept = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
     url: accept.url(args, options),
     method: 'get',
-})
+});
 
 accept.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/invitations/{invitation}/accept',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-accept.url = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions) => {
+accept.url = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { invitation: args }
+        args = { invitation: args };
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'code' in args) {
-            args = { invitation: args.code }
-        }
-    
+    if (typeof args === 'object' && !Array.isArray(args) && 'code' in args) {
+        args = { invitation: args.code };
+    }
+
     if (Array.isArray(args)) {
         args = {
-                    invitation: args[0],
-                }
+            invitation: args[0],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
     const parsedArgs = {
-                        invitation: typeof args.invitation === 'object'
-                ? args.invitation.code
-                : args.invitation,
-                }
+        invitation: typeof args.invitation === 'object' ? args.invitation.code : args.invitation,
+    };
 
-    return accept.definition.url
-            .replace('{invitation}', parsedArgs.invitation.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
+    return (
+        accept.definition.url.replace('{invitation}', parsedArgs.invitation.toString()).replace(/\/+$/, '') +
+        queryParams(options)
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-accept.get = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+accept.get = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
     url: accept.url(args, options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-accept.head = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+accept.head = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
     url: accept.url(args, options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-    const acceptForm = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: accept.url(args, options),
-        method: 'get',
-    })
+const acceptForm = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: accept.url(args, options),
+    method: 'get',
+});
 
-            /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-        acceptForm.get = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: accept.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Teams\TeamInvitationController::accept
+acceptForm.get = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: accept.url(args, options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Teams\TeamInvitationController::accept
  * @see app/Http/Controllers/Teams/TeamInvitationController.php:61
  * @route '/invitations/{invitation}/accept'
  */
-        acceptForm.head = (args: { invitation: string | { code: string } } | [invitation: string | { code: string } ] | string | { code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: accept.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    accept.form = acceptForm
-const TeamInvitationController = { store, destroy, accept }
+acceptForm.head = (
+    args:
+        | { invitation: string | { code: string } }
+        | [invitation: string | { code: string }]
+        | string
+        | { code: string },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: accept.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery),
+        },
+    }),
+    method: 'get',
+});
 
-export default TeamInvitationController
+accept.form = acceptForm;
+const TeamInvitationController = { store, destroy, accept };
+
+export default TeamInvitationController;

@@ -22,6 +22,9 @@ pub struct Asset {
 
 impl Asset {
     pub fn details_value(&self) -> serde_json::Value {
-        self.details.as_deref().and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| serde_json::json!({}))
+        self.details
+            .as_deref()
+            .and_then(|value| serde_json::from_str(value).ok())
+            .unwrap_or_else(|| serde_json::json!({}))
     }
 }

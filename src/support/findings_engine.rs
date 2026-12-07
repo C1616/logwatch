@@ -75,7 +75,12 @@ fn fingerprint(connected_repository_id: i64, source: &str, rule: &str, file: Opt
 /// a partial result — since anything of this (repository, source) not present in `raw` is
 /// considered fixed. A PR review (which only ever sees a diff, never the whole repository) must
 /// not call this; see `record_partial` instead.
-pub async fn reconcile(project_id: i64, connected_repository_id: i64, source: &str, raw: Vec<RawFinding>) -> laravel::Result<()> {
+pub async fn reconcile(
+    project_id: i64,
+    connected_repository_id: i64,
+    source: &str,
+    raw: Vec<RawFinding>,
+) -> laravel::Result<()> {
     let mut by_fingerprint: HashMap<String, RawFinding> = HashMap::new();
     for item in raw {
         let fp = fingerprint(connected_repository_id, source, &item.rule, item.file.as_deref());
@@ -87,7 +92,10 @@ pub async fn reconcile(project_id: i64, connected_repository_id: i64, source: &s
         .get()
         .await?;
 
-    let existing_by_fingerprint: HashMap<&str, &Finding> = existing.iter().map(|finding| (finding.fingerprint.as_str(), finding)).collect();
+    let existing_by_fingerprint: HashMap<&str, &Finding> = existing
+        .iter()
+        .map(|finding| (finding.fingerprint.as_str(), finding))
+        .collect();
 
     let now = laravel::now().timestamp();
 
@@ -120,7 +128,12 @@ pub async fn reconcile(project_id: i64, connected_repository_id: i64, source: &s
                 .await?;
 
                 if is_notable(&finding.severity) {
-                    NotifyFinding { finding_id: finding.id, event: "new".to_string() }.dispatch().await?;
+                    NotifyFinding {
+                        finding_id: finding.id,
+                        event: "new".to_string(),
+                    }
+                    .dispatch()
+                    .await?;
                 }
             }
         }
@@ -144,13 +157,21 @@ pub async fn reconcile(project_id: i64, connected_repository_id: i64, source: &s
 /// Links a partial result (a PR's diff, which only ever covers some of a repository's files)
 /// into the central findings table without the fixed-detection pass `reconcile` does — a file
 /// the diff doesn't touch says nothing about whether its findings still exist.
-pub async fn record_partial(project_id: i64, connected_repository_id: i64, source: &str, raw: &[RawFinding]) -> laravel::Result<()> {
+pub async fn record_partial(
+    project_id: i64,
+    connected_repository_id: i64,
+    source: &str,
+    raw: &[RawFinding],
+) -> laravel::Result<()> {
     let existing = Finding::query()
         .filter(Finding::connected_repository_id.eq(connected_repository_id) & Finding::source.eq(source))
         .get()
         .await?;
 
-    let existing_by_fingerprint: HashMap<&str, &Finding> = existing.iter().map(|finding| (finding.fingerprint.as_str(), finding)).collect();
+    let existing_by_fingerprint: HashMap<&str, &Finding> = existing
+        .iter()
+        .map(|finding| (finding.fingerprint.as_str(), finding))
+        .collect();
 
     let now = laravel::now().timestamp();
     let mut seen = HashSet::new();
@@ -189,7 +210,12 @@ pub async fn record_partial(project_id: i64, connected_repository_id: i64, sourc
                 .await?;
 
                 if is_notable(&finding.severity) {
-                    NotifyFinding { finding_id: finding.id, event: "new".to_string() }.dispatch().await?;
+                    NotifyFinding {
+                        finding_id: finding.id,
+                        event: "new".to_string(),
+                    }
+                    .dispatch()
+                    .await?;
                 }
             }
         }
@@ -199,10 +225,16 @@ pub async fn record_partial(project_id: i64, connected_repository_id: i64, sourc
 }
 
 async fn touch(existing: &Finding, item: &RawFinding, now: Timestamp) -> laravel::Result<()> {
-    let Some(mut finding) = Finding::find(existing.id).await? else { return Ok(()) };
+    let Some(mut finding) = Finding::find(existing.id).await? else {
+        return Ok(());
+    };
 
     let was_fixed = finding.status == "fixed";
-    let next_status = if was_fixed { "reopened".to_string() } else { finding.status.clone() };
+    let next_status = if was_fixed {
+        "reopened".to_string()
+    } else {
+        finding.status.clone()
+    };
     let next_resolved_at = if was_fixed { None } else { finding.resolved_at };
     let occurrences_count = finding.occurrences_count + 1;
 
@@ -220,28 +252,67 @@ async fn touch(existing: &Finding, item: &RawFinding, now: Timestamp) -> laravel
     .await?;
 
     if was_fixed {
-        log_activity(finding.id, None, "status_change", "Detected again after being marked fixed — reopened.".to_string()).await?;
-        NotifyFinding { finding_id: finding.id, event: "reopened".to_string() }.dispatch().await?;
+        log_activity(
+            finding.id,
+            None,
+            "status_change",
+            "Detected again after being marked fixed — reopened.".to_string(),
+        )
+        .await?;
+        NotifyFinding {
+            finding_id: finding.id,
+            event: "reopened".to_string(),
+        }
+        .dispatch()
+        .await?;
     }
 
     Ok(())
 }
 
 async fn close_as_fixed(existing: &Finding, now: Timestamp) -> laravel::Result<()> {
-    let Some(mut finding) = Finding::find(existing.id).await? else { return Ok(()) };
+    let Some(mut finding) = Finding::find(existing.id).await? else {
+        return Ok(());
+    };
 
-    update!(finding { status: "fixed".to_string(), resolved_at: Some(now) }).await?;
-    log_activity(finding.id, None, "status_change", "No longer detected by the scanner — marked fixed.".to_string()).await?;
+    update!(finding {
+        status: "fixed".to_string(),
+        resolved_at: Some(now)
+    })
+    .await?;
+    log_activity(
+        finding.id,
+        None,
+        "status_change",
+        "No longer detected by the scanner — marked fixed.".to_string(),
+    )
+    .await?;
 
     if is_notable(&finding.severity) {
-        NotifyFinding { finding_id: finding.id, event: "fixed".to_string() }.dispatch().await?;
+        NotifyFinding {
+            finding_id: finding.id,
+            event: "fixed".to_string(),
+        }
+        .dispatch()
+        .await?;
     }
 
     Ok(())
 }
 
-async fn log_activity(finding_id: i64, user_id: Option<i64>, activity_type: &str, content: String) -> laravel::Result<()> {
-    create!(FindingActivity { finding_id, user_id, r#type: activity_type.to_string(), content }).await?;
+async fn log_activity(
+    finding_id: i64,
+    user_id: Option<i64>,
+    activity_type: &str,
+    content: String,
+) -> laravel::Result<()> {
+    create!(FindingActivity {
+        finding_id,
+        user_id,
+        r#type: activity_type.to_string(),
+        content
+    })
+    .await?;
 
     Ok(())
 }

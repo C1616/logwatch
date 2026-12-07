@@ -1,16 +1,5 @@
 import { Head, Link, usePage, router } from '@inertiajs/react';
-import {
-    Activity,
-    Filter,
-    List,
-    LayoutGrid,
-    Shield,
-    Plus,
-    Trash2,
-    X,
-    Zap,
-    Copy,
-} from 'lucide-react';
+import { Activity, Filter, List, LayoutGrid, Shield, Plus, Trash2, X, Zap, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -64,9 +53,7 @@ const RuleRow = ({
     <div className="group flex items-center justify-between rounded-xl border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
         <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-                <span className="text-sm font-black text-foreground">
-                    {name}
-                </span>
+                <span className="text-sm font-black text-foreground">{name}</span>
                 {badge && (
                     <Badge
                         variant="outline"
@@ -80,9 +67,7 @@ const RuleRow = ({
         </div>
         <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                    {status}
-                </span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase">{status}</span>
             </div>
             <Switch checked={status !== 'Off'} onCheckedChange={onToggle} />
         </div>
@@ -100,8 +85,7 @@ export default function FirewallRules({
 }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
 
     const [isAddingIp, setIsAddingIp] = useState(false);
     const [isAddingBypass, setIsAddingBypass] = useState(false);
@@ -134,11 +118,7 @@ export default function FirewallRules({
     ];
 
     const updateSetting = (key: string, value: any) => {
-        router.patch(
-            `/${teamSlug}/${projectSlug}/firewall/settings`,
-            { [key]: value },
-            { preserveScroll: true },
-        );
+        router.patch(`/${teamSlug}/${projectSlug}/firewall/settings`, { [key]: value }, { preserveScroll: true });
     };
 
     const toggleAttackMode = () => {
@@ -151,17 +131,11 @@ export default function FirewallRules({
 
     const deleteRule = (id: number) => {
         if (confirm('Are you sure you want to remove this rule?')) {
-            router.delete(
-                `/${teamSlug}/${projectSlug}/firewall/rules/ip/${id}`,
-                { preserveScroll: true },
-            );
+            router.delete(`/${teamSlug}/${projectSlug}/firewall/rules/ip/${id}`, { preserveScroll: true });
         }
     };
 
-    const addIpRule = (
-        e: React.FormEvent,
-        action: 'block' | 'whitelist' = 'block',
-    ) => {
+    const addIpRule = (e: React.FormEvent, action: 'block' | 'whitelist' = 'block') => {
         e.preventDefault();
         setIsSubmitting(true);
         router.post(
@@ -218,9 +192,7 @@ export default function FirewallRules({
                             <Card className="w-full max-w-md border-border bg-card shadow-2xl">
                                 <CardHeader className="flex flex-row items-center justify-between border-b border-border/50 p-6">
                                     <CardTitle className="text-sm font-black tracking-widest uppercase">
-                                        {isAddingBypass
-                                            ? 'Add Bypass Rule'
-                                            : 'Add IP Block Rule'}
+                                        {isAddingBypass ? 'Add Bypass Rule' : 'Add IP Block Rule'}
                                     </CardTitle>
                                     <Button
                                         variant="ghost"
@@ -236,14 +208,7 @@ export default function FirewallRules({
                                 </CardHeader>
                                 <CardContent className="p-6">
                                     <form
-                                        onSubmit={(e) =>
-                                            addIpRule(
-                                                e,
-                                                isAddingBypass
-                                                    ? 'whitelist'
-                                                    : 'block',
-                                            )
-                                        }
+                                        onSubmit={(e) => addIpRule(e, isAddingBypass ? 'whitelist' : 'block')}
                                         className="space-y-4"
                                     >
                                         <div className="space-y-2">
@@ -253,9 +218,7 @@ export default function FirewallRules({
                                             <Input
                                                 placeholder="e.g. 1.1.1.1 or 192.168.1.0/24"
                                                 value={newIp}
-                                                onChange={(e) =>
-                                                    setNewIp(e.target.value)
-                                                }
+                                                onChange={(e) => setNewIp(e.target.value)}
                                                 required
                                                 className="border-border bg-muted/50"
                                             />
@@ -267,9 +230,7 @@ export default function FirewallRules({
                                             <Input
                                                 placeholder="Reason for this rule"
                                                 value={ipNote}
-                                                onChange={(e) =>
-                                                    setIpNote(e.target.value)
-                                                }
+                                                onChange={(e) => setIpNote(e.target.value)}
                                                 className="border-border bg-muted/50"
                                             />
                                         </div>
@@ -290,9 +251,7 @@ export default function FirewallRules({
                                                 disabled={isSubmitting}
                                                 className={`flex-1 text-[10px] font-black tracking-widest uppercase ${isAddingBypass ? 'bg-emerald-600 hover:bg-emerald-700' : ''}`}
                                             >
-                                                {isSubmitting
-                                                    ? 'Syncing...'
-                                                    : 'Add & Sync'}
+                                                {isSubmitting ? 'Syncing...' : 'Add & Sync'}
                                             </Button>
                                         </div>
                                     </form>
@@ -309,8 +268,8 @@ export default function FirewallRules({
                                     System Bypass Rules
                                 </h3>
                                 <p className="text-xs text-muted-foreground">
-                                    Keep specific IP addresses from being
-                                    blocked by Logwatch and Cloudflare mitigations.
+                                    Keep specific IP addresses from being blocked by Logwatch and Cloudflare
+                                    mitigations.
                                 </p>
                             </div>
                             <Button
@@ -361,13 +320,10 @@ export default function FirewallRules({
                                         <Button
                                             variant="outline"
                                             size="sm"
-                                            onClick={() =>
-                                                setIsAddingBypass(true)
-                                            }
+                                            onClick={() => setIsAddingBypass(true)}
                                             className="gap-2 border-border text-[10px] font-black tracking-widest uppercase"
                                         >
-                                            <Plus className="size-3.5" /> Add
-                                            Bypass Rule
+                                            <Plus className="size-3.5" /> Add Bypass Rule
                                         </Button>
                                     </CardContent>
                                 </Card>
@@ -379,12 +335,9 @@ export default function FirewallRules({
                     <section className="space-y-6">
                         <div className="flex items-center justify-between">
                             <div className="flex flex-col gap-1">
-                                <h3 className="text-lg font-black tracking-tight text-foreground">
-                                    IP Blocking
-                                </h3>
+                                <h3 className="text-lg font-black tracking-tight text-foreground">IP Blocking</h3>
                                 <p className="text-xs text-muted-foreground">
-                                    Block requests from these IP addresses and
-                                    CIDR ranges.
+                                    Block requests from these IP addresses and CIDR ranges.
                                 </p>
                             </div>
                             <Button
@@ -404,15 +357,11 @@ export default function FirewallRules({
                                         className="flex items-center justify-between rounded-xl border border-border bg-card p-4"
                                     >
                                         <div className="flex items-center gap-4">
-                                            <Badge
-                                                variant="outline"
-                                                className="font-mono text-[10px]"
-                                            >
+                                            <Badge variant="outline" className="font-mono text-[10px]">
                                                 {rule.value}
                                             </Badge>
                                             <span className="text-xs text-muted-foreground">
-                                                Blocked{' '}
-                                                {rule.note || 'manually'}
+                                                Blocked {rule.note || 'manually'}
                                             </span>
                                         </div>
                                         <Button
@@ -427,9 +376,7 @@ export default function FirewallRules({
                                 ))
                             ) : (
                                 <div className="rounded-xl border border-dashed bg-muted/30 p-12 text-center">
-                                    <p className="text-xs text-muted-foreground">
-                                        No IP blocking rules configured.
-                                    </p>
+                                    <p className="text-xs text-muted-foreground">No IP blocking rules configured.</p>
                                 </div>
                             )}
                         </div>
@@ -443,11 +390,9 @@ export default function FirewallRules({
                                 Enable Real-Time Blocking
                             </h3>
                             <p className="text-xs text-muted-foreground">
-                                IP rules are enforced the moment your app checks
-                                in — add this middleware to your monitored
-                                Laravel app so blocked requests get a 403 before
-                                they're handled, instead of only showing up in
-                                Traffic afterward.
+                                IP rules are enforced the moment your app checks in — add this middleware to your
+                                monitored Laravel app so blocked requests get a 403 before they're handled, instead of
+                                only showing up in Traffic afterward.
                             </p>
                         </div>
 
@@ -462,11 +407,7 @@ export default function FirewallRules({
                                         size="sm"
                                         className="h-7 gap-1.5 text-[10px] font-bold uppercase"
                                         onClick={() =>
-                                            navigator.clipboard.writeText(
-                                                firewallMiddlewareSnippet(
-                                                    apiToken,
-                                                ),
-                                            )
+                                            navigator.clipboard.writeText(firewallMiddlewareSnippet(apiToken))
                                         }
                                     >
                                         <Copy className="size-3" /> Copy
@@ -477,14 +418,8 @@ export default function FirewallRules({
                                 </pre>
                                 <p className="text-[10px] text-muted-foreground">
                                     Then register it in{' '}
-                                    <code className="rounded bg-muted px-1 py-0.5">
-                                        bootstrap/app.php
-                                    </code>{' '}
-                                    via{' '}
-                                    <code className="rounded bg-muted px-1 py-0.5">
-                                        $middleware-&gt;append(...)
-                                    </code>
-                                    .
+                                    <code className="rounded bg-muted px-1 py-0.5">bootstrap/app.php</code> via{' '}
+                                    <code className="rounded bg-muted px-1 py-0.5">$middleware-&gt;append(...)</code>.
                                 </p>
                             </CardContent>
                         </Card>
@@ -493,12 +428,9 @@ export default function FirewallRules({
                     {/* Security Features */}
                     <section className="space-y-6">
                         <div className="flex flex-col gap-1">
-                            <h3 className="text-lg font-black tracking-tight text-foreground">
-                                Security Features
-                            </h3>
+                            <h3 className="text-lg font-black tracking-tight text-foreground">Security Features</h3>
                             <p className="text-xs text-muted-foreground">
-                                Configure global security settings for your
-                                site.
+                                Configure global security settings for your site.
                             </p>
                         </div>
 
@@ -506,20 +438,14 @@ export default function FirewallRules({
                             <RuleRow
                                 name="Hotlink Protection"
                                 description="Prevent other websites from linking directly to your image resources to save bandwidth."
-                                status={
-                                    settings.hotlink_protection ? 'On' : 'Off'
-                                }
-                                onToggle={(checked) =>
-                                    updateSetting('hotlink_protection', checked)
-                                }
+                                status={settings.hotlink_protection ? 'On' : 'Off'}
+                                onToggle={(checked) => updateSetting('hotlink_protection', checked)}
                             />
                             <RuleRow
                                 name="Browser Integrity Check"
                                 description="Evaluate HTTP headers from visitors to identify automated tools and bots."
                                 status={settings.browser_check ? 'On' : 'Off'}
-                                onToggle={(checked) =>
-                                    updateSetting('browser_check', checked)
-                                }
+                                onToggle={(checked) => updateSetting('browser_check', checked)}
                             />
                         </div>
                     </section>
@@ -527,9 +453,7 @@ export default function FirewallRules({
                     {/* Danger Zone */}
                     <section className="space-y-6 pt-12">
                         <div className="flex flex-col gap-1">
-                            <h3 className="text-lg font-black tracking-tight text-red-500">
-                                Danger Zone
-                            </h3>
+                            <h3 className="text-lg font-black tracking-tight text-red-500">Danger Zone</h3>
                         </div>
 
                         <Card className="overflow-hidden border-red-500/20 bg-red-500/5 shadow-lg">
@@ -540,17 +464,12 @@ export default function FirewallRules({
                                             Attack Mode
                                         </span>
                                         <p className="text-xs text-red-400/80">
-                                            Challenge suspicious traffic with
-                                            JavaScript verification to block
-                                            automated attacks.
+                                            Challenge suspicious traffic with JavaScript verification to block automated
+                                            attacks.
                                         </p>
                                     </div>
                                     <Button
-                                        variant={
-                                            settings.attack_mode
-                                                ? 'outline'
-                                                : 'destructive'
-                                        }
+                                        variant={settings.attack_mode ? 'outline' : 'destructive'}
                                         size="sm"
                                         onClick={toggleAttackMode}
                                         className={
@@ -559,9 +478,7 @@ export default function FirewallRules({
                                                 : 'bg-red-600 hover:bg-red-700'
                                         }
                                     >
-                                        {settings.attack_mode
-                                            ? 'Disable Attack Mode'
-                                            : 'Enable Attack Mode'}
+                                        {settings.attack_mode ? 'Disable Attack Mode' : 'Enable Attack Mode'}
                                     </Button>
                                 </div>
                             </CardContent>

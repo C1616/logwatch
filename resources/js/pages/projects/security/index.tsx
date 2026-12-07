@@ -1,12 +1,5 @@
 ﻿import { Head, usePage } from '@inertiajs/react';
-import {
-    Shield,
-    AlertTriangle,
-    Globe,
-    Activity,
-    Lock,
-    ShieldAlert,
-} from 'lucide-react';
+import { Shield, AlertTriangle, Globe, Activity, Lock, ShieldAlert } from 'lucide-react';
 import { IssueTable } from '@/components/issue-table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,11 +17,7 @@ interface SecurityProps {
     period: string;
 }
 
-export default function SecurityIndex({
-    threats,
-    overview,
-    period,
-}: SecurityProps) {
+export default function SecurityIndex({ threats, overview, period }: SecurityProps) {
     const { props }: any = usePage();
     const currentProject = props.current_project || props.currentProject;
 
@@ -81,9 +70,7 @@ export default function SecurityIndex({
                                         </p>
                                     </div>
                                     <div className="rounded-xl border border-primary/10 bg-primary/5 p-2.5">
-                                        <card.icon
-                                            className={`size-5 ${card.color}`}
-                                        />
+                                        <card.icon className={`size-5 ${card.color}`} />
                                     </div>
                                 </div>
                             </CardContent>
@@ -107,12 +94,9 @@ export default function SecurityIndex({
                                 <ShieldAlert className="size-32 text-primary" />
                             </div>
                             <div className="relative space-y-1">
-                                <h3 className="text-sm font-bold text-foreground">
-                                    Failed Login Attempts
-                                </h3>
+                                <h3 className="text-sm font-bold text-foreground">Failed Login Attempts</h3>
                                 <p className="max-w-[240px] text-[11px] text-muted-foreground">
-                                    Monitoring for brute force patterns across
-                                    all accounts.
+                                    Monitoring for brute force patterns across all accounts.
                                 </p>
                                 <div className="flex items-baseline gap-2 pt-6">
                                     <span className="text-5xl font-black tracking-tighter text-primary">
@@ -136,34 +120,28 @@ export default function SecurityIndex({
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="divide-y divide-border/30">
-                                {(overview.recent_auth_events || []).length >
-                                0 ? (
-                                    overview.recent_auth_events?.map(
-                                        (event: any, i: number) => (
-                                            <div
-                                                key={i}
-                                                className="flex items-center justify-between p-4 transition-colors hover:bg-muted/30"
-                                            >
-                                                <div className="flex flex-col gap-0.5">
-                                                    <span className="text-[11px] font-bold text-foreground">
-                                                        {event.user ||
-                                                            'Unknown User'}
-                                                    </span>
-                                                    <span className="text-[9px] tracking-tighter text-muted-foreground uppercase">
-                                                        {event.ip} •{' '}
-                                                        {event.location ||
-                                                            'Unknown Location'}
-                                                    </span>
-                                                </div>
-                                                <Badge
-                                                    variant="outline"
-                                                    className="border-primary/20 bg-primary/5 py-0 text-[8px] font-black text-primary uppercase"
-                                                >
-                                                    {event.type}
-                                                </Badge>
+                                {(overview.recent_auth_events || []).length > 0 ? (
+                                    overview.recent_auth_events?.map((event: any, i: number) => (
+                                        <div
+                                            key={i}
+                                            className="flex items-center justify-between p-4 transition-colors hover:bg-muted/30"
+                                        >
+                                            <div className="flex flex-col gap-0.5">
+                                                <span className="text-[11px] font-bold text-foreground">
+                                                    {event.user || 'Unknown User'}
+                                                </span>
+                                                <span className="text-[9px] tracking-tighter text-muted-foreground uppercase">
+                                                    {event.ip} • {event.location || 'Unknown Location'}
+                                                </span>
                                             </div>
-                                        ),
-                                    )
+                                            <Badge
+                                                variant="outline"
+                                                className="border-primary/20 bg-primary/5 py-0 text-[8px] font-black text-primary uppercase"
+                                            >
+                                                {event.type}
+                                            </Badge>
+                                        </div>
+                                    ))
                                 ) : (
                                     <div className="p-12 text-center text-[10px] font-bold tracking-[0.2em] text-muted-foreground/50 uppercase">
                                         No suspicious activity detected
@@ -192,9 +170,4 @@ export default function SecurityIndex({
     );
 }
 
-SecurityIndex.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Security', href: '#' }]}
-    />
-);
+SecurityIndex.layout = (page: any) => <AppLayout children={page} breadcrumbs={[{ title: 'Security', href: '#' }]} />;

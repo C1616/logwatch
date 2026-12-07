@@ -2,38 +2,17 @@
 import { ArrowUpRight, Zap } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatMicroSeconds } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
-export default function JobShow({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function JobShow({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
-    const jobClass =
-        meta?.name ||
-        meta?.job ||
-        meta?.job_class ||
-        meta?.class ||
-        'Unknown Job';
+    const jobClass = meta?.name || meta?.job || meta?.job_class || meta?.class || 'Unknown Job';
     const recordHref = (record: number) =>
         showRecord.url(
             {
@@ -55,10 +34,7 @@ export default function JobShow({
                 <div className="space-y-2">
                     <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
                         <Zap className="h-5 w-5 text-orange-500" />
-                        <h1
-                            className="flex-1 truncate font-mono text-xl font-bold text-foreground"
-                            title={jobClass}
-                        >
+                        <h1 className="flex-1 truncate font-mono text-xl font-bold text-foreground" title={jobClass}>
                             {jobClass}
                         </h1>
                         <div className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
@@ -73,9 +49,7 @@ export default function JobShow({
                             <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
                                 <TableHead>Execution Time</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead className="text-right">
-                                    Duration
-                                </TableHead>
+                                <TableHead className="text-right">Duration</TableHead>
                                 <TableHead className="w-[50px]"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -86,32 +60,24 @@ export default function JobShow({
                                     className="group border-border transition-colors hover:bg-muted/30"
                                 >
                                     <TableCell className="font-mono text-xs text-muted-foreground">
-                                        {new Date(
-                                            record.created_at,
-                                        ).toLocaleString()}
+                                        {new Date(record.created_at).toLocaleString()}
                                     </TableCell>
                                     <TableCell>
                                         <Badge
                                             className={`text-[10px] font-bold uppercase ${
-                                                record.payload.status ===
-                                                'processed'
+                                                record.payload.status === 'processed'
                                                     ? 'bg-emerald-500/10 text-emerald-500'
-                                                    : record.payload.status ===
-                                                        'failed'
+                                                    : record.payload.status === 'failed'
                                                       ? 'bg-red-500/10 text-red-500'
                                                       : 'bg-orange-500/10 text-orange-500'
                                             } border-none`}
                                         >
                                             {record.payload.status ||
-                                                (record.type === 'queued-job'
-                                                    ? 'QUEUED'
-                                                    : 'STARTED')}
+                                                (record.type === 'queued-job' ? 'QUEUED' : 'STARTED')}
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="text-right font-mono text-xs text-foreground/90">
-                                        {formatMicroSeconds(
-                                            record.payload.duration,
-                                        )}
+                                        {formatMicroSeconds(record.payload.duration)}
                                     </TableCell>
                                     <TableCell>
                                         <Link href={recordHref(record.id)}>

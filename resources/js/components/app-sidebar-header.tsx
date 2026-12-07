@@ -6,16 +6,10 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-export function AppSidebarHeader({
-    breadcrumbs: providedBreadcrumbs,
-}: {
-    breadcrumbs?: BreadcrumbItemType[];
-}) {
+export function AppSidebarHeader({ breadcrumbs: providedBreadcrumbs }: { breadcrumbs?: BreadcrumbItemType[] }) {
     const { props }: any = usePage();
     const breadcrumbs =
-        providedBreadcrumbs && providedBreadcrumbs.length > 0
-            ? providedBreadcrumbs
-            : props.breadcrumbs || [];
+        providedBreadcrumbs && providedBreadcrumbs.length > 0 ? providedBreadcrumbs : props.breadcrumbs || [];
 
     return (
         <header className="sticky top-0 z-50 flex h-16 shrink-0 items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-md transition-all md:px-6">

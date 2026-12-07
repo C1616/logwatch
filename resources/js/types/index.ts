@@ -20,6 +20,4 @@ export interface SharedData {
     [key: string]: unknown;
 }
 
-export type PageProps<
-    T extends Record<string, unknown> = Record<string, unknown>,
-> = T & SharedData;
+export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & SharedData;

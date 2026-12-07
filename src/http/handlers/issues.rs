@@ -10,7 +10,10 @@ use crate::support::issue_service::{self, Filters, IssueUpdate};
 async fn team_members_json(team: &Team) -> laravel::Result<Vec<Value>> {
     let members = team.members().joined().get().await?;
 
-    Ok(members.into_iter().map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email })).collect())
+    Ok(members
+        .into_iter()
+        .map(|member| json!({ "id": member.model.id, "name": member.model.name, "email": member.model.email }))
+        .collect())
 }
 
 #[laravel::query]
@@ -25,7 +28,10 @@ pub async fn index(
     Authenticated(user): Authenticated<User>,
     Query(query): Query<IndexQuery>,
 ) -> laravel::Result<Page> {
-    let filters = Filters { status: query.status.clone().unwrap_or_else(|| "open".to_string()), search: query.search.clone() };
+    let filters = Filters {
+        status: query.status.clone().unwrap_or_else(|| "open".to_string()),
+        search: query.search.clone(),
+    };
 
     let issues = issue_service::paginated_issues(&project, &filters, user.id).await?;
     let counts = issue_service::issue_counts(project.id).await?;
@@ -54,7 +60,11 @@ pub async fn show(team: Team, project: Project, issue: Issue) -> laravel::Result
         .get()
         .await?;
 
-    let activities = IssueActivity::query().filter(IssueActivity::issue_id.eq(issue.id)).order_by(IssueActivity::id.asc()).get().await?;
+    let activities = IssueActivity::query()
+        .filter(IssueActivity::issue_id.eq(issue.id))
+        .order_by(IssueActivity::id.asc())
+        .get()
+        .await?;
 
     let user_ids: Vec<i64> = activities.iter().filter_map(|activity| activity.user_id).collect();
     let users: std::collections::HashMap<i64, Value> = if user_ids.is_empty() {
@@ -139,7 +149,11 @@ pub async fn update(
 
     issue_service::update_issue(
         issue,
-        IssueUpdate { status: form.status, priority: form.priority, assigned_to: form.assigned_to.present().copied() },
+        IssueUpdate {
+            status: form.status,
+            priority: form.priority,
+            assigned_to: form.assigned_to.present().copied(),
+        },
         Some(user.id),
     )
     .await?;

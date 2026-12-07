@@ -17,13 +17,18 @@ impl RunCodeqlScan {
     async fn handle(self) -> laravel::Result<()> {
         let mut scan = self.scan;
 
-        update!(scan { status: "running".to_string(), error: None::<String> }).await?;
+        update!(scan {
+            status: "running".to_string(),
+            error: None::<String>
+        })
+        .await?;
 
         match run(&scan).await {
             Ok((language, raw)) => {
                 let counts = count_by_severity(&raw);
 
-                findings_engine::reconcile(scan.project_id, scan.connected_repository_id, "codeql", raw.clone()).await?;
+                findings_engine::reconcile(scan.project_id, scan.connected_repository_id, "codeql", raw.clone())
+                    .await?;
 
                 update!(scan {
                     status: "completed".to_string(),
@@ -38,7 +43,11 @@ impl RunCodeqlScan {
                 .await?;
             }
             Err(error) => {
-                update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await?;
+                update!(scan {
+                    status: "failed".to_string(),
+                    error: Some(error.to_string())
+                })
+                .await?;
                 notify_failed(&scan, &error.to_string()).await;
             }
         }
@@ -52,7 +61,11 @@ impl RunCodeqlScan {
     /// `repository_scan_service::queue`'s global check for `Scanner::Codeql`).
     async fn failed(self, error: &laravel::Error) {
         let mut scan = self.scan;
-        let _ = update!(scan { status: "failed".to_string(), error: Some(error.to_string()) }).await;
+        let _ = update!(scan {
+            status: "failed".to_string(),
+            error: Some(error.to_string())
+        })
+        .await;
         notify_failed(&scan, &error.to_string()).await;
     }
 }
@@ -80,7 +93,9 @@ async fn run(scan: &CodeqlScan) -> laravel::Result<(String, Vec<RawFinding>)> {
         .ok_or_else(|| laravel::Error::msg("The connected repository no longer exists."))?;
 
     if repository.provider != "github" {
-        return Err(laravel::Error::msg("Only GitHub repositories support CodeQL scanning so far."));
+        return Err(laravel::Error::msg(
+            "Only GitHub repositories support CodeQL scanning so far.",
+        ));
     }
 
     let project = Project::find(repository.project_id)

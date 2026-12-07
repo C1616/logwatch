@@ -26,8 +26,15 @@ const MAX_DETAIL_LOOKUPS: usize = 150;
 /// of file-read API calls.
 const MAX_MANIFESTS: usize = 25;
 
-pub(crate) const LOCKFILE_NAMES: [&str; 7] =
-    ["composer.lock", "package-lock.json", "yarn.lock", "requirements.txt", "Gemfile.lock", "go.sum", "Cargo.lock"];
+pub(crate) const LOCKFILE_NAMES: [&str; 7] = [
+    "composer.lock",
+    "package-lock.json",
+    "yarn.lock",
+    "requirements.txt",
+    "Gemfile.lock",
+    "go.sum",
+    "Cargo.lock",
+];
 
 #[derive(Clone, Serialize)]
 pub struct Package {
@@ -70,11 +77,19 @@ fn severity_rank(severity: &str) -> u8 {
 pub async fn scan(installation_id: &str, full_name: &str) -> laravel::Result<ScanResult> {
     let (packages, manifests) = collect_packages(installation_id, full_name).await?;
 
-    let mut vulnerabilities = if packages.is_empty() { Vec::new() } else { find_vulnerabilities(&packages).await? };
+    let mut vulnerabilities = if packages.is_empty() {
+        Vec::new()
+    } else {
+        find_vulnerabilities(&packages).await?
+    };
 
     vulnerabilities.sort_by_key(|vuln| severity_rank(&vuln.severity));
 
-    Ok(ScanResult { packages, manifests, vulnerabilities })
+    Ok(ScanResult {
+        packages,
+        manifests,
+        vulnerabilities,
+    })
 }
 
 async fn collect_packages(installation_id: &str, full_name: &str) -> laravel::Result<(Vec<Package>, Vec<String>)> {
@@ -117,21 +132,33 @@ async fn collect_packages(installation_id: &str, full_name: &str) -> laravel::Re
 }
 
 fn parse_composer_lock(content: &str) -> Vec<Package> {
-    let Ok(lock) = serde_json::from_str::<Value>(content) else { return Vec::new() };
+    let Ok(lock) = serde_json::from_str::<Value>(content) else {
+        return Vec::new();
+    };
     let mut found = Vec::new();
 
     for key in ["packages", "packages-dev"] {
-        let Some(list) = lock.get(key).and_then(Value::as_array) else { continue };
+        let Some(list) = lock.get(key).and_then(Value::as_array) else {
+            continue;
+        };
 
         for package in list {
             let name = package.get("name").and_then(Value::as_str).unwrap_or("");
-            let version = package.get("version").and_then(Value::as_str).unwrap_or("").trim_start_matches('v');
+            let version = package
+                .get("version")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim_start_matches('v');
 
             if name.is_empty() || version.is_empty() || version.starts_with("dev-") {
                 continue;
             }
 
-            found.push(Package { ecosystem: "Packagist".to_string(), name: name.to_string(), version: version.to_string() });
+            found.push(Package {
+                ecosystem: "Packagist".to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+            });
         }
     }
 
@@ -139,7 +166,9 @@ fn parse_composer_lock(content: &str) -> Vec<Package> {
 }
 
 fn parse_package_lock(content: &str) -> Vec<Package> {
-    let Ok(lock) = serde_json::from_str::<Value>(content) else { return Vec::new() };
+    let Ok(lock) = serde_json::from_str::<Value>(content) else {
+        return Vec::new();
+    };
     let mut found = Vec::new();
 
     if let Some(packages) = lock.get("packages").and_then(Value::as_object) {
@@ -148,7 +177,9 @@ fn parse_package_lock(content: &str) -> Vec<Package> {
                 continue;
             }
 
-            let Some(version) = meta.get("version").and_then(Value::as_str).filter(|v| !v.is_empty()) else { continue };
+            let Some(version) = meta.get("version").and_then(Value::as_str).filter(|v| !v.is_empty()) else {
+                continue;
+            };
 
             let name = meta
                 .get("name")
@@ -156,7 +187,11 @@ fn parse_package_lock(content: &str) -> Vec<Package> {
                 .map(str::to_string)
                 .unwrap_or_else(|| path.rsplit("node_modules/").next().unwrap_or(path).to_string());
 
-            found.push(Package { ecosystem: "npm".to_string(), name, version: version.to_string() });
+            found.push(Package {
+                ecosystem: "npm".to_string(),
+                name,
+                version: version.to_string(),
+            });
         }
     } else {
         // Lockfile v1 nests everything under "dependencies", recursively.
@@ -165,7 +200,11 @@ fn parse_package_lock(content: &str) -> Vec<Package> {
 
             for (name, meta) in map {
                 if let Some(version) = meta.get("version").and_then(Value::as_str).filter(|v| !v.is_empty()) {
-                    found.push(Package { ecosystem: "npm".to_string(), name: name.clone(), version: version.to_string() });
+                    found.push(Package {
+                        ecosystem: "npm".to_string(),
+                        name: name.clone(),
+                        version: version.to_string(),
+                    });
                 }
 
                 if let Some(nested) = meta.get("dependencies") {
@@ -190,16 +229,26 @@ fn parse_requirements(content: &str) -> Vec<Package> {
         let line = line.split(';').next().unwrap_or("");
         let line = line.split('#').next().unwrap_or("").trim();
 
-        let Some((name_part, version)) = line.split_once("==") else { continue };
+        let Some((name_part, version)) = line.split_once("==") else {
+            continue;
+        };
         let name = name_part.split('[').next().unwrap_or(name_part).trim();
 
         let valid_name = !name.is_empty()
-            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-');
-        let valid_version =
-            !version.is_empty() && version.chars().all(|c| c.is_ascii_alphanumeric() || "._+!-".contains(c));
+            && name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-');
+        let valid_version = !version.is_empty()
+            && version
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "._+!-".contains(c));
 
         if valid_name && valid_version {
-            found.push(Package { ecosystem: "PyPI".to_string(), name: name.to_string(), version: version.to_string() });
+            found.push(Package {
+                ecosystem: "PyPI".to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+            });
         }
     }
 
@@ -225,14 +274,24 @@ fn parse_yarn_lock(content: &str) -> Vec<Package> {
         let Some(header) = block.first() else { continue };
         let header = header.trim_start_matches('"');
 
-        let Some(at) = header.find('@').filter(|&i| i > 0) else { continue };
+        let Some(at) = header.find('@').filter(|&i| i > 0) else {
+            continue;
+        };
         let name = &header[..at];
 
-        let Some(version_line) = block.iter().find(|line| line.trim_start().starts_with("version ")) else { continue };
-        let Some(version) = version_line.trim_start().strip_prefix("version ").map(str::trim) else { continue };
+        let Some(version_line) = block.iter().find(|line| line.trim_start().starts_with("version ")) else {
+            continue;
+        };
+        let Some(version) = version_line.trim_start().strip_prefix("version ").map(str::trim) else {
+            continue;
+        };
         let version = version.trim_matches('"');
 
-        found.push(Package { ecosystem: "npm".to_string(), name: name.to_string(), version: version.to_string() });
+        found.push(Package {
+            ecosystem: "npm".to_string(),
+            name: name.to_string(),
+            version: version.to_string(),
+        });
     }
 
     found
@@ -245,17 +304,27 @@ fn parse_gemfile_lock(content: &str) -> Vec<Package> {
     let mut found = Vec::new();
 
     for line in content.lines() {
-        let Some(rest) = line.strip_prefix("    ") else { continue };
+        let Some(rest) = line.strip_prefix("    ") else {
+            continue;
+        };
 
         if rest.starts_with(' ') {
             continue;
         }
 
-        let Some((name, remainder)) = rest.split_once(" (") else { continue };
-        let Some(version) = remainder.strip_suffix(')') else { continue };
+        let Some((name, remainder)) = rest.split_once(" (") else {
+            continue;
+        };
+        let Some(version) = remainder.strip_suffix(')') else {
+            continue;
+        };
 
         if version.chars().next().is_some_and(|c| c.is_ascii_digit()) {
-            found.push(Package { ecosystem: "RubyGems".to_string(), name: name.to_string(), version: version.to_string() });
+            found.push(Package {
+                ecosystem: "RubyGems".to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+            });
         }
     }
 
@@ -276,7 +345,11 @@ fn parse_go_sum(content: &str) -> Vec<Package> {
         let version = version.split('/').next().unwrap_or(version);
 
         if version.starts_with('v') && version.chars().nth(1).is_some_and(|c| c.is_ascii_digit()) {
-            found.push(Package { ecosystem: "Go".to_string(), name: name.to_string(), version: version.to_string() });
+            found.push(Package {
+                ecosystem: "Go".to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+            });
         }
     }
 
@@ -287,15 +360,23 @@ fn parse_cargo_lock(content: &str) -> Vec<Package> {
     let mut found = Vec::new();
 
     for block in content.split("[[package]]") {
-        let name = block
-            .lines()
-            .find_map(|line| line.trim().strip_prefix("name = \"").and_then(|rest| rest.strip_suffix('"')));
-        let version = block
-            .lines()
-            .find_map(|line| line.trim().strip_prefix("version = \"").and_then(|rest| rest.strip_suffix('"')));
+        let name = block.lines().find_map(|line| {
+            line.trim()
+                .strip_prefix("name = \"")
+                .and_then(|rest| rest.strip_suffix('"'))
+        });
+        let version = block.lines().find_map(|line| {
+            line.trim()
+                .strip_prefix("version = \"")
+                .and_then(|rest| rest.strip_suffix('"'))
+        });
 
         if let (Some(name), Some(version)) = (name, version) {
-            found.push(Package { ecosystem: "crates.io".to_string(), name: name.to_string(), version: version.to_string() });
+            found.push(Package {
+                ecosystem: "crates.io".to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+            });
         }
     }
 
@@ -406,15 +487,25 @@ async fn find_vulnerabilities(packages: &[Package]) -> laravel::Result<Vec<Vulne
     for chunk in packages.chunks(OSV_BATCH_CHUNK_SIZE) {
         let queries: Vec<OsvQuery> = chunk
             .iter()
-            .map(|package| OsvQuery { package: OsvPackage { name: &package.name, ecosystem: &package.ecosystem }, version: &package.version })
+            .map(|package| OsvQuery {
+                package: OsvPackage {
+                    name: &package.name,
+                    ecosystem: &package.ecosystem,
+                },
+                version: &package.version,
+            })
             .collect();
 
-        let response = client::post(OSV_BATCH_URL).json(serde_json::json!({ "queries": queries })).await?;
+        let response = client::post(OSV_BATCH_URL)
+            .json(serde_json::json!({ "queries": queries }))
+            .await?;
 
         if !response.successful() {
             let status = response.status().as_u16();
             let snippet: String = response.text().chars().take(300).collect();
-            return Err(laravel::Error::msg(format!("The vulnerability database (OSV.dev) returned {status}: {snippet}")));
+            return Err(laravel::Error::msg(format!(
+                "The vulnerability database (OSV.dev) returned {status}: {snippet}"
+            )));
         }
 
         let body: OsvBatchResponse = response.json()?;
@@ -462,12 +553,14 @@ async fn fetch_details(ids: &[&str]) -> HashMap<String, OsvVulnDetail> {
     let mut details = HashMap::new();
 
     for id in ids {
-        let Ok(response) = client::get(format!("{OSV_VULN_URL}{id}")).await else { continue };
+        let Ok(response) = client::get(format!("{OSV_VULN_URL}{id}")).await else {
+            continue;
+        };
 
-        if response.successful() {
-            if let Ok(detail) = response.json::<OsvVulnDetail>() {
-                details.insert((*id).to_string(), detail);
-            }
+        if response.successful()
+            && let Ok(detail) = response.json::<OsvVulnDetail>()
+        {
+            details.insert((*id).to_string(), detail);
         }
     }
 
@@ -475,7 +568,13 @@ async fn fetch_details(ids: &[&str]) -> HashMap<String, OsvVulnDetail> {
 }
 
 pub(crate) fn severity_of(detail: &OsvVulnDetail) -> String {
-    match detail.database_specific.as_ref().and_then(|d| d.severity.as_deref()).map(str::to_uppercase).as_deref() {
+    match detail
+        .database_specific
+        .as_ref()
+        .and_then(|d| d.severity.as_deref())
+        .map(str::to_uppercase)
+        .as_deref()
+    {
         Some("CRITICAL") => "critical",
         Some("HIGH") => "high",
         Some("LOW") => "low",
@@ -486,7 +585,11 @@ pub(crate) fn severity_of(detail: &OsvVulnDetail) -> String {
 
 pub(crate) fn fixed_version(detail: &OsvVulnDetail, package: &str) -> Option<String> {
     for affected in &detail.affected {
-        let matches = affected.package.as_ref().and_then(|p| p.name.as_deref()).is_some_and(|name| name.eq_ignore_ascii_case(package));
+        let matches = affected
+            .package
+            .as_ref()
+            .and_then(|p| p.name.as_deref())
+            .is_some_and(|name| name.eq_ignore_ascii_case(package));
 
         if !matches {
             continue;

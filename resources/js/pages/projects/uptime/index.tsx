@@ -1,13 +1,5 @@
 ﻿import { Head, usePage } from '@inertiajs/react';
-import {
-    Activity as ActivityIcon,
-    Clock,
-    Globe,
-    CheckCircle2,
-    Timer,
-    History,
-    RefreshCw,
-} from 'lucide-react';
+import { Activity as ActivityIcon, Clock, Globe, CheckCircle2, Timer, History, RefreshCw } from 'lucide-react';
 import { AreaChart, Area, Tooltip, ResponsiveContainer } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -73,9 +65,7 @@ export default function UptimeIndex({ checks, uptime_stats, period }: any) {
                     </div>
                     <div className="mb-2 text-xl font-black tracking-tight text-foreground">
                         {uptime_stats.last_check
-                            ? new Date(
-                                  uptime_stats.last_check.checked_at,
-                              ).toLocaleTimeString()
+                            ? new Date(uptime_stats.last_check.checked_at).toLocaleTimeString()
                             : 'Never'}
                     </div>
                     <div className="flex items-center gap-2">
@@ -100,39 +90,18 @@ export default function UptimeIndex({ checks, uptime_stats, period }: any) {
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={checks.data.slice().reverse()}>
                                 <defs>
-                                    <linearGradient
-                                        id="colorResponse"
-                                        x1="0"
-                                        y1="0"
-                                        x2="0"
-                                        y2="1"
-                                    >
-                                        <stop
-                                            offset="5%"
-                                            stopColor="#3b82f6"
-                                            stopOpacity={0.1}
-                                        />
-                                        <stop
-                                            offset="95%"
-                                            stopColor="#3b82f6"
-                                            stopOpacity={0}
-                                        />
+                                    <linearGradient id="colorResponse" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1} />
+                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <Tooltip
                                     content={({ active, payload }) => {
-                                        if (
-                                            active &&
-                                            payload &&
-                                            payload.length
-                                        ) {
+                                        if (active && payload && payload.length) {
                                             return (
                                                 <div className="rounded-lg border border-border bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                                                     <div className="mb-1.5 border-b border-border/50 pb-1 text-[9px] font-bold tracking-tight text-muted-foreground uppercase">
-                                                        {new Date(
-                                                            payload[0].payload
-                                                                .checked_at,
-                                                        ).toLocaleString()}
+                                                        {new Date(payload[0].payload.checked_at).toLocaleString()}
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <div className="h-2 w-2 rounded-full bg-blue-500" />
@@ -194,10 +163,7 @@ export default function UptimeIndex({ checks, uptime_stats, period }: any) {
                             </thead>
                             <tbody className="divide-y divide-border/50">
                                 {checks.data.map((check: any) => (
-                                    <tr
-                                        key={check.id}
-                                        className="group transition-colors hover:bg-muted/30"
-                                    >
+                                    <tr key={check.id} className="group transition-colors hover:bg-muted/30">
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2">
                                                 {check.status === 'up' ? (
@@ -222,9 +188,7 @@ export default function UptimeIndex({ checks, uptime_stats, period }: any) {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-xs font-medium text-muted-foreground/60">
-                                            {new Date(
-                                                check.checked_at,
-                                            ).toLocaleString()}
+                                            {new Date(check.checked_at).toLocaleString()}
                                         </td>
                                     </tr>
                                 ))}
@@ -243,10 +207,5 @@ export default function UptimeIndex({ checks, uptime_stats, period }: any) {
 }
 
 UptimeIndex.layout = (page: any) => {
-    return (
-        <AppLayout
-            children={page}
-            breadcrumbs={[{ title: 'Uptime Monitoring', href: '#' }]}
-        />
-    );
+    return <AppLayout children={page} breadcrumbs={[{ title: 'Uptime Monitoring', href: '#' }]} />;
 };

@@ -1,14 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import {
-    Activity,
-    Globe,
-    Database,
-    Mail,
-    Bell,
-    Layers,
-    ChevronDown,
-    ChevronRight,
-} from 'lucide-react';
+import { Activity, Globe, Database, Mail, Bell, Layers, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -44,21 +35,14 @@ export default function RecordShow({
 
     const queries = relatedRecords.filter((r) => r.type === 'query');
 
-    const countOf = (value: unknown) =>
-        typeof value === 'number'
-            ? value
-            : Array.isArray(value)
-              ? value.length
-              : 0;
+    const countOf = (value: unknown) => (typeof value === 'number' ? value : Array.isArray(value) ? value.length : 0);
 
     const events = [
         {
             label: 'QUERIES',
             icon: Database,
             count: countOf(payload.queries),
-            duration:
-                queries.reduce((acc, r) => acc + (r.payload.duration || 0), 0) /
-                1000,
+            duration: queries.reduce((acc, r) => acc + (r.payload.duration || 0), 0) / 1000,
         },
         {
             label: 'MAIL',
@@ -141,20 +125,15 @@ export default function RecordShow({
             <div className="mb-8 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            {title}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {subTitle}
-                        </p>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+                        <p className="text-sm text-muted-foreground">{subTitle}</p>
                     </div>
 
                     <Badge
                         variant="outline"
                         className="rounded border-border bg-muted px-3 py-1 text-xs font-bold text-foreground uppercase"
                     >
-                        {payload.method ||
-                            record.type.replace('-', ' ').toUpperCase()}
+                        {payload.method || record.type.replace('-', ' ').toUpperCase()}
                     </Badge>
                 </div>
             </div>
@@ -166,8 +145,7 @@ export default function RecordShow({
                         <div className="flex items-center gap-3 font-mono text-sm text-emerald-400">
                             <Globe className="h-4 w-4" />
                             <span className="break-all">
-                                {payload.url ||
-                                    `https://${payload.server}${payload.route_path}`}
+                                {payload.url || `https://${payload.server}${payload.route_path}`}
                             </span>
                         </div>
 
@@ -177,10 +155,7 @@ export default function RecordShow({
                                     Date
                                 </span>
                                 <span className="font-mono text-sm text-foreground/90">
-                                    {new Date(
-                                        record.created_at,
-                                    ).toLocaleString()}{' '}
-                                    UTC
+                                    {new Date(record.created_at).toLocaleString()} UTC
                                 </span>
                             </div>
 
@@ -190,11 +165,7 @@ export default function RecordShow({
                                         <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                             Status Code
                                         </span>
-                                        <Badge
-                                            className={getStatusColor(
-                                                payload.status_code,
-                                            )}
-                                        >
+                                        <Badge className={getStatusColor(payload.status_code)}>
                                             {payload.status_code}
                                         </Badge>
                                     </div>
@@ -203,11 +174,7 @@ export default function RecordShow({
                                             Response Size
                                         </span>
                                         <span className="font-mono text-sm text-foreground/90">
-                                            {(
-                                                (payload.response_size || 0) /
-                                                1024
-                                            ).toFixed(2)}{' '}
-                                            KB
+                                            {((payload.response_size || 0) / 1024).toFixed(2)} KB
                                         </span>
                                     </div>
                                 </>
@@ -271,20 +238,13 @@ export default function RecordShow({
                                     Peak Memory
                                 </span>
                                 <span className="font-mono text-sm text-foreground/90">
-                                    {(
-                                        (payload.peak_memory_usage || 0) /
-                                        1024 /
-                                        1024
-                                    ).toFixed(2)}{' '}
-                                    MB
+                                    {((payload.peak_memory_usage || 0) / 1024 / 1024).toFixed(2)} MB
                                 </span>
                             </div>
                         </div>
 
                         <div className="pt-6">
-                            <h3 className="mb-4 text-xs font-bold text-foreground uppercase">
-                                User
-                            </h3>
+                            <h3 className="mb-4 text-xs font-bold text-foreground uppercase">User</h3>
                             <div className="flex items-center justify-between border-b border-border py-2">
                                 <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                                     IP
@@ -297,22 +257,15 @@ export default function RecordShow({
 
                         <div className="pt-6">
                             <div className="mb-4 flex items-center justify-between">
-                                <h3 className="text-xs font-bold text-foreground uppercase">
-                                    Events
-                                </h3>
+                                <h3 className="text-xs font-bold text-foreground uppercase">Events</h3>
                                 <div className="flex gap-4 rounded bg-muted px-2 py-1 text-[9px] font-bold uppercase">
                                     <span>
-                                        Events{' '}
-                                        <span className="ml-1 text-foreground">
-                                            {totalEvents}
-                                        </span>
+                                        Events <span className="ml-1 text-foreground">{totalEvents}</span>
                                     </span>
                                     <span>
                                         Duration{' '}
                                         <span className="ml-1 text-foreground">
-                                            {(
-                                                (payload.duration || 0) / 1000
-                                            ).toFixed(2)}
+                                            {((payload.duration || 0) / 1000).toFixed(2)}
                                             ms
                                         </span>
                                     </span>
@@ -345,9 +298,7 @@ export default function RecordShow({
                         className="flex cursor-pointer items-center justify-between p-4 transition-colors hover:bg-muted/30"
                         onClick={() => setExpandedHeaders(!expandedHeaders)}
                     >
-                        <h3 className="text-xs font-bold text-foreground uppercase">
-                            Headers
-                        </h3>
+                        <h3 className="text-xs font-bold text-foreground uppercase">Headers</h3>
                         <div className="flex h-5 w-5 items-center justify-center rounded bg-muted">
                             {expandedHeaders ? (
                                 <ChevronDown className="h-3 w-3" />
@@ -405,8 +356,7 @@ export default function RecordShow({
                         body === null ||
                         body === undefined ||
                         body === '' ||
-                        (typeof body === 'object' &&
-                            Object.keys(body).length === 0);
+                        (typeof body === 'object' && Object.keys(body).length === 0);
 
                     if (isEmpty) {
                         return null;
@@ -416,13 +366,9 @@ export default function RecordShow({
                         <Card className="border-border bg-card shadow-2xl">
                             <div
                                 className="flex cursor-pointer items-center justify-between p-4 transition-colors hover:bg-muted/30"
-                                onClick={() =>
-                                    setExpandedPayload(!expandedPayload)
-                                }
+                                onClick={() => setExpandedPayload(!expandedPayload)}
                             >
-                                <h3 className="text-xs font-bold text-foreground uppercase">
-                                    Request Payload
-                                </h3>
+                                <h3 className="text-xs font-bold text-foreground uppercase">Request Payload</h3>
                                 <div className="flex h-5 w-5 items-center justify-center rounded bg-muted">
                                     {expandedPayload ? (
                                         <ChevronDown className="h-3 w-3" />
@@ -444,9 +390,7 @@ export default function RecordShow({
                                         wrapLines={true}
                                         wrapLongLines={true}
                                     >
-                                        {typeof body === 'string'
-                                            ? body
-                                            : JSON.stringify(body, null, 4)}
+                                        {typeof body === 'string' ? body : JSON.stringify(body, null, 4)}
                                     </SyntaxHighlighter>
                                 </div>
                             )}
@@ -457,14 +401,10 @@ export default function RecordShow({
                 {/* Timeline Card */}
                 <Card className="border-border bg-card p-8 shadow-2xl">
                     <div className="mb-8 flex items-center justify-between">
-                        <h3 className="text-xs font-bold text-foreground uppercase">
-                            Timeline
-                        </h3>
+                        <h3 className="text-xs font-bold text-foreground uppercase">Timeline</h3>
                         <div className="flex gap-12 text-[10px] font-bold text-muted-foreground uppercase">
                             <span>0ms</span>
-                            <span>
-                                {((payload.duration || 0) / 1000).toFixed(0)}ms
-                            </span>
+                            <span>{((payload.duration || 0) / 1000).toFixed(0)}ms</span>
                         </div>
                     </div>
 
@@ -487,14 +427,10 @@ export default function RecordShow({
                                         </Badge>
                                     )}
                                     <span className="font-mono text-[10px] text-foreground">
-                                        {(
-                                            (payload.duration || 0) / 1000
-                                        ).toFixed(2)}
+                                        {((payload.duration || 0) / 1000).toFixed(2)}
                                         ms
                                     </span>
-                                    <span className="font-mono text-[10px] text-muted-foreground">
-                                        {title}
-                                    </span>
+                                    <span className="font-mono text-[10px] text-muted-foreground">{title}</span>
                                 </div>
                             </div>
 
@@ -507,14 +443,9 @@ export default function RecordShow({
                                                 Bootstrap
                                             </span>
                                             <div className="flex h-6 w-[70%] items-center justify-between rounded border border-border bg-muted px-3">
-                                                <span className="text-[10px] font-bold uppercase">
-                                                    Bootstrap
-                                                </span>
+                                                <span className="text-[10px] font-bold uppercase">Bootstrap</span>
                                                 <span className="font-mono text-[10px]">
-                                                    {(
-                                                        (payload.bootstrap ||
-                                                            0) / 1000
-                                                    ).toFixed(2)}
+                                                    {((payload.bootstrap || 0) / 1000).toFixed(2)}
                                                     ms
                                                 </span>
                                             </div>
@@ -550,12 +481,7 @@ export default function RecordShow({
                                                         className={`font-mono text-[10px] ${sub.type === 'query' ? 'text-blue-400' : 'text-red-400'}`}
                                                     >
                                                         {sub.type === 'query'
-                                                            ? (
-                                                                  (sub.payload
-                                                                      .duration ||
-                                                                      0) / 1000
-                                                              ).toFixed(2) +
-                                                              'ms'
+                                                            ? ((sub.payload.duration || 0) / 1000).toFixed(2) + 'ms'
                                                             : ''}
                                                     </span>
                                                 </div>
@@ -567,14 +493,9 @@ export default function RecordShow({
                                                 Controller
                                             </span>
                                             <div className="flex h-6 w-[40%] items-center justify-between rounded border border-border bg-muted px-3">
-                                                <span className="text-[10px] font-bold uppercase">
-                                                    Controller
-                                                </span>
+                                                <span className="text-[10px] font-bold uppercase">Controller</span>
                                                 <span className="font-mono text-[10px]">
-                                                    {(
-                                                        (payload.render || 0) /
-                                                        1000
-                                                    ).toFixed(2)}
+                                                    {((payload.render || 0) / 1000).toFixed(2)}
                                                     ms
                                                 </span>
                                             </div>
@@ -584,8 +505,7 @@ export default function RecordShow({
 
                                 {!isRequest && (
                                     <div className="flex items-center justify-center p-8 text-xs text-muted-foreground italic">
-                                        Detailed timeline not available for this
-                                        record type.
+                                        Detailed timeline not available for this record type.
                                     </div>
                                 )}
                             </div>

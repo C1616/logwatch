@@ -1,12 +1,6 @@
 import { Link, usePage, router } from '@inertiajs/react';
 import { formatDistanceToNow } from 'date-fns';
-import {
-    BarChart2,
-    ChevronDown,
-    ArrowUpDown,
-    User as UserIcon,
-    Check,
-} from 'lucide-react';
+import { BarChart2, ChevronDown, ArrowUpDown, User as UserIcon, Check } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -17,20 +11,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { appendMonitoringQuery } from '@/lib/monitoring-query';
 import { formatCompactNumber } from '@/lib/utils';
 
@@ -45,8 +27,7 @@ export function IssueTable({
 }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
     const period = props.period as string | null | undefined;
     const from = props.from as string | null | undefined;
     const to = props.to as string | null | undefined;
@@ -110,9 +91,7 @@ export function IssueTable({
                                 LAST SEEN <ChevronDown className="h-3 w-3" />
                             </div>
                         </TableHead>
-                        <TableHead className="hidden w-24 pr-6 text-right sm:table-cell">
-                            ASSIGNED
-                        </TableHead>
+                        <TableHead className="hidden w-24 pr-6 text-right sm:table-cell">ASSIGNED</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -130,17 +109,13 @@ export function IssueTable({
                                         <button className="cursor-pointer rounded p-1 transition-colors hover:bg-muted">
                                             <BarChart2
                                                 className={`h-4 w-4 ${
-                                                    issue.priority ===
-                                                    'critical'
+                                                    issue.priority === 'critical'
                                                         ? 'text-red-500'
-                                                        : issue.priority ===
-                                                            'high'
+                                                        : issue.priority === 'high'
                                                           ? 'text-orange-500'
-                                                          : issue.priority ===
-                                                              'medium'
+                                                          : issue.priority === 'medium'
                                                             ? 'text-yellow-500'
-                                                            : issue.priority ===
-                                                                'low'
+                                                            : issue.priority === 'low'
                                                               ? 'text-blue-500'
                                                               : 'text-muted-foreground'
                                                 }`}
@@ -163,9 +138,7 @@ export function IssueTable({
                                                 className="flex cursor-pointer items-center justify-between text-xs capitalize"
                                             >
                                                 {p}
-                                                {issue.priority === p && (
-                                                    <Check className="h-3 w-3" />
-                                                )}
+                                                {issue.priority === p && <Check className="h-3 w-3" />}
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuContent>
@@ -209,18 +182,18 @@ export function IssueTable({
                             </TableCell>
                             <TableCell className="hidden text-right text-xs whitespace-nowrap text-muted-foreground xl:table-cell">
                                 {issue.created_at
-                                    ? formatDistanceToNow(
-                                          new Date(issue.created_at),
-                                          { addSuffix: false },
-                                      ).replace('about ', '')
+                                    ? formatDistanceToNow(new Date(issue.created_at), { addSuffix: false }).replace(
+                                          'about ',
+                                          '',
+                                      )
                                     : '--'}
                             </TableCell>
                             <TableCell className="text-right text-xs font-medium whitespace-nowrap text-foreground">
                                 {issue.last_seen_at
-                                    ? formatDistanceToNow(
-                                          new Date(issue.last_seen_at),
-                                          { addSuffix: false },
-                                      ).replace('about ', '')
+                                    ? formatDistanceToNow(new Date(issue.last_seen_at), { addSuffix: false }).replace(
+                                          'about ',
+                                          '',
+                                      )
                                     : '--'}
                             </TableCell>
                             <TableCell className="hidden pr-6 text-right sm:table-cell">
@@ -231,10 +204,7 @@ export function IssueTable({
                                                 {issue.assignee ? (
                                                     <Avatar className="h-full w-full">
                                                         <AvatarFallback className="bg-primary/10 text-[10px] text-primary uppercase">
-                                                            {issue.assignee.name.substring(
-                                                                0,
-                                                                2,
-                                                            )}
+                                                            {issue.assignee.name.substring(0, 2)}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 ) : (
@@ -259,26 +229,20 @@ export function IssueTable({
                                                 className="flex cursor-pointer items-center justify-between text-xs"
                                             >
                                                 Unassigned
-                                                {!issue.assigned_to && (
-                                                    <Check className="h-3 w-3" />
-                                                )}
+                                                {!issue.assigned_to && <Check className="h-3 w-3" />}
                                             </DropdownMenuItem>
                                             {team_members.map((member: any) => (
                                                 <DropdownMenuItem
                                                     key={member.id}
                                                     onClick={() =>
                                                         updateIssue(issue.id, {
-                                                            assigned_to:
-                                                                member.id,
+                                                            assigned_to: member.id,
                                                         })
                                                     }
                                                     className="flex cursor-pointer items-center justify-between text-xs"
                                                 >
                                                     {member.name}
-                                                    {issue.assigned_to ===
-                                                        member.id && (
-                                                        <Check className="h-3 w-3" />
-                                                    )}
+                                                    {issue.assigned_to === member.id && <Check className="h-3 w-3" />}
                                                 </DropdownMenuItem>
                                             ))}
                                         </DropdownMenuContent>

@@ -1,8 +1,11 @@
-use sha2::{Digest, Sha256};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 fn str_field<'a>(payload: &'a Value, key: &str) -> Option<&'a str> {
-    payload.get(key).and_then(Value::as_str).filter(|value| !value.is_empty())
+    payload
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
 }
 
 fn digest(input: &str) -> String {
@@ -21,10 +24,16 @@ pub fn fingerprint_for(record_type: &str, payload: &Value) -> Option<String> {
         "request" => format!(
             "{}{}",
             str_field(payload, "method").unwrap_or("GET"),
-            str_field(payload, "route_path").or_else(|| str_field(payload, "path")).unwrap_or("/"),
+            str_field(payload, "route_path")
+                .or_else(|| str_field(payload, "path"))
+                .unwrap_or("/"),
         ),
         "exception" => {
-            format!("{}{}", str_field(payload, "class").unwrap_or(""), str_field(payload, "message").unwrap_or(""))
+            format!(
+                "{}{}",
+                str_field(payload, "class").unwrap_or(""),
+                str_field(payload, "message").unwrap_or("")
+            )
         }
         "query" => str_field(payload, "sql").unwrap_or("").to_string(),
         "job" | "job-attempt" | "queued-job" => str_field(payload, "job")
@@ -35,7 +44,11 @@ pub fn fingerprint_for(record_type: &str, payload: &Value) -> Option<String> {
         "scheduled-task" => str_field(payload, "command").unwrap_or("").to_string(),
         "mail" => str_field(payload, "mailable").unwrap_or("").to_string(),
         "notification" => {
-            format!("{}{}", str_field(payload, "notification").unwrap_or(""), str_field(payload, "channel").unwrap_or(""))
+            format!(
+                "{}{}",
+                str_field(payload, "notification").unwrap_or(""),
+                str_field(payload, "channel").unwrap_or("")
+            )
         }
         _ => return None,
     };
@@ -76,7 +89,9 @@ pub fn message_for(record_type: &str, payload: &Value) -> Option<String> {
     let message = str_field(payload, "message").unwrap_or("");
 
     let message = if record_type == "log" {
-        format!("{} {}", str_field(payload, "level").unwrap_or(""), message).trim().to_string()
+        format!("{} {}", str_field(payload, "level").unwrap_or(""), message)
+            .trim()
+            .to_string()
     } else {
         message.to_string()
     };

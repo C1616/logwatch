@@ -3,8 +3,8 @@ use laravel::prelude::*;
 use laravel::str;
 use laravel::time::Timestamp;
 
-use crate::models::{Team, User};
 use crate::models::membership::TeamRole;
+use crate::models::{Team, User};
 
 #[model(hooks, route_key = "code")]
 pub struct TeamInvitation {

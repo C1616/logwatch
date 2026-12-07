@@ -118,14 +118,21 @@ async fn repository_tree(installation_id: &str, full_name: &str) -> laravel::Res
         return Ok(Vec::new());
     }
 
-    Ok(response.json::<TreeResponse>().map(|body| body.tree).unwrap_or_default())
+    Ok(response
+        .json::<TreeResponse>()
+        .map(|body| body.tree)
+        .unwrap_or_default())
 }
 
 /// Every file (blob) path in the repository's default branch.
 pub async fn repository_file_paths(installation_id: &str, full_name: &str) -> laravel::Result<Vec<String>> {
     let tree = repository_tree(installation_id, full_name).await?;
 
-    Ok(tree.into_iter().filter(|entry| entry.kind == "blob").map(|entry| entry.path).collect())
+    Ok(tree
+        .into_iter()
+        .filter(|entry| entry.kind == "blob")
+        .map(|entry| entry.path)
+        .collect())
 }
 
 /// Every path in the repository's default branch whose filename matches one of `filenames`.
@@ -226,7 +233,9 @@ pub async fn commit_diff(installation_id: &str, full_name: &str, sha: &str) -> l
         .await?;
 
     if !response.successful() {
-        return Err(laravel::Error::msg(format!("Could not read the diff of {full_name}@{sha}.")));
+        return Err(laravel::Error::msg(format!(
+            "Could not read the diff of {full_name}@{sha}."
+        )));
     }
 
     Ok(response.text().into_owned())
@@ -243,7 +252,9 @@ pub async fn pull_request_diff(installation_id: &str, full_name: &str, number: i
         .await?;
 
     if !response.successful() {
-        return Err(laravel::Error::msg(format!("Could not read the diff of {full_name}#{number}.")));
+        return Err(laravel::Error::msg(format!(
+            "Could not read the diff of {full_name}#{number}."
+        )));
     }
 
     Ok(response.text().into_owned())
@@ -266,11 +277,13 @@ pub async fn comment_on_pull_request(
 ) -> laravel::Result<Option<i64>> {
     let token = installation_access_token(installation_id).await?;
 
-    let response = client::post(format!("https://api.github.com/repos/{full_name}/issues/{number}/comments"))
-        .token(&token)
-        .accept("application/vnd.github+json")
-        .json(serde_json::json!({ "body": body }))
-        .await?;
+    let response = client::post(format!(
+        "https://api.github.com/repos/{full_name}/issues/{number}/comments"
+    ))
+    .token(&token)
+    .accept("application/vnd.github+json")
+    .json(serde_json::json!({ "body": body }))
+    .await?;
 
     if !response.successful() {
         return Ok(None);
@@ -291,11 +304,13 @@ pub async fn update_pull_request_comment(
 ) -> laravel::Result<bool> {
     let token = installation_access_token(installation_id).await?;
 
-    let response = client::patch(format!("https://api.github.com/repos/{full_name}/issues/comments/{comment_id}"))
-        .token(&token)
-        .accept("application/vnd.github+json")
-        .json(serde_json::json!({ "body": body }))
-        .await?;
+    let response = client::patch(format!(
+        "https://api.github.com/repos/{full_name}/issues/comments/{comment_id}"
+    ))
+    .token(&token)
+    .accept("application/vnd.github+json")
+    .json(serde_json::json!({ "body": body }))
+    .await?;
 
     Ok(response.successful())
 }
@@ -318,7 +333,12 @@ struct CheckRunResponse {
 /// Starts a GitHub Check Run against a commit, in the `in_progress` state, so the PR shows a
 /// pending security check immediately. Returns `None` (rather than erroring) when the app wasn't
 /// granted the Checks permission, so a review still runs without blocking on it.
-pub async fn create_check_run(installation_id: &str, full_name: &str, head_sha: &str, name: &str) -> laravel::Result<Option<i64>> {
+pub async fn create_check_run(
+    installation_id: &str,
+    full_name: &str,
+    head_sha: &str,
+    name: &str,
+) -> laravel::Result<Option<i64>> {
     let token = installation_access_token(installation_id).await?;
 
     let response = client::post(format!("https://api.github.com/repos/{full_name}/check-runs"))
@@ -366,19 +386,21 @@ pub async fn complete_check_run(
         })
         .collect();
 
-    let response = client::patch(format!("https://api.github.com/repos/{full_name}/check-runs/{check_run_id}"))
-        .token(&token)
-        .accept("application/vnd.github+json")
-        .json(serde_json::json!({
-            "status": "completed",
-            "conclusion": conclusion,
-            "output": {
-                "title": title,
-                "summary": summary,
-                "annotations": annotations_json,
-            },
-        }))
-        .await?;
+    let response = client::patch(format!(
+        "https://api.github.com/repos/{full_name}/check-runs/{check_run_id}"
+    ))
+    .token(&token)
+    .accept("application/vnd.github+json")
+    .json(serde_json::json!({
+        "status": "completed",
+        "conclusion": conclusion,
+        "output": {
+            "title": title,
+            "summary": summary,
+            "annotations": annotations_json,
+        },
+    }))
+    .await?;
 
     Ok(response.successful())
 }
@@ -398,10 +420,14 @@ pub async fn clone_url(installation_id: &str, full_name: &str) -> laravel::Resul
 async fn installation_access_token(installation_id: &str) -> laravel::Result<String> {
     let installation_id = installation_id.to_string();
 
-    cache::remember(&format!("github_installation_token:{installation_id}"), 50.minutes(), move || {
-        let installation_id = installation_id.clone();
-        async move { request_installation_access_token(&installation_id).await }
-    })
+    cache::remember(
+        &format!("github_installation_token:{installation_id}"),
+        50.minutes(),
+        move || {
+            let installation_id = installation_id.clone();
+            async move { request_installation_access_token(&installation_id).await }
+        },
+    )
     .await
 }
 
@@ -413,13 +439,18 @@ struct AccessTokenResponse {
 async fn request_installation_access_token(installation_id: &str) -> laravel::Result<String> {
     let jwt = signed_app_jwt().await?;
 
-    let response = client::post(format!("https://api.github.com/app/installations/{installation_id}/access_tokens"))
-        .token(&jwt)
-        .accept("application/vnd.github+json")
-        .await?;
+    let response = client::post(format!(
+        "https://api.github.com/app/installations/{installation_id}/access_tokens"
+    ))
+    .token(&jwt)
+    .accept("application/vnd.github+json")
+    .await?;
 
     if !response.successful() {
-        return Err(laravel::Error::msg(format!("GitHub installation token exchange failed: {}", response.text())));
+        return Err(laravel::Error::msg(format!(
+            "GitHub installation token exchange failed: {}",
+            response.text()
+        )));
     }
 
     let body: AccessTokenResponse = response.json()?;
@@ -449,9 +480,16 @@ async fn signed_app_jwt() -> laravel::Result<String> {
 
     let private_key_pem = laravel::crypt::decrypt_string(&encrypted_key)?;
 
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).expect("system clock is after 1970").as_secs() as i64;
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("system clock is after 1970")
+        .as_secs() as i64;
 
-    let claims = AppJwtClaims { iat: now - 60, exp: now + 540, iss: config.app_id };
+    let claims = AppJwtClaims {
+        iat: now - 60,
+        exp: now + 540,
+        iss: config.app_id,
+    };
 
     let key = EncodingKey::from_rsa_pem(private_key_pem.as_bytes())
         .map_err(|error| laravel::Error::msg(format!("Could not read the GitHub App private key: {error}")))?;

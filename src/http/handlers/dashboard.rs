@@ -37,7 +37,9 @@ pub async fn placeholder(team: Team) -> laravel::Result<Redirect> {
 /// PR Reviews — the scan types this port has so far — plus the setup checklist.
 pub async fn project_show(_team: Team, project: Project) -> laravel::Result<Page> {
     let dashboard = security_dashboard::for_project(&project).await?;
-    let team = Team::find(project.team_id).await?.ok_or_else(|| laravel::Error::msg("The project's team no longer exists."))?;
+    let team = Team::find(project.team_id)
+        .await?
+        .ok_or_else(|| laravel::Error::msg("The project's team no longer exists."))?;
     let setup = crate::support::setup_checklist::for_project(&project, &team).await?;
 
     Ok(inertia::render(

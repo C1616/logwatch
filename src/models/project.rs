@@ -32,15 +32,17 @@ pub struct Project {
 
 impl Project {
     pub fn settings_value(&self) -> serde_json::Value {
-        self.settings.as_deref().and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| serde_json::json!({}))
+        self.settings
+            .as_deref()
+            .and_then(|value| serde_json::from_str(value).ok())
+            .unwrap_or_else(|| serde_json::json!({}))
     }
 
     async fn unique_slug(name: &str, exclude_id: Option<i64>) -> laravel::Result<String> {
         let base = name.slug();
         let pattern = format!("{base}-%");
 
-        let mut query =
-            Project::query().filter(Project::slug.eq(&base) | Project::slug.like(&pattern));
+        let mut query = Project::query().filter(Project::slug.eq(&base) | Project::slug.like(&pattern));
 
         if let Some(id) = exclude_id {
             query = query.filter(Project::id.ne(id));
@@ -72,11 +74,9 @@ impl Hooks for Project {
     async fn creating(project: &mut Draft<Self>) -> laravel::Result<()> {
         let needs_slug = project.get(Project::slug).is_none_or(|slug| slug.is_empty());
 
-        if needs_slug {
-            if let Some(name) = project.get(Project::name) {
-                let slug = Self::unique_slug(&name, None).await?;
-                project.set(Project::slug, slug);
-            }
+        if needs_slug && let Some(name) = project.get(Project::name) {
+            let slug = Self::unique_slug(name, None).await?;
+            project.set(Project::slug, slug);
         }
 
         let needs_token = project.get(Project::api_token).is_none_or(|token| token.is_empty());

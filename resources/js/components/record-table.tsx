@@ -1,12 +1,5 @@
 import { formatDistanceToNow } from 'date-fns';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export function RecordTable({ records }: { records: any[] }) {
     if (records.length === 0) {
@@ -70,14 +63,7 @@ export function RecordTable({ records }: { records: any[] }) {
                             </>
                         )}
                         {/* Fallback for other types */}
-                        {![
-                            'request',
-                            'exception',
-                            'query',
-                            'job',
-                            'command',
-                            'log',
-                        ].includes(type) && (
+                        {!['request', 'exception', 'query', 'job', 'command', 'log'].includes(type) && (
                             <TableHead>Payload Summary</TableHead>
                         )}
                     </TableRow>
@@ -86,26 +72,18 @@ export function RecordTable({ records }: { records: any[] }) {
                     {records.map((record) => (
                         <TableRow key={record.id}>
                             <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
-                                {formatDistanceToNow(
-                                    new Date(record.created_at),
-                                    { addSuffix: true },
-                                )}
+                                {formatDistanceToNow(new Date(record.created_at), { addSuffix: true })}
                             </TableCell>
                             {type === 'request' && (
                                 <>
-                                    <TableCell className="font-mono text-xs">
-                                        {record.payload.method}
-                                    </TableCell>
-                                    <TableCell className="max-w-xs truncate">
-                                        {record.payload.uri}
-                                    </TableCell>
+                                    <TableCell className="font-mono text-xs">{record.payload.method}</TableCell>
+                                    <TableCell className="max-w-xs truncate">{record.payload.uri}</TableCell>
                                     <TableCell>
                                         <span
                                             className={`rounded px-2 py-0.5 text-xs ${
                                                 record.payload.status >= 500
                                                     ? 'bg-red-500/10 text-red-500'
-                                                    : record.payload.status >=
-                                                        400
+                                                    : record.payload.status >= 400
                                                       ? 'bg-yellow-500/10 text-yellow-500'
                                                       : 'bg-green-500/10 text-green-500'
                                             }`}
@@ -123,26 +101,19 @@ export function RecordTable({ records }: { records: any[] }) {
                                     <TableCell className="max-w-xs truncate font-mono text-xs text-red-500">
                                         {record.payload.class}
                                     </TableCell>
-                                    <TableCell className="max-w-sm truncate">
-                                        {record.payload.message}
-                                    </TableCell>
+                                    <TableCell className="max-w-sm truncate">{record.payload.message}</TableCell>
                                     <TableCell className="max-w-xs truncate text-xs text-muted-foreground">
-                                        {record.payload.file}:
-                                        {record.payload.line}
+                                        {record.payload.file}:{record.payload.line}
                                     </TableCell>
                                 </>
                             )}
                             {type === 'query' && (
                                 <>
-                                    <TableCell className="text-xs">
-                                        {record.payload.connection}
-                                    </TableCell>
+                                    <TableCell className="text-xs">{record.payload.connection}</TableCell>
                                     <TableCell className="max-w-lg truncate font-mono text-xs">
                                         {record.payload.sql}
                                     </TableCell>
-                                    <TableCell className="text-xs">
-                                        {record.payload.time}ms
-                                    </TableCell>
+                                    <TableCell className="text-xs">{record.payload.time}ms</TableCell>
                                 </>
                             )}
                             {type === 'job' && (
@@ -153,8 +124,7 @@ export function RecordTable({ records }: { records: any[] }) {
                                     <TableCell>
                                         <span
                                             className={`rounded px-2 py-0.5 text-xs ${
-                                                record.payload.status ===
-                                                'failed'
+                                                record.payload.status === 'failed'
                                                     ? 'bg-red-500/10 text-red-500'
                                                     : 'bg-green-500/10 text-green-500'
                                             }`}
@@ -162,12 +132,8 @@ export function RecordTable({ records }: { records: any[] }) {
                                             {record.payload.status}
                                         </span>
                                     </TableCell>
-                                    <TableCell className="text-xs">
-                                        {record.payload.queue}
-                                    </TableCell>
-                                    <TableCell className="text-xs">
-                                        {record.payload.duration}ms
-                                    </TableCell>
+                                    <TableCell className="text-xs">{record.payload.queue}</TableCell>
+                                    <TableCell className="text-xs">{record.payload.duration}ms</TableCell>
                                 </>
                             )}
                             {type === 'command' && (
@@ -193,20 +159,11 @@ export function RecordTable({ records }: { records: any[] }) {
                                     <TableCell>
                                         <span
                                             className={`rounded px-2 py-0.5 text-xs uppercase ${
-                                                [
-                                                    'error',
-                                                    'critical',
-                                                    'alert',
-                                                    'emergency',
-                                                ].includes(record.payload.level)
+                                                ['error', 'critical', 'alert', 'emergency'].includes(
+                                                    record.payload.level,
+                                                )
                                                     ? 'bg-red-500/10 text-red-500'
-                                                    : [
-                                                            'warning',
-                                                            'notice',
-                                                        ].includes(
-                                                            record.payload
-                                                                .level,
-                                                        )
+                                                    : ['warning', 'notice'].includes(record.payload.level)
                                                       ? 'bg-yellow-500/10 text-yellow-500'
                                                       : 'bg-blue-500/10 text-blue-500'
                                             }`}
@@ -214,19 +171,10 @@ export function RecordTable({ records }: { records: any[] }) {
                                             {record.payload.level}
                                         </span>
                                     </TableCell>
-                                    <TableCell className="max-w-xl truncate">
-                                        {record.payload.message}
-                                    </TableCell>
+                                    <TableCell className="max-w-xl truncate">{record.payload.message}</TableCell>
                                 </>
                             )}
-                            {![
-                                'request',
-                                'exception',
-                                'query',
-                                'job',
-                                'command',
-                                'log',
-                            ].includes(type) && (
+                            {!['request', 'exception', 'query', 'job', 'command', 'log'].includes(type) && (
                                 <TableCell className="max-w-lg truncate font-mono text-xs">
                                     {JSON.stringify(record.payload)}
                                 </TableCell>

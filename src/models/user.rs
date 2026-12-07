@@ -51,11 +51,21 @@ impl User {
     /// defaulted shape) — kept as a loose `Value` here, same pattern as `Project::settings_value`,
     /// so this model doesn't need to know about notification-specific types.
     pub fn notification_preferences_value(&self) -> serde_json::Value {
-        self.notification_preferences.as_deref().and_then(|value| serde_json::from_str(value).ok()).unwrap_or_else(|| serde_json::json!({}))
+        self.notification_preferences
+            .as_deref()
+            .and_then(|value| serde_json::from_str(value).ok())
+            .unwrap_or_else(|| serde_json::json!({}))
     }
 
     pub async fn personal_team(&self) -> laravel::Result<Option<Team>> {
-        Ok(self.teams().joined().get().await?.into_iter().find(|team| team.is_personal).map(|joined| joined.model))
+        Ok(self
+            .teams()
+            .joined()
+            .get()
+            .await?
+            .into_iter()
+            .find(|team| team.is_personal)
+            .map(|joined| joined.model))
     }
 
     /// Switches the user's current team if they belong to it. Returns
@@ -65,7 +75,10 @@ impl User {
             return Ok(false);
         }
 
-        update!(self { current_team_id: Some(team.id) }).await?;
+        update!(self {
+            current_team_id: Some(team.id)
+        })
+        .await?;
 
         Ok(true)
     }

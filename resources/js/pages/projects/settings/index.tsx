@@ -29,13 +29,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -47,20 +41,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
 import type { SharedData } from '@/types';
 
@@ -74,13 +57,7 @@ const iconMap: any = {
     linear: GitPullRequestArrow,
 };
 
-export default function ProjectSettings({
-    project,
-    integrations,
-    alert_rules,
-    available_types,
-    ai_settings,
-}: any) {
+export default function ProjectSettings({ project, integrations, alert_rules, available_types, ai_settings }: any) {
     const { props } = usePage<SharedData>();
     const teamSlug = props.currentTeam?.slug || '';
 
@@ -145,18 +122,7 @@ export default function ProjectSettings({
         if (typeof window !== 'undefined') {
             const hash = window.location.hash.replace('#', '');
 
-            if (
-                hash &&
-                [
-                    'general',
-                    'integrations',
-                    'alerts',
-                    'api',
-                    'cloudflare',
-                    'ai',
-                    'thresholds',
-                ].includes(hash)
-            ) {
+            if (hash && ['general', 'integrations', 'alerts', 'api', 'cloudflare', 'ai', 'thresholds'].includes(hash)) {
                 return hash;
             }
         }
@@ -219,11 +185,7 @@ export default function ProjectSettings({
                 setEditingIntegration(null);
                 setSelectedType(null);
                 intForm.reset();
-                toast.success(
-                    editingIntegration
-                        ? 'Integration updated'
-                        : 'Integration added',
-                );
+                toast.success(editingIntegration ? 'Integration updated' : 'Integration added');
             },
         });
     };
@@ -254,9 +216,7 @@ export default function ProjectSettings({
                 setIsAddRuleOpen(false);
                 setEditingRule(null);
                 ruleForm.reset();
-                toast.success(
-                    editingRule ? 'Alert rule updated' : 'Alert rule created',
-                );
+                toast.success(editingRule ? 'Alert rule updated' : 'Alert rule created');
             },
         });
     };
@@ -314,57 +274,33 @@ export default function ProjectSettings({
 
             <div className="animate-in space-y-8 duration-700 fade-in">
                 <div>
-                    <h1 className="text-3xl font-black tracking-tight text-foreground">
-                        Project Settings
-                    </h1>
+                    <h1 className="text-3xl font-black tracking-tight text-foreground">Project Settings</h1>
                     <p className="mt-1 text-muted-foreground">
-                        Manage your project configuration, integrations, and
-                        alerts.
+                        Manage your project configuration, integrations, and alerts.
                     </p>
                 </div>
 
-                <Tabs
-                    value={activeTab}
-                    onValueChange={setActiveTab}
-                    className="w-full"
-                >
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList className="mb-8 rounded-xl bg-muted p-1">
-                        <TabsTrigger
-                            value="general"
-                            className="rounded-lg px-6"
-                        >
+                        <TabsTrigger value="general" className="rounded-lg px-6">
                             General
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="integrations"
-                            className="rounded-lg px-6"
-                        >
+                        <TabsTrigger value="integrations" className="rounded-lg px-6">
                             Integrations
                         </TabsTrigger>
                         <TabsTrigger value="alerts" className="rounded-lg px-6">
                             Alert Rules
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="thresholds"
-                            className="rounded-lg px-6"
-                        >
+                        <TabsTrigger value="thresholds" className="rounded-lg px-6">
                             Thresholds
                         </TabsTrigger>
                         <TabsTrigger value="api" className="rounded-lg px-6">
                             API Keys
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="cloudflare"
-                            id="cloudflare"
-                            className="rounded-lg px-6"
-                        >
+                        <TabsTrigger value="cloudflare" id="cloudflare" className="rounded-lg px-6">
                             Cloudflare
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="ai"
-                            id="ai"
-                            className="rounded-lg px-6"
-                        >
+                        <TabsTrigger value="ai" id="ai" className="rounded-lg px-6">
                             AI
                         </TabsTrigger>
                     </TabsList>
@@ -379,19 +315,16 @@ export default function ProjectSettings({
                                 Setting up thresholds
                             </h3>
                             <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                                Monitor application-wide performance by setting
-                                custom response time thresholds. Events running
-                                longer than your specified thresholds will
-                                trigger automatic issues and notifications.
+                                Monitor application-wide performance by setting custom response time thresholds. Events
+                                running longer than your specified thresholds will trigger automatic issues and
+                                notifications.
                             </p>
                         </Card>
 
                         {/* Routes Thresholds */}
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader>
-                                <CardTitle className="text-lg font-bold text-foreground">
-                                    Routes
-                                </CardTitle>
+                                <CardTitle className="text-lg font-bold text-foreground">Routes</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {project.thresholds
@@ -404,9 +337,7 @@ export default function ProjectSettings({
                                             <div className="flex items-center gap-3">
                                                 <Globe className="h-4 w-4 text-blue-400" />
                                                 <div>
-                                                    <div className="text-sm font-bold text-foreground">
-                                                        {t.key}
-                                                    </div>
+                                                    <div className="text-sm font-bold text-foreground">{t.key}</div>
                                                     <div className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                                         Threshold: {t.value}ms
                                                     </div>
@@ -417,14 +348,8 @@ export default function ProjectSettings({
                                                 size="icon"
                                                 className="h-8 w-8 text-red-500 hover:bg-red-500/10"
                                                 onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            'Delete this threshold?',
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/${teamSlug}/${projectSlug}/thresholds/${t.id}`,
-                                                        );
+                                                    if (confirm('Delete this threshold?')) {
+                                                        router.delete(`/${teamSlug}/${projectSlug}/thresholds/${t.id}`);
                                                     }
                                                 }}
                                             >
@@ -432,32 +357,24 @@ export default function ProjectSettings({
                                             </Button>
                                         </div>
                                     ))}
-                                <Dialog
-                                    open={isAddRouteOpen}
-                                    onOpenChange={setIsAddRouteOpen}
-                                >
+                                <Dialog open={isAddRouteOpen} onOpenChange={setIsAddRouteOpen}>
                                     <DialogTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="w-full gap-2 border-dashed border-border py-8 text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
                                         >
-                                            <Plus className="h-4 w-4" /> Add
-                                            threshold
+                                            <Plus className="h-4 w-4" /> Add threshold
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="border-border bg-background text-foreground">
                                         <DialogHeader>
-                                            <DialogTitle>
-                                                Add Route Threshold
-                                            </DialogTitle>
+                                            <DialogTitle>Add Route Threshold</DialogTitle>
                                         </DialogHeader>
                                         <ThresholdForm
                                             type="route"
                                             teamSlug={teamSlug}
                                             projectSlug={projectSlug}
-                                            onSuccess={() =>
-                                                setIsAddRouteOpen(false)
-                                            }
+                                            onSuccess={() => setIsAddRouteOpen(false)}
                                         />
                                     </DialogContent>
                                 </Dialog>
@@ -467,9 +384,7 @@ export default function ProjectSettings({
                         {/* Jobs Thresholds */}
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle className="text-lg font-bold text-foreground">
-                                    Jobs
-                                </CardTitle>
+                                <CardTitle className="text-lg font-bold text-foreground">Jobs</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {project.thresholds
@@ -482,9 +397,7 @@ export default function ProjectSettings({
                                             <div className="flex items-center gap-3">
                                                 <Zap className="h-4 w-4 text-emerald-400" />
                                                 <div>
-                                                    <div className="text-sm font-bold text-foreground">
-                                                        {t.key}
-                                                    </div>
+                                                    <div className="text-sm font-bold text-foreground">{t.key}</div>
                                                     <div className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                                         Threshold: {t.value}ms
                                                     </div>
@@ -495,14 +408,8 @@ export default function ProjectSettings({
                                                 size="icon"
                                                 className="h-8 w-8 text-red-500 hover:bg-red-500/10"
                                                 onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            'Delete this threshold?',
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/${teamSlug}/${projectSlug}/thresholds/${t.id}`,
-                                                        );
+                                                    if (confirm('Delete this threshold?')) {
+                                                        router.delete(`/${teamSlug}/${projectSlug}/thresholds/${t.id}`);
                                                     }
                                                 }}
                                             >
@@ -510,32 +417,24 @@ export default function ProjectSettings({
                                             </Button>
                                         </div>
                                     ))}
-                                <Dialog
-                                    open={isAddJobOpen}
-                                    onOpenChange={setIsAddJobOpen}
-                                >
+                                <Dialog open={isAddJobOpen} onOpenChange={setIsAddJobOpen}>
                                     <DialogTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="w-full gap-2 border-dashed border-border py-8 text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
                                         >
-                                            <Plus className="h-4 w-4" /> Add
-                                            threshold
+                                            <Plus className="h-4 w-4" /> Add threshold
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="border-border bg-background text-foreground">
                                         <DialogHeader>
-                                            <DialogTitle>
-                                                Add Job Threshold
-                                            </DialogTitle>
+                                            <DialogTitle>Add Job Threshold</DialogTitle>
                                         </DialogHeader>
                                         <ThresholdForm
                                             type="job"
                                             teamSlug={teamSlug}
                                             projectSlug={projectSlug}
-                                            onSuccess={() =>
-                                                setIsAddJobOpen(false)
-                                            }
+                                            onSuccess={() => setIsAddJobOpen(false)}
                                         />
                                     </DialogContent>
                                 </Dialog>
@@ -545,9 +444,7 @@ export default function ProjectSettings({
                         {/* Commands Thresholds */}
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader>
-                                <CardTitle className="text-lg font-bold text-foreground">
-                                    Commands
-                                </CardTitle>
+                                <CardTitle className="text-lg font-bold text-foreground">Commands</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {project.thresholds
@@ -560,9 +457,7 @@ export default function ProjectSettings({
                                             <div className="flex items-center gap-3">
                                                 <Terminal className="h-4 w-4 text-orange-400" />
                                                 <div>
-                                                    <div className="text-sm font-bold text-foreground">
-                                                        {t.key}
-                                                    </div>
+                                                    <div className="text-sm font-bold text-foreground">{t.key}</div>
                                                     <div className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                                         Threshold: {t.value}ms
                                                     </div>
@@ -573,14 +468,8 @@ export default function ProjectSettings({
                                                 size="icon"
                                                 className="h-8 w-8 text-red-500 hover:bg-red-500/10"
                                                 onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            'Delete this threshold?',
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/${teamSlug}/${projectSlug}/thresholds/${t.id}`,
-                                                        );
+                                                    if (confirm('Delete this threshold?')) {
+                                                        router.delete(`/${teamSlug}/${projectSlug}/thresholds/${t.id}`);
                                                     }
                                                 }}
                                             >
@@ -588,32 +477,24 @@ export default function ProjectSettings({
                                             </Button>
                                         </div>
                                     ))}
-                                <Dialog
-                                    open={isAddCommandOpen}
-                                    onOpenChange={setIsAddCommandOpen}
-                                >
+                                <Dialog open={isAddCommandOpen} onOpenChange={setIsAddCommandOpen}>
                                     <DialogTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="w-full gap-2 border-dashed border-border py-8 text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
                                         >
-                                            <Plus className="h-4 w-4" /> Add
-                                            threshold
+                                            <Plus className="h-4 w-4" /> Add threshold
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="border-border bg-background text-foreground">
                                         <DialogHeader>
-                                            <DialogTitle>
-                                                Add Command Threshold
-                                            </DialogTitle>
+                                            <DialogTitle>Add Command Threshold</DialogTitle>
                                         </DialogHeader>
                                         <ThresholdForm
                                             type="command"
                                             teamSlug={teamSlug}
                                             projectSlug={projectSlug}
-                                            onSuccess={() =>
-                                                setIsAddCommandOpen(false)
-                                            }
+                                            onSuccess={() => setIsAddCommandOpen(false)}
                                         />
                                     </DialogContent>
                                 </Dialog>
@@ -623,15 +504,11 @@ export default function ProjectSettings({
                         {/* Scheduled Tasks Thresholds */}
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader>
-                                <CardTitle className="text-lg font-bold text-foreground">
-                                    Scheduled Tasks
-                                </CardTitle>
+                                <CardTitle className="text-lg font-bold text-foreground">Scheduled Tasks</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {project.thresholds
-                                    ?.filter(
-                                        (t: any) => t.type === 'scheduled-task',
-                                    )
+                                    ?.filter((t: any) => t.type === 'scheduled-task')
                                     .map((t: any) => (
                                         <div
                                             key={t.id}
@@ -640,9 +517,7 @@ export default function ProjectSettings({
                                             <div className="flex items-center gap-3">
                                                 <Clock className="h-4 w-4 text-purple-400" />
                                                 <div>
-                                                    <div className="text-sm font-bold text-foreground">
-                                                        {t.key}
-                                                    </div>
+                                                    <div className="text-sm font-bold text-foreground">{t.key}</div>
                                                     <div className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                                                         Threshold: {t.value}ms
                                                     </div>
@@ -653,14 +528,8 @@ export default function ProjectSettings({
                                                 size="icon"
                                                 className="h-8 w-8 text-red-500 hover:bg-red-500/10"
                                                 onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            'Delete this threshold?',
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/${teamSlug}/${projectSlug}/thresholds/${t.id}`,
-                                                        );
+                                                    if (confirm('Delete this threshold?')) {
+                                                        router.delete(`/${teamSlug}/${projectSlug}/thresholds/${t.id}`);
                                                     }
                                                 }}
                                             >
@@ -668,32 +537,24 @@ export default function ProjectSettings({
                                             </Button>
                                         </div>
                                     ))}
-                                <Dialog
-                                    open={isAddTaskOpen}
-                                    onOpenChange={setIsAddTaskOpen}
-                                >
+                                <Dialog open={isAddTaskOpen} onOpenChange={setIsAddTaskOpen}>
                                     <DialogTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="w-full gap-2 border-dashed border-border py-8 text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
                                         >
-                                            <Plus className="h-4 w-4" /> Add
-                                            threshold
+                                            <Plus className="h-4 w-4" /> Add threshold
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="border-border bg-background text-foreground">
                                         <DialogHeader>
-                                            <DialogTitle>
-                                                Add Task Threshold
-                                            </DialogTitle>
+                                            <DialogTitle>Add Task Threshold</DialogTitle>
                                         </DialogHeader>
                                         <ThresholdForm
                                             type="scheduled-task"
                                             teamSlug={teamSlug}
                                             projectSlug={projectSlug}
-                                            onSuccess={() =>
-                                                setIsAddTaskOpen(false)
-                                            }
+                                            onSuccess={() => setIsAddTaskOpen(false)}
                                         />
                                     </DialogContent>
                                 </Dialog>
@@ -703,9 +564,7 @@ export default function ProjectSettings({
                         {/* Queries Thresholds */}
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader>
-                                <CardTitle className="text-lg font-bold text-foreground">
-                                    Database Queries
-                                </CardTitle>
+                                <CardTitle className="text-lg font-bold text-foreground">Database Queries</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {project.thresholds
@@ -731,14 +590,8 @@ export default function ProjectSettings({
                                                 size="icon"
                                                 className="h-8 w-8 text-red-500 hover:bg-red-500/10"
                                                 onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            'Delete this threshold?',
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/${teamSlug}/${projectSlug}/thresholds/${t.id}`,
-                                                        );
+                                                    if (confirm('Delete this threshold?')) {
+                                                        router.delete(`/${teamSlug}/${projectSlug}/thresholds/${t.id}`);
                                                     }
                                                 }}
                                             >
@@ -746,32 +599,24 @@ export default function ProjectSettings({
                                             </Button>
                                         </div>
                                     ))}
-                                <Dialog
-                                    open={isAddQueryOpen}
-                                    onOpenChange={setIsAddQueryOpen}
-                                >
+                                <Dialog open={isAddQueryOpen} onOpenChange={setIsAddQueryOpen}>
                                     <DialogTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="w-full gap-2 border-dashed border-border py-8 text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
                                         >
-                                            <Plus className="h-4 w-4" /> Add
-                                            threshold
+                                            <Plus className="h-4 w-4" /> Add threshold
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="border-border bg-background text-foreground">
                                         <DialogHeader>
-                                            <DialogTitle>
-                                                Add Query Threshold
-                                            </DialogTitle>
+                                            <DialogTitle>Add Query Threshold</DialogTitle>
                                         </DialogHeader>
                                         <ThresholdForm
                                             type="query"
                                             teamSlug={teamSlug}
                                             projectSlug={projectSlug}
-                                            onSuccess={() =>
-                                                setIsAddQueryOpen(false)
-                                            }
+                                            onSuccess={() => setIsAddQueryOpen(false)}
                                         />
                                     </DialogContent>
                                 </Dialog>
@@ -786,35 +631,22 @@ export default function ProjectSettings({
                         <div className="space-y-6">
                             <Card className="border-border bg-card shadow-2xl">
                                 <CardHeader>
-                                    <CardTitle className="text-foreground">
-                                        General Information
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Update your project details and icon.
-                                    </CardDescription>
+                                    <CardTitle className="text-foreground">General Information</CardTitle>
+                                    <CardDescription>Update your project details and icon.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <form
-                                        onSubmit={handleUpdateProject}
-                                        className="space-y-6"
-                                    >
+                                    <form onSubmit={handleUpdateProject} className="space-y-6">
                                         <div className="flex flex-col gap-8 md:flex-row">
                                             {/* Logo Upload */}
                                             <div className="flex flex-col items-center gap-4">
                                                 <div className="group relative">
                                                     <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted ring-primary ring-offset-background transition-all group-hover:ring-2">
-                                                        {project.logo_url ||
-                                                        generalForm.data
-                                                            .logo ? (
+                                                        {project.logo_url || generalForm.data.logo ? (
                                                             <img
                                                                 src={
-                                                                    generalForm
-                                                                        .data
-                                                                        .logo
+                                                                    generalForm.data.logo
                                                                         ? URL.createObjectURL(
-                                                                              generalForm
-                                                                                  .data
-                                                                                  .logo as any,
+                                                                              generalForm.data.logo as any,
                                                                           )
                                                                         : project.logo_url
                                                                 }
@@ -827,11 +659,7 @@ export default function ProjectSettings({
                                                         <div
                                                             className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"
                                                             onClick={() =>
-                                                                document
-                                                                    .getElementById(
-                                                                        'logo-upload',
-                                                                    )
-                                                                    ?.click()
+                                                                document.getElementById('logo-upload')?.click()
                                                             }
                                                         >
                                                             <Plus className="h-8 w-8 text-white" />
@@ -843,15 +671,10 @@ export default function ProjectSettings({
                                                         className="hidden"
                                                         accept="image/*"
                                                         onChange={(e) => {
-                                                            const file =
-                                                                e.target
-                                                                    .files?.[0];
+                                                            const file = e.target.files?.[0];
 
                                                             if (file) {
-                                                                generalForm.setData(
-                                                                    'logo',
-                                                                    file,
-                                                                );
+                                                                generalForm.setData('logo', file);
                                                             }
                                                         }}
                                                     />
@@ -861,10 +684,7 @@ export default function ProjectSettings({
                                                 </p>
                                                 {generalForm.errors.logo && (
                                                     <p className="text-[10px] font-bold text-red-500">
-                                                        {
-                                                            generalForm.errors
-                                                                .logo
-                                                        }
+                                                        {generalForm.errors.logo}
                                                     </p>
                                                 )}
                                             </div>
@@ -873,16 +693,8 @@ export default function ProjectSettings({
                                                 <div className="space-y-2">
                                                     <Label>Project Name</Label>
                                                     <Input
-                                                        value={
-                                                            generalForm.data
-                                                                .name
-                                                        }
-                                                        onChange={(e) =>
-                                                            generalForm.setData(
-                                                                'name',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={generalForm.data.name}
+                                                        onChange={(e) => generalForm.setData('name', e.target.value)}
                                                         className="h-11 rounded-xl border-border bg-muted"
                                                         placeholder="My Awesome App"
                                                     />
@@ -890,127 +702,66 @@ export default function ProjectSettings({
                                                 <div className="space-y-2">
                                                     <Label>Project URL</Label>
                                                     <Input
-                                                        value={
-                                                            generalForm.data.url
-                                                        }
-                                                        onChange={(e) =>
-                                                            generalForm.setData(
-                                                                'url',
-                                                                e.target.value,
-                                                            )
-                                                        }
+                                                        value={generalForm.data.url}
+                                                        onChange={(e) => generalForm.setData('url', e.target.value)}
                                                         className="h-11 rounded-xl border-border bg-muted"
                                                         placeholder="https://example.com"
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <Label>
-                                                        Uptime Check Interval
-                                                    </Label>
+                                                    <Label>Uptime Check Interval</Label>
                                                     <Select
-                                                        value={String(
-                                                            generalForm.data
-                                                                .uptime_check_interval,
-                                                        )}
+                                                        value={String(generalForm.data.uptime_check_interval)}
                                                         onValueChange={(val) =>
-                                                            generalForm.setData(
-                                                                'uptime_check_interval',
-                                                                parseInt(val),
-                                                            )
+                                                            generalForm.setData('uptime_check_interval', parseInt(val))
                                                         }
                                                     >
                                                         <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
                                                             <SelectValue placeholder="Select interval" />
                                                         </SelectTrigger>
                                                         <SelectContent className="border-border bg-popover">
-                                                            <SelectItem value="30">
-                                                                30 Seconds
-                                                            </SelectItem>
-                                                            <SelectItem value="60">
-                                                                1 Minute
-                                                                (Default)
-                                                            </SelectItem>
-                                                            <SelectItem value="120">
-                                                                2 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="180">
-                                                                3 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="300">
-                                                                5 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="600">
-                                                                10 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="900">
-                                                                15 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="1800">
-                                                                30 Minutes
-                                                            </SelectItem>
-                                                            <SelectItem value="3600">
-                                                                1 Hour
-                                                            </SelectItem>
+                                                            <SelectItem value="30">30 Seconds</SelectItem>
+                                                            <SelectItem value="60">1 Minute (Default)</SelectItem>
+                                                            <SelectItem value="120">2 Minutes</SelectItem>
+                                                            <SelectItem value="180">3 Minutes</SelectItem>
+                                                            <SelectItem value="300">5 Minutes</SelectItem>
+                                                            <SelectItem value="600">10 Minutes</SelectItem>
+                                                            <SelectItem value="900">15 Minutes</SelectItem>
+                                                            <SelectItem value="1800">30 Minutes</SelectItem>
+                                                            <SelectItem value="3600">1 Hour</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase opacity-50">
-                                                        Frequency of
-                                                        availability checks.
+                                                        Frequency of availability checks.
                                                     </p>
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <Label>
-                                                        Data Retention Period
-                                                    </Label>
+                                                    <Label>Data Retention Period</Label>
                                                     <Select
-                                                        value={String(
-                                                            generalForm.data
-                                                                .retention_days,
-                                                        )}
+                                                        value={String(generalForm.data.retention_days)}
                                                         onValueChange={(val) =>
-                                                            generalForm.setData(
-                                                                'retention_days',
-                                                                parseInt(val),
-                                                            )
+                                                            generalForm.setData('retention_days', parseInt(val))
                                                         }
                                                     >
                                                         <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
                                                             <SelectValue placeholder="Select retention period" />
                                                         </SelectTrigger>
                                                         <SelectContent className="border-border bg-popover">
-                                                            <SelectItem value="1">
-                                                                1 Day
-                                                            </SelectItem>
-                                                            <SelectItem value="3">
-                                                                3 Days
-                                                            </SelectItem>
-                                                            <SelectItem value="7">
-                                                                7 Days (Default)
-                                                            </SelectItem>
-                                                            <SelectItem value="14">
-                                                                14 Days
-                                                            </SelectItem>
-                                                            <SelectItem value="30">
-                                                                30 Days
-                                                            </SelectItem>
-                                                            <SelectItem value="60">
-                                                                60 Days
-                                                            </SelectItem>
-                                                            <SelectItem value="90">
-                                                                90 Days
-                                                            </SelectItem>
+                                                            <SelectItem value="1">1 Day</SelectItem>
+                                                            <SelectItem value="3">3 Days</SelectItem>
+                                                            <SelectItem value="7">7 Days (Default)</SelectItem>
+                                                            <SelectItem value="14">14 Days</SelectItem>
+                                                            <SelectItem value="30">30 Days</SelectItem>
+                                                            <SelectItem value="60">60 Days</SelectItem>
+                                                            <SelectItem value="90">90 Days</SelectItem>
                                                             <SelectItem value="0">
-                                                                Never Delete
-                                                                (Not
-                                                                Recommended)
+                                                                Never Delete (Not Recommended)
                                                             </SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase opacity-50">
-                                                        Records older than this
-                                                        will be permanently
-                                                        deleted.
+                                                        Records older than this will be permanently deleted.
                                                     </p>
                                                 </div>
                                             </div>
@@ -1018,9 +769,7 @@ export default function ProjectSettings({
 
                                         <div className="flex justify-end border-t border-border pt-4">
                                             <Button
-                                                disabled={
-                                                    generalForm.processing
-                                                }
+                                                disabled={generalForm.processing}
                                                 className="h-10 rounded-xl bg-primary px-8 text-[10px] font-black tracking-widest text-primary-foreground uppercase shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
                                             >
                                                 {generalForm.processing ? (
@@ -1038,16 +787,12 @@ export default function ProjectSettings({
                                 <CardHeader>
                                     <CardTitle>Danger Zone</CardTitle>
                                     <CardDescription>
-                                        Permanently delete this project and all
-                                        its monitoring data. This action is
+                                        Permanently delete this project and all its monitoring data. This action is
                                         irreversible.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <Dialog
-                                        open={isDeleteProjectOpen}
-                                        onOpenChange={setIsDeleteProjectOpen}
-                                    >
+                                    <Dialog open={isDeleteProjectOpen} onOpenChange={setIsDeleteProjectOpen}>
                                         <DialogTrigger asChild>
                                             <Button
                                                 variant="destructive"
@@ -1059,16 +804,12 @@ export default function ProjectSettings({
                                         <DialogContent className="border-border bg-background text-foreground">
                                             <DialogHeader>
                                                 <DialogTitle className="flex items-center gap-2 text-red-500">
-                                                    <ShieldAlert className="h-5 w-5" />{' '}
-                                                    Delete Project?
+                                                    <ShieldAlert className="h-5 w-5" /> Delete Project?
                                                 </DialogTitle>
                                                 <DialogDescription className="pt-4 text-muted-foreground">
                                                     This will permanently delete{' '}
-                                                    <span className="font-bold text-foreground">
-                                                        "{project.name}"
-                                                    </span>{' '}
-                                                    and all its records, issues,
-                                                    and settings. Please type{' '}
+                                                    <span className="font-bold text-foreground">"{project.name}"</span>{' '}
+                                                    and all its records, issues, and settings. Please type{' '}
                                                     <span className="rounded bg-red-500/10 px-1 font-mono text-red-500">
                                                         {project.slug}
                                                     </span>{' '}
@@ -1078,24 +819,15 @@ export default function ProjectSettings({
                                             <div className="space-y-4 py-4">
                                                 <Input
                                                     value={deleteConfirm}
-                                                    onChange={(e) =>
-                                                        setDeleteConfirm(
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    onChange={(e) => setDeleteConfirm(e.target.value)}
                                                     placeholder={project.slug}
                                                     className="border-red-500/20 bg-muted focus-visible:ring-red-500"
                                                 />
                                                 <Button
                                                     variant="destructive"
                                                     className="h-11 w-full text-[10px] font-black tracking-widest uppercase"
-                                                    disabled={
-                                                        deleteConfirm !==
-                                                        project.slug
-                                                    }
-                                                    onClick={
-                                                        handleDeleteProject
-                                                    }
+                                                    disabled={deleteConfirm !== project.slug}
+                                                    onClick={handleDeleteProject}
                                                 >
                                                     Permanently Delete Project
                                                 </Button>
@@ -1128,8 +860,7 @@ export default function ProjectSettings({
                                             Integrations
                                         </h2>
                                         <p className="mt-1 text-xs font-medium text-muted-foreground">
-                                            Connect your favorite tools to
-                                            receive instant alerts.
+                                            Connect your favorite tools to receive instant alerts.
                                         </p>
                                     </div>
                                     <TabsList className="rounded-xl border border-border bg-muted p-1">
@@ -1144,8 +875,7 @@ export default function ProjectSettings({
                                             className="h-9 rounded-lg px-6 text-[10px] font-black tracking-widest uppercase"
                                         >
                                             Configurations
-                                            {(integrations?.length || 0) >
-                                                0 && (
+                                            {(integrations?.length || 0) > 0 && (
                                                 <Badge className="ml-2 h-4 border-none bg-primary/20 px-1 text-[8px] text-primary">
                                                     {integrations.length}
                                                 </Badge>
@@ -1207,11 +937,7 @@ export default function ProjectSettings({
                                                 icon: GitPullRequestArrow,
                                             },
                                         ].map((item) => {
-                                            const isConfigured =
-                                                integrations?.some(
-                                                    (int: any) =>
-                                                        int.type === item.id,
-                                                );
+                                            const isConfigured = integrations?.some((int: any) => int.type === item.id);
 
                                             return (
                                                 <Card
@@ -1232,44 +958,27 @@ export default function ProjectSettings({
                                                                 variant="outline"
                                                                 className="h-8 rounded-lg border-border text-[10px] font-black tracking-widest uppercase transition-all hover:bg-primary hover:text-primary-foreground"
                                                                 onClick={() => {
-                                                                    const type: any =
-                                                                        available_types?.find(
-                                                                            (
-                                                                                t: any,
-                                                                            ) =>
-                                                                                t.id ===
-                                                                                item.id,
-                                                                        );
+                                                                    const type: any = available_types?.find(
+                                                                        (t: any) => t.id === item.id,
+                                                                    );
 
                                                                     if (type) {
-                                                                        setSelectedType(
-                                                                            type,
-                                                                        );
-                                                                        intForm.setData(
-                                                                            {
-                                                                                type: type.id,
-                                                                                name: type.name,
-                                                                                data:
-                                                                                    type.id ===
-                                                                                    'email'
-                                                                                        ? {
-                                                                                              email: props
-                                                                                                  .auth
-                                                                                                  .user
-                                                                                                  .email,
-                                                                                          }
-                                                                                        : {},
-                                                                            },
-                                                                        );
-                                                                        setIsAddIntegrationOpen(
-                                                                            true,
-                                                                        );
+                                                                        setSelectedType(type);
+                                                                        intForm.setData({
+                                                                            type: type.id,
+                                                                            name: type.name,
+                                                                            data:
+                                                                                type.id === 'email'
+                                                                                    ? {
+                                                                                          email: props.auth.user.email,
+                                                                                      }
+                                                                                    : {},
+                                                                        });
+                                                                        setIsAddIntegrationOpen(true);
                                                                     }
                                                                 }}
                                                             >
-                                                                {isConfigured
-                                                                    ? 'Add More'
-                                                                    : 'Install'}
+                                                                {isConfigured ? 'Add More' : 'Install'}
                                                             </Button>
                                                         </div>
                                                         <div>
@@ -1291,8 +1000,7 @@ export default function ProjectSettings({
                                     {integrations.length > 0 ? (
                                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                             {integrations.map((int: any) => {
-                                                const Icon =
-                                                    iconMap[int.type] || Zap;
+                                                const Icon = iconMap[int.type] || Zap;
 
                                                 return (
                                                     <Card
@@ -1307,12 +1015,9 @@ export default function ProjectSettings({
                                                                 <div className="min-w-0 flex-1">
                                                                     <div className="flex items-center gap-2">
                                                                         <h3 className="truncate text-sm font-bold text-foreground">
-                                                                            {
-                                                                                int.name
-                                                                            }
+                                                                            {int.name}
                                                                         </h3>
-                                                                        {int.status ===
-                                                                            'failing' && (
+                                                                        {int.status === 'failing' && (
                                                                             <TooltipProvider>
                                                                                 <Tooltip>
                                                                                     <TooltipTrigger>
@@ -1327,24 +1032,20 @@ export default function ProjectSettings({
                                                                         )}
                                                                     </div>
                                                                     <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
-                                                                        {
-                                                                            int.type
-                                                                        }
+                                                                        {int.type}
                                                                     </p>
                                                                 </div>
                                                                 <Badge
                                                                     className={
                                                                         int.is_enabled
-                                                                            ? int.status ===
-                                                                              'failing'
+                                                                            ? int.status === 'failing'
                                                                                 ? 'border-none bg-red-500/10 text-red-500'
                                                                                 : 'border-none bg-emerald-500/10 text-emerald-500'
                                                                             : 'border-none bg-muted text-muted-foreground'
                                                                     }
                                                                 >
                                                                     {int.is_enabled
-                                                                        ? int.status ===
-                                                                          'failing'
+                                                                        ? int.status === 'failing'
                                                                             ? 'Failing'
                                                                             : 'Healthy'
                                                                         : 'Off'}
@@ -1354,36 +1055,23 @@ export default function ProjectSettings({
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="sm"
-                                                                    disabled={
-                                                                        testingId ===
-                                                                        int.id
-                                                                    }
-                                                                    onClick={() =>
-                                                                        handleTestIntegration(
-                                                                            int.id,
-                                                                        )
-                                                                    }
+                                                                    disabled={testingId === int.id}
+                                                                    onClick={() => handleTestIntegration(int.id)}
                                                                     className={`h-8 flex-1 gap-1.5 rounded-lg border border-border/50 text-[10px] font-black tracking-widest uppercase transition-all ${testingId === int.id ? 'bg-primary/10 text-primary' : 'bg-muted hover:text-emerald-400'}`}
                                                                 >
-                                                                    {testingId ===
-                                                                    int.id ? (
+                                                                    {testingId === int.id ? (
                                                                         <Loader2 className="h-3 w-3 animate-spin" />
                                                                     ) : (
                                                                         <Play className="h-3 w-3" />
                                                                     )}
-                                                                    {testingId ===
-                                                                    int.id
+                                                                    {testingId === int.id
                                                                         ? 'Verifying...'
                                                                         : 'Test Connection'}
                                                                 </Button>
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="icon"
-                                                                    onClick={() =>
-                                                                        handleEditIntegration(
-                                                                            int,
-                                                                        )
-                                                                    }
+                                                                    onClick={() => handleEditIntegration(int)}
                                                                     className="h-8 w-8 rounded-lg border border-border/50 text-blue-400 hover:bg-blue-400/10"
                                                                 >
                                                                     <Pencil className="h-3.5 w-3.5" />
@@ -1391,11 +1079,7 @@ export default function ProjectSettings({
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="icon"
-                                                                    onClick={() =>
-                                                                        handleDeleteIntegration(
-                                                                            int.id,
-                                                                        )
-                                                                    }
+                                                                    onClick={() => handleDeleteIntegration(int.id)}
                                                                     className="h-8 w-8 rounded-lg border border-border/50 text-red-500 hover:bg-red-500/10"
                                                                 >
                                                                     <Trash2 className="h-3.5 w-3.5" />
@@ -1415,8 +1099,7 @@ export default function ProjectSettings({
                                                 No active connections
                                             </h3>
                                             <p className="mx-auto mt-2 max-w-xs text-xs text-muted-foreground">
-                                                Head over to the Marketplace to
-                                                connect your first service.
+                                                Head over to the Marketplace to connect your first service.
                                             </p>
                                         </div>
                                     )}
@@ -1426,79 +1109,48 @@ export default function ProjectSettings({
                             <DialogContent className="border-border bg-background text-foreground">
                                 <DialogHeader>
                                     <DialogTitle>
-                                        {editingIntegration
-                                            ? 'Edit Connection'
-                                            : 'Connect New Service'}
+                                        {editingIntegration ? 'Edit Connection' : 'Connect New Service'}
                                     </DialogTitle>
                                     <DialogDescription className="text-muted-foreground">
-                                        Configure your integration settings
-                                        below.
+                                        Configure your integration settings below.
                                     </DialogDescription>
                                 </DialogHeader>
                                 {selectedType && (
-                                    <form
-                                        onSubmit={handleAddIntegration}
-                                        className="space-y-4 py-4"
-                                    >
+                                    <form onSubmit={handleAddIntegration} className="space-y-4 py-4">
                                         <div className="space-y-2">
                                             <Label>Integration Name</Label>
                                             <Input
                                                 value={intForm.data.name}
-                                                onChange={(e) =>
-                                                    intForm.setData(
-                                                        'name',
-                                                        e.target.value,
-                                                    )
-                                                }
+                                                onChange={(e) => intForm.setData('name', e.target.value)}
                                                 placeholder={`My ${selectedType.name} Alert`}
                                                 className="border-border bg-muted"
                                             />
                                         </div>
 
-                                        {selectedType.fields.map(
-                                            (field: any) => (
-                                                <div
-                                                    key={field.name}
-                                                    className="space-y-2"
-                                                >
-                                                    <Label>{field.label}</Label>
-                                                    <Input
-                                                        type={field.type}
-                                                        value={
-                                                            intForm.data.data[
-                                                                field.name
-                                                            ] || ''
-                                                        }
-                                                        onChange={(e) =>
-                                                            intForm.setData(
-                                                                'data',
-                                                                {
-                                                                    ...intForm
-                                                                        .data
-                                                                        .data,
-                                                                    [field.name]:
-                                                                        e.target
-                                                                            .value,
-                                                                },
-                                                            )
-                                                        }
-                                                        placeholder={
-                                                            field.placeholder
-                                                        }
-                                                        className="border-border bg-muted"
-                                                    />
-                                                </div>
-                                            ),
-                                        )}
+                                        {selectedType.fields.map((field: any) => (
+                                            <div key={field.name} className="space-y-2">
+                                                <Label>{field.label}</Label>
+                                                <Input
+                                                    type={field.type}
+                                                    value={intForm.data.data[field.name] || ''}
+                                                    onChange={(e) =>
+                                                        intForm.setData('data', {
+                                                            ...intForm.data.data,
+                                                            [field.name]: e.target.value,
+                                                        })
+                                                    }
+                                                    placeholder={field.placeholder}
+                                                    className="border-border bg-muted"
+                                                />
+                                            </div>
+                                        ))}
 
                                         <div className="flex gap-3 pt-4">
                                             <Button
                                                 type="button"
                                                 variant="ghost"
                                                 onClick={() => {
-                                                    setIsAddIntegrationOpen(
-                                                        false,
-                                                    );
+                                                    setIsAddIntegrationOpen(false);
                                                     setEditingIntegration(null);
                                                     setSelectedType(null);
                                                 }}
@@ -1528,9 +1180,7 @@ export default function ProjectSettings({
                     {/* Alert Rules */}
                     <TabsContent value="alerts" className="space-y-6">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-foreground">
-                                Smart Alert Rules
-                            </h2>
+                            <h2 className="text-xl font-bold text-foreground">Smart Alert Rules</h2>
                             <Dialog
                                 open={isAddRuleOpen}
                                 onOpenChange={(open) => {
@@ -1552,29 +1202,17 @@ export default function ProjectSettings({
                                 </DialogTrigger>
                                 <DialogContent className="border-border bg-background text-foreground">
                                     <DialogHeader>
-                                        <DialogTitle>
-                                            {editingRule
-                                                ? 'Edit Alert Rule'
-                                                : 'New Alert Rule'}
-                                        </DialogTitle>
+                                        <DialogTitle>{editingRule ? 'Edit Alert Rule' : 'New Alert Rule'}</DialogTitle>
                                         <DialogDescription className="text-muted-foreground">
                                             Define what should trigger an alert.
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <form
-                                        onSubmit={handleAddRule}
-                                        className="space-y-4 py-4"
-                                    >
+                                    <form onSubmit={handleAddRule} className="space-y-4 py-4">
                                         <div className="space-y-2">
                                             <Label>Rule Name</Label>
                                             <Input
                                                 value={ruleForm.data.name}
-                                                onChange={(e) =>
-                                                    ruleForm.setData(
-                                                        'name',
-                                                        e.target.value,
-                                                    )
-                                                }
+                                                onChange={(e) => ruleForm.setData('name', e.target.value)}
                                                 placeholder="Critical Issues"
                                                 className="border-border bg-muted"
                                             />
@@ -1584,12 +1222,7 @@ export default function ProjectSettings({
                                             <Select
                                                 disabled={!!editingRule}
                                                 value={ruleForm.data.event_type}
-                                                onValueChange={(v) =>
-                                                    ruleForm.setData(
-                                                        'event_type',
-                                                        v,
-                                                    )
-                                                }
+                                                onValueChange={(v) => ruleForm.setData('event_type', v)}
                                             >
                                                 <SelectTrigger className="border-input bg-muted">
                                                     <SelectValue placeholder="When should we alert?" />
@@ -1601,15 +1234,9 @@ export default function ProjectSettings({
                                                     <SelectItem value="success_rate_drop">
                                                         Success Rate Drops
                                                     </SelectItem>
-                                                    <SelectItem value="high_latency">
-                                                        Average Latency Rises
-                                                    </SelectItem>
-                                                    <SelectItem value="error_spike">
-                                                        Error Spike Detected
-                                                    </SelectItem>
-                                                    <SelectItem value="uptime_down">
-                                                        Site is DOWN (Uptime)
-                                                    </SelectItem>
+                                                    <SelectItem value="high_latency">Average Latency Rises</SelectItem>
+                                                    <SelectItem value="error_spike">Error Spike Detected</SelectItem>
+                                                    <SelectItem value="uptime_down">Site is DOWN (Uptime)</SelectItem>
                                                     <SelectItem value="heartbeat_failed">
                                                         Heartbeat Missed (Jobs)
                                                     </SelectItem>
@@ -1630,33 +1257,17 @@ export default function ProjectSettings({
                                                     </Label>
                                                     <Input
                                                         type="number"
-                                                        value={
-                                                            ruleForm.data
-                                                                .settings
-                                                                .occurrence_threshold ||
-                                                            1
-                                                        }
+                                                        value={ruleForm.data.settings.occurrence_threshold || 1}
                                                         onChange={(e) =>
-                                                            ruleForm.setData(
-                                                                'settings',
-                                                                {
-                                                                    ...ruleForm
-                                                                        .data
-                                                                        .settings,
-                                                                    occurrence_threshold:
-                                                                        parseInt(
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                        ),
-                                                                },
-                                                            )
+                                                            ruleForm.setData('settings', {
+                                                                ...ruleForm.data.settings,
+                                                                occurrence_threshold: parseInt(e.target.value),
+                                                            })
                                                         }
                                                         className="h-9 border-border bg-muted"
                                                     />
                                                     <p className="text-[9px] text-muted-foreground">
-                                                        Alert only after X
-                                                        occurrences.
+                                                        Alert only after X occurrences.
                                                     </p>
                                                 </div>
                                                 <div className="space-y-2">
@@ -1665,27 +1276,12 @@ export default function ProjectSettings({
                                                     </Label>
                                                     <Input
                                                         type="number"
-                                                        value={
-                                                            ruleForm.data
-                                                                .settings
-                                                                .time_window ||
-                                                            10
-                                                        }
+                                                        value={ruleForm.data.settings.time_window || 10}
                                                         onChange={(e) =>
-                                                            ruleForm.setData(
-                                                                'settings',
-                                                                {
-                                                                    ...ruleForm
-                                                                        .data
-                                                                        .settings,
-                                                                    time_window:
-                                                                        parseInt(
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                        ),
-                                                                },
-                                                            )
+                                                            ruleForm.setData('settings', {
+                                                                ...ruleForm.data.settings,
+                                                                time_window: parseInt(e.target.value),
+                                                            })
                                                         }
                                                         className="h-9 border-border bg-muted"
                                                     />
@@ -1699,53 +1295,29 @@ export default function ProjectSettings({
                                                     Throttle Period (Seconds)
                                                 </Label>
                                                 <Select
-                                                    value={String(
-                                                        ruleForm.data.settings
-                                                            .throttle_period ||
-                                                            3600,
-                                                    )}
+                                                    value={String(ruleForm.data.settings.throttle_period || 3600)}
                                                     onValueChange={(v) =>
-                                                        ruleForm.setData(
-                                                            'settings',
-                                                            {
-                                                                ...ruleForm.data
-                                                                    .settings,
-                                                                throttle_period:
-                                                                    parseInt(v),
-                                                            },
-                                                        )
+                                                        ruleForm.setData('settings', {
+                                                            ...ruleForm.data.settings,
+                                                            throttle_period: parseInt(v),
+                                                        })
                                                     }
                                                 >
                                                     <SelectTrigger className="h-9 border-border bg-muted">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent className="border-border bg-popover">
-                                                        <SelectItem value="0">
-                                                            No Throttling
-                                                        </SelectItem>
-                                                        <SelectItem value="60">
-                                                            1 Minute
-                                                        </SelectItem>
-                                                        <SelectItem value="300">
-                                                            5 Minutes
-                                                        </SelectItem>
-                                                        <SelectItem value="600">
-                                                            10 Minutes
-                                                        </SelectItem>
-                                                        <SelectItem value="1800">
-                                                            30 Minutes
-                                                        </SelectItem>
-                                                        <SelectItem value="3600">
-                                                            1 Hour (Recommended)
-                                                        </SelectItem>
-                                                        <SelectItem value="86400">
-                                                            24 Hours
-                                                        </SelectItem>
+                                                        <SelectItem value="0">No Throttling</SelectItem>
+                                                        <SelectItem value="60">1 Minute</SelectItem>
+                                                        <SelectItem value="300">5 Minutes</SelectItem>
+                                                        <SelectItem value="600">10 Minutes</SelectItem>
+                                                        <SelectItem value="1800">30 Minutes</SelectItem>
+                                                        <SelectItem value="3600">1 Hour (Recommended)</SelectItem>
+                                                        <SelectItem value="86400">24 Hours</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                                 <p className="text-[9px] text-muted-foreground">
-                                                    Don't send same alert more
-                                                    than once in this period.
+                                                    Don't send same alert more than once in this period.
                                                 </p>
                                             </div>
                                         </div>
@@ -1753,68 +1325,43 @@ export default function ProjectSettings({
                                         <div className="space-y-3">
                                             <Label>Send to Channels</Label>
                                             <div className="grid gap-2">
-                                                {integrations.map(
-                                                    (int: any) => (
-                                                        <div
-                                                            key={int.id}
-                                                            className="flex items-center space-x-2 rounded-lg bg-muted p-2"
+                                                {integrations.map((int: any) => (
+                                                    <div
+                                                        key={int.id}
+                                                        className="flex items-center space-x-2 rounded-lg bg-muted p-2"
+                                                    >
+                                                        <Checkbox
+                                                            id={`rule-int-${int.id}`}
+                                                            checked={ruleForm.data.integration_ids.includes(int.id)}
+                                                            onCheckedChange={() => {
+                                                                const ids = [...ruleForm.data.integration_ids];
+                                                                const idx = ids.indexOf(int.id);
+
+                                                                if (idx > -1) {
+                                                                    ids.splice(idx, 1);
+                                                                } else {
+                                                                    ids.push(int.id);
+                                                                }
+
+                                                                ruleForm.setData('integration_ids', ids);
+                                                            }}
+                                                        />
+                                                        <label
+                                                            htmlFor={`rule-int-${int.id}`}
+                                                            className="flex flex-1 cursor-pointer items-center justify-between text-xs"
                                                         >
-                                                            <Checkbox
-                                                                id={`rule-int-${int.id}`}
-                                                                checked={ruleForm.data.integration_ids.includes(
-                                                                    int.id,
-                                                                )}
-                                                                onCheckedChange={() => {
-                                                                    const ids =
-                                                                        [
-                                                                            ...ruleForm
-                                                                                .data
-                                                                                .integration_ids,
-                                                                        ];
-                                                                    const idx =
-                                                                        ids.indexOf(
-                                                                            int.id,
-                                                                        );
-
-                                                                    if (
-                                                                        idx > -1
-                                                                    ) {
-                                                                        ids.splice(
-                                                                            idx,
-                                                                            1,
-                                                                        );
-                                                                    } else {
-                                                                        ids.push(
-                                                                            int.id,
-                                                                        );
-                                                                    }
-
-                                                                    ruleForm.setData(
-                                                                        'integration_ids',
-                                                                        ids,
-                                                                    );
-                                                                }}
-                                                            />
-                                                            <label
-                                                                htmlFor={`rule-int-${int.id}`}
-                                                                className="flex flex-1 cursor-pointer items-center justify-between text-xs"
-                                                            >
-                                                                <span>
-                                                                    {int.name}
-                                                                </span>
-                                                                {int.status ===
-                                                                    'failing' && (
-                                                                    <Badge
-                                                                        variant="outline"
-                                                                        className="h-4 border-red-500/20 bg-red-500/10 py-0 text-[8px] text-red-500"
-                                                                    >
-                                                                        Offline
-                                                                    </Badge>
-                                                                )}
-                                                            </label>
-                                                        </div>
-                                                    ),
-                                                )}
+                                                            <span>{int.name}</span>
+                                                            {int.status === 'failing' && (
+                                                                <Badge
+                                                                    variant="outline"
+                                                                    className="h-4 border-red-500/20 bg-red-500/10 py-0 text-[8px] text-red-500"
+                                                                >
+                                                                    Offline
+                                                                </Badge>
+                                                            )}
+                                                        </label>
+                                                    </div>
+                                                ))}
                                             </div>
                                         </div>
                                         <Button
@@ -1837,10 +1384,7 @@ export default function ProjectSettings({
                         <div className="grid gap-4 md:grid-cols-2">
                             {(alert_rules?.length || 0) > 0 ? (
                                 alert_rules.map((rule: any) => (
-                                    <Card
-                                        key={rule.id}
-                                        className="group overflow-hidden border-border bg-card"
-                                    >
+                                    <Card key={rule.id} className="group overflow-hidden border-border bg-card">
                                         <CardContent className="p-5">
                                             <div className="mb-4 flex items-start justify-between">
                                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted">
@@ -1854,17 +1398,13 @@ export default function ProjectSettings({
                                                                 : 'border-none bg-muted text-muted-foreground'
                                                         }
                                                     >
-                                                        {rule.is_enabled
-                                                            ? 'Active'
-                                                            : 'Paused'}
+                                                        {rule.is_enabled ? 'Active' : 'Paused'}
                                                     </Badge>
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
                                                         className="h-6 w-6 rounded-md text-blue-400 hover:bg-blue-400/10"
-                                                        onClick={() =>
-                                                            handleEditRule(rule)
-                                                        }
+                                                        onClick={() => handleEditRule(rule)}
                                                     >
                                                         <Pencil className="h-3 w-3" />
                                                     </Button>
@@ -1872,37 +1412,26 @@ export default function ProjectSettings({
                                                         variant="ghost"
                                                         size="icon"
                                                         className="h-6 w-6 rounded-md text-red-500 hover:bg-red-500/10"
-                                                        onClick={() =>
-                                                            handleDeleteRule(
-                                                                rule.id,
-                                                            )
-                                                        }
+                                                        onClick={() => handleDeleteRule(rule.id)}
                                                     >
                                                         <Trash2 className="h-3 w-3" />
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <h3 className="text-lg font-black text-foreground">
-                                                {rule.name}
-                                            </h3>
+                                            <h3 className="text-lg font-black text-foreground">{rule.name}</h3>
                                             <p className="mb-4 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                                                {rule.event_type.replace(
-                                                    /_/g,
-                                                    ' ',
-                                                )}
+                                                {rule.event_type.replace(/_/g, ' ')}
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
-                                                {rule.integrations.map(
-                                                    (int: any) => (
-                                                        <Badge
-                                                            key={int.id}
-                                                            variant="outline"
-                                                            className="border-border bg-muted text-[9px] text-muted-foreground"
-                                                        >
-                                                            {int.name}
-                                                        </Badge>
-                                                    ),
-                                                )}
+                                                {rule.integrations.map((int: any) => (
+                                                    <Badge
+                                                        key={int.id}
+                                                        variant="outline"
+                                                        className="border-border bg-muted text-[9px] text-muted-foreground"
+                                                    >
+                                                        {int.name}
+                                                    </Badge>
+                                                ))}
                                             </div>
                                         </CardContent>
                                     </Card>
@@ -1912,13 +1441,10 @@ export default function ProjectSettings({
                                     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
                                         <Bell className="h-8 w-8 text-muted-foreground opacity-20" />
                                     </div>
-                                    <h3 className="text-lg font-black text-foreground">
-                                        No alert rules defined
-                                    </h3>
+                                    <h3 className="text-lg font-black text-foreground">No alert rules defined</h3>
                                     <p className="mx-auto mt-2 max-w-xs text-xs text-muted-foreground">
-                                        Create your first rule to start
-                                        receiving notifications when something
-                                        goes wrong.
+                                        Create your first rule to start receiving notifications when something goes
+                                        wrong.
                                     </p>
                                 </div>
                             )}
@@ -1929,12 +1455,9 @@ export default function ProjectSettings({
                     <TabsContent value="api">
                         <Card className="border-border bg-card shadow-2xl">
                             <CardHeader>
-                                <CardTitle className="text-foreground">
-                                    API Configuration
-                                </CardTitle>
+                                <CardTitle className="text-foreground">API Configuration</CardTitle>
                                 <CardDescription>
-                                    Use these credentials to connect your
-                                    application to Logwatch.
+                                    Use these credentials to connect your application to Logwatch.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
@@ -1951,9 +1474,7 @@ export default function ProjectSettings({
                                             size="icon"
                                             className="h-10 w-10 rounded-xl bg-muted hover:bg-white/10"
                                             onClick={() => {
-                                                navigator.clipboard.writeText(
-                                                    project.api_token,
-                                                );
+                                                navigator.clipboard.writeText(project.api_token);
                                                 toast.success('Token copied!');
                                             }}
                                         >
@@ -1961,8 +1482,7 @@ export default function ProjectSettings({
                                         </Button>
                                     </div>
                                     <p className="text-[10px] text-muted-foreground">
-                                        Keep this token secret. Do not expose it
-                                        in client-side code.
+                                        Keep this token secret. Do not expose it in client-side code.
                                     </p>
                                 </div>
                             </CardContent>
@@ -1983,18 +1503,13 @@ export default function ProjectSettings({
                                                 Cloudflare Integration
                                             </CardTitle>
                                             <CardDescription className="text-xs">
-                                                Connect your zone to enable edge
-                                                security metrics and rule
-                                                management.
+                                                Connect your zone to enable edge security metrics and rule management.
                                             </CardDescription>
                                         </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="p-6">
-                                    <form
-                                        onSubmit={handleUpdateCloudflare}
-                                        className="space-y-8"
-                                    >
+                                    <form onSubmit={handleUpdateCloudflare} className="space-y-8">
                                         <div className="space-y-6">
                                             <div className="space-y-3">
                                                 <Label
@@ -2008,33 +1523,21 @@ export default function ProjectSettings({
                                                     type="password"
                                                     placeholder="Enter your Cloudflare API Token"
                                                     className={`h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20 ${cloudflareForm.errors.api_token ? 'border-red-500 ring-1 ring-red-500/20' : ''}`}
-                                                    value={
-                                                        cloudflareForm.data
-                                                            .api_token
-                                                    }
+                                                    value={cloudflareForm.data.api_token}
                                                     onChange={(e) =>
-                                                        cloudflareForm.setData(
-                                                            'api_token',
-                                                            e.target.value,
-                                                        )
+                                                        cloudflareForm.setData('api_token', e.target.value)
                                                     }
                                                 />
-                                                {cloudflareForm.errors
-                                                    .api_token && (
+                                                {cloudflareForm.errors.api_token && (
                                                     <p className="animate-in text-[10px] font-bold text-red-500 fade-in slide-in-from-top-1">
-                                                        {
-                                                            cloudflareForm
-                                                                .errors
-                                                                .api_token
-                                                        }
+                                                        {cloudflareForm.errors.api_token}
                                                     </p>
                                                 )}
 
                                                 <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-4">
                                                     <div className="flex items-center gap-2 text-[10px] font-black tracking-widest text-foreground uppercase">
                                                         <Lock className="size-3 text-primary" />
-                                                        Required Token
-                                                        Permissions
+                                                        Required Token Permissions
                                                     </div>
                                                     <div className="grid grid-cols-1 gap-2">
                                                         {[
@@ -2094,24 +1597,12 @@ export default function ProjectSettings({
                                                     id="zone_id"
                                                     placeholder="Enter your Cloudflare Zone ID"
                                                     className={`h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20 ${cloudflareForm.errors.zone_id ? 'border-red-500 ring-1 ring-red-500/20' : ''}`}
-                                                    value={
-                                                        cloudflareForm.data
-                                                            .zone_id
-                                                    }
-                                                    onChange={(e) =>
-                                                        cloudflareForm.setData(
-                                                            'zone_id',
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    value={cloudflareForm.data.zone_id}
+                                                    onChange={(e) => cloudflareForm.setData('zone_id', e.target.value)}
                                                 />
-                                                {cloudflareForm.errors
-                                                    .zone_id && (
+                                                {cloudflareForm.errors.zone_id && (
                                                     <p className="animate-in text-[10px] font-bold text-red-500 fade-in slide-in-from-top-1">
-                                                        {
-                                                            cloudflareForm
-                                                                .errors.zone_id
-                                                        }
+                                                        {cloudflareForm.errors.zone_id}
                                                     </p>
                                                 )}
                                             </div>
@@ -2119,9 +1610,7 @@ export default function ProjectSettings({
 
                                         <div className="flex items-center justify-end border-t border-border/50 pt-6">
                                             <Button
-                                                disabled={
-                                                    cloudflareForm.processing
-                                                }
+                                                disabled={cloudflareForm.processing}
                                                 className="h-11 rounded-xl px-8 text-xs font-black tracking-widest uppercase shadow-xl shadow-primary/10 transition-all hover:shadow-primary/20"
                                             >
                                                 {cloudflareForm.processing ? (
@@ -2161,8 +1650,7 @@ export default function ProjectSettings({
                                                                 target="_blank"
                                                                 className="font-bold text-primary hover:underline"
                                                             >
-                                                                Cloudflare API
-                                                                Tokens
+                                                                Cloudflare API Tokens
                                                             </a>
                                                         </>
                                                     ),
@@ -2180,10 +1668,7 @@ export default function ProjectSettings({
                                                     text: 'Select "All Zones" or your specific domain in Zone Resources.',
                                                 },
                                             ].map((item, i) => (
-                                                <div
-                                                    key={i}
-                                                    className="flex gap-4"
-                                                >
+                                                <div key={i} className="flex gap-4">
                                                     <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-[10px] font-black text-primary">
                                                         {item.step}
                                                     </div>
@@ -2202,13 +1687,9 @@ export default function ProjectSettings({
                                                 </span>
                                             </div>
                                             <p className="text-[10px] leading-relaxed text-muted-foreground">
-                                                Logwatch requires{' '}
-                                                <strong>Global</strong> or{' '}
-                                                <strong>Specific Zone</strong>{' '}
-                                                access. If the connection fails,
-                                                verify that your token hasn't
-                                                expired and the Zone ID matches
-                                                exactly.
+                                                Logwatch requires <strong>Global</strong> or{' '}
+                                                <strong>Specific Zone</strong> access. If the connection fails, verify
+                                                that your token hasn't expired and the Zone ID matches exactly.
                                             </p>
                                         </div>
                                     </div>
@@ -2231,19 +1712,14 @@ export default function ProjectSettings({
                                                 AI Pentest Analysis
                                             </CardTitle>
                                             <CardDescription className="text-xs">
-                                                Bring your own API key to turn
-                                                raw scan findings into a
-                                                prioritized, plain-English
-                                                report.
+                                                Bring your own API key to turn raw scan findings into a prioritized,
+                                                plain-English report.
                                             </CardDescription>
                                         </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="p-6">
-                                    <form
-                                        onSubmit={handleUpdateAi}
-                                        className="space-y-8"
-                                    >
+                                    <form onSubmit={handleUpdateAi} className="space-y-8">
                                         <div className="space-y-6">
                                             <div className="space-y-3">
                                                 <Label className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
@@ -2251,29 +1727,17 @@ export default function ProjectSettings({
                                                 </Label>
                                                 <Select
                                                     value={aiForm.data.provider}
-                                                    onValueChange={(value) =>
-                                                        aiForm.setData(
-                                                            'provider',
-                                                            value,
-                                                        )
-                                                    }
+                                                    onValueChange={(value) => aiForm.setData('provider', value)}
                                                 >
                                                     <SelectTrigger className="h-11 border-border bg-muted/50 text-xs">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="anthropic">
-                                                            Anthropic (Claude)
-                                                        </SelectItem>
-                                                        <SelectItem value="openai">
-                                                            OpenAI (ChatGPT)
-                                                        </SelectItem>
-                                                        <SelectItem value="gemini">
-                                                            Google Gemini
-                                                        </SelectItem>
+                                                        <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                                                        <SelectItem value="openai">OpenAI (ChatGPT)</SelectItem>
+                                                        <SelectItem value="gemini">Google Gemini</SelectItem>
                                                         <SelectItem value="azure_openai">
-                                                            Microsoft Copilot
-                                                            (Azure OpenAI)
+                                                            Microsoft Copilot (Azure OpenAI)
                                                         </SelectItem>
                                                     </SelectContent>
                                                 </Select>
@@ -2296,12 +1760,7 @@ export default function ProjectSettings({
                                                     }
                                                     className={`h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20 ${aiForm.errors.api_key ? 'border-red-500 ring-1 ring-red-500/20' : ''}`}
                                                     value={aiForm.data.api_key}
-                                                    onChange={(e) =>
-                                                        aiForm.setData(
-                                                            'api_key',
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    onChange={(e) => aiForm.setData('api_key', e.target.value)}
                                                 />
                                                 {aiForm.errors.api_key && (
                                                     <p className="animate-in text-[10px] font-bold text-red-500 fade-in slide-in-from-top-1">
@@ -2311,21 +1770,16 @@ export default function ProjectSettings({
                                                 {ai_settings?.configured && (
                                                     <p className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-500">
                                                         <ShieldAlert className="size-3" />
-                                                        A key is already saved
-                                                        for this project.
+                                                        A key is already saved for this project.
                                                     </p>
                                                 )}
-                                                {!ai_settings?.configured &&
-                                                    ai_settings?.using_default && (
-                                                        <p className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
-                                                            <ShieldAlert className="size-3" />
-                                                            Using this
-                                                            instance's default
-                                                            AI key for now — add
-                                                            your own above for
-                                                            more control.
-                                                        </p>
-                                                    )}
+                                                {!ai_settings?.configured && ai_settings?.using_default && (
+                                                    <p className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
+                                                        <ShieldAlert className="size-3" />
+                                                        Using this instance's default AI key for now — add your own
+                                                        above for more control.
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <div className="space-y-3">
@@ -2340,31 +1794,20 @@ export default function ProjectSettings({
                                                     placeholder={
                                                         (
                                                             {
-                                                                anthropic:
-                                                                    'claude-haiku-4-5',
+                                                                anthropic: 'claude-haiku-4-5',
                                                                 openai: 'gpt-4o-mini',
                                                                 gemini: 'gemini-3.1-flash-lite',
-                                                                azure_openai:
-                                                                    'Uses your deployment',
-                                                            } as Record<
-                                                                string,
-                                                                string
-                                                            >
+                                                                azure_openai: 'Uses your deployment',
+                                                            } as Record<string, string>
                                                         )[aiForm.data.provider]
                                                     }
                                                     className="h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20"
                                                     value={aiForm.data.model}
-                                                    onChange={(e) =>
-                                                        aiForm.setData(
-                                                            'model',
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    onChange={(e) => aiForm.setData('model', e.target.value)}
                                                 />
                                             </div>
 
-                                            {aiForm.data.provider ===
-                                                'azure_openai' && (
+                                            {aiForm.data.provider === 'azure_openai' && (
                                                 <>
                                                     <div className="space-y-3">
                                                         <Label
@@ -2377,26 +1820,12 @@ export default function ProjectSettings({
                                                             id="ai_endpoint"
                                                             placeholder="https://your-resource.openai.azure.com"
                                                             className={`h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20 ${aiForm.errors.endpoint ? 'border-red-500 ring-1 ring-red-500/20' : ''}`}
-                                                            value={
-                                                                aiForm.data
-                                                                    .endpoint
-                                                            }
-                                                            onChange={(e) =>
-                                                                aiForm.setData(
-                                                                    'endpoint',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
+                                                            value={aiForm.data.endpoint}
+                                                            onChange={(e) => aiForm.setData('endpoint', e.target.value)}
                                                         />
-                                                        {aiForm.errors
-                                                            .endpoint && (
+                                                        {aiForm.errors.endpoint && (
                                                             <p className="animate-in text-[10px] font-bold text-red-500 fade-in slide-in-from-top-1">
-                                                                {
-                                                                    aiForm
-                                                                        .errors
-                                                                        .endpoint
-                                                                }
+                                                                {aiForm.errors.endpoint}
                                                             </p>
                                                         )}
                                                     </div>
@@ -2411,26 +1840,14 @@ export default function ProjectSettings({
                                                             id="ai_deployment"
                                                             placeholder="e.g. gpt-4o-mini"
                                                             className={`h-11 border-border bg-muted/50 font-mono text-xs focus:ring-primary/20 ${aiForm.errors.deployment ? 'border-red-500 ring-1 ring-red-500/20' : ''}`}
-                                                            value={
-                                                                aiForm.data
-                                                                    .deployment
-                                                            }
+                                                            value={aiForm.data.deployment}
                                                             onChange={(e) =>
-                                                                aiForm.setData(
-                                                                    'deployment',
-                                                                    e.target
-                                                                        .value,
-                                                                )
+                                                                aiForm.setData('deployment', e.target.value)
                                                             }
                                                         />
-                                                        {aiForm.errors
-                                                            .deployment && (
+                                                        {aiForm.errors.deployment && (
                                                             <p className="animate-in text-[10px] font-bold text-red-500 fade-in slide-in-from-top-1">
-                                                                {
-                                                                    aiForm
-                                                                        .errors
-                                                                        .deployment
-                                                                }
+                                                                {aiForm.errors.deployment}
                                                             </p>
                                                         )}
                                                     </div>
@@ -2445,28 +1862,17 @@ export default function ProjectSettings({
                                                     Testing Context (optional)
                                                 </Label>
                                                 <p className="text-xs text-muted-foreground">
-                                                    Describe business logic,
-                                                    critical assets, or testing
-                                                    rules — used to steer which
-                                                    findings AI-assisted
-                                                    pentests and PR reviews
-                                                    treat as higher-risk.
+                                                    Describe business logic, critical assets, or testing rules — used to
+                                                    steer which findings AI-assisted pentests and PR reviews treat as
+                                                    higher-risk.
                                                 </p>
                                                 <textarea
                                                     id="ai_testing_context"
                                                     rows={4}
                                                     placeholder="e.g. The /admin panel is internal-only; any public access to it is critical."
                                                     className="w-full rounded-md border border-border bg-muted/50 px-3 py-2 font-mono text-xs shadow-xs outline-none focus:ring-2 focus:ring-primary/20"
-                                                    value={
-                                                        aiForm.data
-                                                            .testing_context
-                                                    }
-                                                    onChange={(e) =>
-                                                        aiForm.setData(
-                                                            'testing_context',
-                                                            e.target.value,
-                                                        )
-                                                    }
+                                                    value={aiForm.data.testing_context}
+                                                    onChange={(e) => aiForm.setData('testing_context', e.target.value)}
                                                 />
                                             </div>
                                         </div>
@@ -2501,10 +1907,8 @@ export default function ProjectSettings({
                                 </CardHeader>
                                 <CardContent className="space-y-4 p-6">
                                     <p className="text-[11px] leading-relaxed text-muted-foreground">
-                                        Your key is only used to summarize and
-                                        prioritize the results of this project's
-                                        own pentest scans — it is encrypted at
-                                        rest and never used for anything else.
+                                        Your key is only used to summarize and prioritize the results of this project's
+                                        own pentest scans — it is encrypted at rest and never used for anything else.
                                     </p>
                                     <div className="rounded-xl border border-border bg-muted/30 p-4">
                                         <div className="mb-2 flex items-center gap-2">
@@ -2514,10 +1918,8 @@ export default function ProjectSettings({
                                             </span>
                                         </div>
                                         <p className="text-[10px] leading-relaxed text-muted-foreground">
-                                            Scans run fine without an AI key —
-                                            you'll just see the raw findings
-                                            instead of an AI-written summary and
-                                            remediation guidance.
+                                            Scans run fine without an AI key — you'll just see the raw findings instead
+                                            of an AI-written summary and remediation guidance.
                                         </p>
                                     </div>
                                 </CardContent>
@@ -2612,9 +2014,7 @@ function ThresholdForm({
                 <Input
                     type="number"
                     value={form.data.value}
-                    onChange={(e) =>
-                        form.setData('value', parseInt(e.target.value))
-                    }
+                    onChange={(e) => form.setData('value', parseInt(e.target.value))}
                     className="border-border bg-muted"
                     required
                 />
@@ -2623,19 +2023,12 @@ function ThresholdForm({
                 disabled={form.processing}
                 className="h-10 w-full bg-primary text-[10px] font-black tracking-widest text-primary-foreground uppercase"
             >
-                {form.processing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                    'Create Threshold'
-                )}
+                {form.processing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create Threshold'}
             </Button>
         </form>
     );
 }
 
 ProjectSettings.layout = (page: any) => (
-    <AppLayout
-        children={page}
-        breadcrumbs={[{ title: 'Project Settings', href: '#' }]}
-    />
+    <AppLayout children={page} breadcrumbs={[{ title: 'Project Settings', href: '#' }]} />
 );

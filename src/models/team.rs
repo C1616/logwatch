@@ -67,11 +67,9 @@ impl Hooks for Team {
     async fn creating(team: &mut Draft<Self>) -> laravel::Result<()> {
         let needs_slug = team.get(Team::slug).is_none_or(|slug| slug.is_empty());
 
-        if needs_slug {
-            if let Some(name) = team.get(Team::name) {
-                let slug = Self::unique_slug(&name, None).await?;
-                team.set(Team::slug, slug);
-            }
+        if needs_slug && let Some(name) = team.get(Team::name) {
+            let slug = Self::unique_slug(name, None).await?;
+            team.set(Team::slug, slug);
         }
 
         Ok(())

@@ -8,11 +8,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export const filters = [
     { label: '1H', value: '1h' },
@@ -71,11 +67,7 @@ export function TimeFilter() {
                 {filters.map((filter) => (
                     <Button
                         key={filter.value}
-                        variant={
-                            selected.value === filter.value
-                                ? 'secondary'
-                                : 'ghost'
-                        }
+                        variant={selected.value === filter.value ? 'secondary' : 'ghost'}
                         size="sm"
                         className={`h-7 px-3 text-[10px] font-bold tracking-tight uppercase ${selected.value === filter.value ? 'bg-primary text-primary-foreground shadow-lg hover:bg-primary/90' : 'text-muted-foreground hover:text-foreground'}`}
                         onClick={() => handleFilterChange(filter)}
@@ -98,10 +90,7 @@ export function TimeFilter() {
                             <ChevronDown className="h-3 w-3 opacity-50" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        className="min-w-[100px] border-border bg-background"
-                        align="end"
-                    >
+                    <DropdownMenuContent className="min-w-[100px] border-border bg-background" align="end">
                         {filters.map((filter) => (
                             <DropdownMenuItem
                                 key={filter.value}
@@ -110,9 +99,7 @@ export function TimeFilter() {
                             >
                                 <div className="flex w-full items-center justify-between">
                                     {filter.label}
-                                    {selected.value === filter.value && (
-                                        <Check className="h-3 w-3" />
-                                    )}
+                                    {selected.value === filter.value && <Check className="h-3 w-3" />}
                                 </div>
                             </DropdownMenuItem>
                         ))}
@@ -130,12 +117,8 @@ export function TimeFilter() {
                     >
                         <CalendarIcon className="h-3.5 w-3.5" />
                         <span className="text-[10px] font-bold tracking-tight uppercase md:text-[11px]">
-                            <span className="hidden sm:inline">
-                                {isCustom ? 'Custom Range' : 'Custom'}
-                            </span>
-                            <span className="sm:hidden">
-                                {isCustom ? 'Range' : ''}
-                            </span>
+                            <span className="hidden sm:inline">{isCustom ? 'Custom Range' : 'Custom'}</span>
+                            <span className="sm:hidden">{isCustom ? 'Range' : ''}</span>
                         </span>
                         <ChevronDown className="h-3.5 w-3.5 opacity-50" />
                     </Button>
@@ -157,9 +140,7 @@ export function TimeFilter() {
                                     <input
                                         type="date"
                                         value={fromDate}
-                                        onChange={(e) =>
-                                            setFromDate(e.target.value)
-                                        }
+                                        onChange={(e) => setFromDate(e.target.value)}
                                         className="w-full rounded-md border border-border bg-muted p-2 text-xs text-foreground focus:ring-1 focus:ring-primary/30 focus:outline-none"
                                     />
                                 </div>
@@ -170,9 +151,7 @@ export function TimeFilter() {
                                     <input
                                         type="date"
                                         value={toDate}
-                                        onChange={(e) =>
-                                            setToDate(e.target.value)
-                                        }
+                                        onChange={(e) => setToDate(e.target.value)}
                                         className="w-full rounded-md border border-border bg-muted p-2 text-xs text-foreground focus:ring-1 focus:ring-primary/30 focus:outline-none"
                                     />
                                 </div>

@@ -17,7 +17,11 @@ impl RunPrReview {
     async fn handle(self) -> laravel::Result<()> {
         let mut review = self.review;
 
-        update!(review { status: "running".to_string(), error: None::<String> }).await?;
+        update!(review {
+            status: "running".to_string(),
+            error: None::<String>
+        })
+        .await?;
 
         match run(&review).await {
             Ok(result) => {
@@ -72,17 +76,31 @@ impl RunPrReview {
 
                 // OSV-Scanner findings belong with Supply Chain Scans, not Code Scans — everything
                 // else from the tool run (Semgrep, Gitleaks) joins the native code-scan findings.
-                let (supply_chain_raw, code_scan_raw): (Vec<RawFinding>, Vec<RawFinding>) =
-                    result.tool_findings.into_iter().partition(|finding| finding.category == "dependency");
+                let (supply_chain_raw, code_scan_raw): (Vec<RawFinding>, Vec<RawFinding>) = result
+                    .tool_findings
+                    .into_iter()
+                    .partition(|finding| finding.category == "dependency");
 
                 raw.extend(code_scan_raw);
 
                 if !raw.is_empty() {
-                    findings_engine::record_partial(review.project_id, review.connected_repository_id, "code_scan", &raw).await?;
+                    findings_engine::record_partial(
+                        review.project_id,
+                        review.connected_repository_id,
+                        "code_scan",
+                        &raw,
+                    )
+                    .await?;
                 }
 
                 if !supply_chain_raw.is_empty() {
-                    findings_engine::record_partial(review.project_id, review.connected_repository_id, "supply_chain", &supply_chain_raw).await?;
+                    findings_engine::record_partial(
+                        review.project_id,
+                        review.connected_repository_id,
+                        "supply_chain",
+                        &supply_chain_raw,
+                    )
+                    .await?;
                 }
 
                 let check_conclusion = result.check_conclusion.clone();
@@ -104,7 +122,12 @@ impl RunPrReview {
                     && let Some(project) = Project::find(review.project_id).await?
                     && let Some(team) = Team::find(project.team_id).await?
                 {
-                    let url = format!("{}/{}/{}/pr-reviews", laravel::config().app.url, team.slug, project.slug);
+                    let url = format!(
+                        "{}/{}/{}/pr-reviews",
+                        laravel::config().app.url,
+                        team.slug,
+                        project.slug
+                    );
 
                     let _ = notification_service::notify_team(
                         &project,
@@ -122,7 +145,11 @@ impl RunPrReview {
                 }
             }
             Err(error) => {
-                update!(review { status: "failed".to_string(), error: Some(error.to_string()) }).await?;
+                update!(review {
+                    status: "failed".to_string(),
+                    error: Some(error.to_string())
+                })
+                .await?;
             }
         }
 
@@ -133,7 +160,11 @@ impl RunPrReview {
     /// leaves the review stuck on "running" forever and blocks any new review for the same PR.
     async fn failed(self, error: &laravel::Error) {
         let mut review = self.review;
-        let _ = update!(review { status: "failed".to_string(), error: Some(error.to_string()) }).await;
+        let _ = update!(review {
+            status: "failed".to_string(),
+            error: Some(error.to_string())
+        })
+        .await;
     }
 }
 
@@ -143,7 +174,9 @@ async fn run(review: &PrReview) -> laravel::Result<pr_reviewer::ReviewResult> {
         .ok_or_else(|| laravel::Error::msg("The connected repository no longer exists."))?;
 
     if repository.provider != "github" {
-        return Err(laravel::Error::msg("Only GitHub repositories support PR reviews so far."));
+        return Err(laravel::Error::msg(
+            "Only GitHub repositories support PR reviews so far.",
+        ));
     }
 
     let project = Project::find(repository.project_id)
@@ -175,5 +208,12 @@ async fn run(review: &PrReview) -> laravel::Result<pr_reviewer::ReviewResult> {
         .next()
         .flatten();
 
-    pr_reviewer::review(&installation_id, &repository, review.pr_number, &review.head_sha, previous_comment_id).await
+    pr_reviewer::review(
+        &installation_id,
+        &repository,
+        review.pr_number,
+        &review.head_sha,
+        previous_comment_id,
+    )
+    .await
 }

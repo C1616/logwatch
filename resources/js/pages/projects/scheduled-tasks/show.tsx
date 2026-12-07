@@ -2,31 +2,15 @@
 import { Search, Clock, Activity, ArrowUpRight } from 'lucide-react';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatMicroSeconds, formatCompactNumber } from '@/lib/utils';
 import { show as showRecord } from '@/routes/records';
 
-export default function ScheduledTaskDetails({
-    hash,
-    meta,
-    records,
-}: {
-    hash: string;
-    meta: any;
-    records: any;
-}) {
+export default function ScheduledTaskDetails({ hash, meta, records }: { hash: string; meta: any; records: any }) {
     const { props }: any = usePage();
     const teamSlug = props.current_team?.slug || props.currentTeam?.slug;
-    const projectSlug =
-        props.current_project?.slug || props.currentProject?.slug;
+    const projectSlug = props.current_project?.slug || props.currentProject?.slug;
 
     const command = meta?.command || meta?.name || meta?.job || 'Unknown Task';
     const recordHref = (record: number) =>
@@ -57,9 +41,7 @@ export default function ScheduledTaskDetails({
                             <Clock className="h-6 w-6 text-foreground" />
                         </div>
                         <div>
-                            <h1 className="font-mono text-xl font-bold text-foreground">
-                                {command}
-                            </h1>
+                            <h1 className="font-mono text-xl font-bold text-foreground">{command}</h1>
                             <div className="mt-1 flex items-center gap-2">
                                 <Badge
                                     variant="secondary"
@@ -77,9 +59,7 @@ export default function ScheduledTaskDetails({
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-bold text-foreground">
                             <Activity className="h-4 w-4 text-muted-foreground" />
-                            <span>
-                                {formatCompactNumber(records.total)} Executions
-                            </span>
+                            <span>{formatCompactNumber(records.total)} Executions</span>
                         </div>
                         <div className="relative w-64">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
@@ -96,9 +76,7 @@ export default function ScheduledTaskDetails({
                                 <TableRow className="border-border text-[10px] font-bold text-muted-foreground uppercase hover:bg-transparent">
                                     <TableHead>Date</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead className="text-right">
-                                        Duration
-                                    </TableHead>
+                                    <TableHead className="text-right">Duration</TableHead>
                                     <TableHead className="w-[50px]"></TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -109,24 +87,19 @@ export default function ScheduledTaskDetails({
                                         className="group border-border transition-colors hover:bg-muted/30"
                                     >
                                         <TableCell className="font-mono text-xs text-muted-foreground">
-                                            {new Date(
-                                                record.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(record.created_at).toLocaleString()}
                                         </TableCell>
                                         <TableCell>
                                             <Badge
                                                 variant="outline"
                                                 className={`text-[10px] font-bold uppercase ${record.payload.status?.toUpperCase() === 'PROCESSED' ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-500' : 'border-red-500/20 bg-red-500/5 text-red-500'} rounded-sm px-2 py-0`}
                                             >
-                                                {record.payload.status ||
-                                                    'STARTED'}
+                                                {record.payload.status || 'STARTED'}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs text-foreground/90">
                                             {record.payload.duration
-                                                ? formatMicroSeconds(
-                                                      record.payload.duration,
-                                                  )
+                                                ? formatMicroSeconds(record.payload.duration)
                                                 : 'N/A'}
                                         </TableCell>
                                         <TableCell>

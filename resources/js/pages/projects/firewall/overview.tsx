@@ -14,15 +14,7 @@ import {
     ArrowUpRight,
     ArrowDownRight,
 } from 'lucide-react';
-import {
-    AreaChart,
-    Area,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    ResponsiveContainer,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -69,12 +61,8 @@ const SecurityScore = ({ score }: { score: number }) => {
                 />
             </svg>
             <div className="absolute flex flex-col items-center justify-center">
-                <span className={`text-2xl font-black ${getColor(score)}`}>
-                    {score}%
-                </span>
-                <span className="text-[8px] font-bold tracking-widest text-muted-foreground uppercase">
-                    Security
-                </span>
+                <span className={`text-2xl font-black ${getColor(score)}`}>{score}%</span>
+                <span className="text-[8px] font-bold tracking-widest text-muted-foreground uppercase">Security</span>
             </div>
         </div>
     );
@@ -93,8 +81,7 @@ export default function FirewallOverview({
 }) {
     const { props }: any = usePage();
     const teamSlug = props.currentTeam?.slug || props.current_team?.slug;
-    const projectSlug =
-        props.currentProject?.slug || props.current_project?.slug;
+    const projectSlug = props.currentProject?.slug || props.current_project?.slug;
     const currentProject = props.currentProject || props.current_project;
 
     useLiveReload(currentProject?.id);
@@ -135,10 +122,7 @@ export default function FirewallOverview({
 
     // Security Score Calculation based on real-time threats
     const calculateScore = () => {
-        const total =
-            (stats.allowed || 0) +
-            (stats.denied || 0) +
-            (stats.challenged || 0);
+        const total = (stats.allowed || 0) + (stats.denied || 0) + (stats.challenged || 0);
 
         if (total === 0) {
             return 100;
@@ -197,32 +181,21 @@ export default function FirewallOverview({
                                         ) : (
                                             <Shield className="size-5 text-orange-500" />
                                         )}
-                                        {securityScore > 80
-                                            ? 'Solid Protection'
-                                            : 'Action Required'}
+                                        {securityScore > 80 ? 'Solid Protection' : 'Action Required'}
                                     </h2>
                                     <p className="mt-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                                         Based on active security layers
                                     </p>
                                 </div>
-                                <Link
-                                    href={`/${teamSlug}/${projectSlug}/firewall/rules`}
-                                    className="w-full"
-                                >
+                                <Link href={`/${teamSlug}/${projectSlug}/firewall/rules`} className="w-full">
                                     <Button
-                                        variant={
-                                            settings.attack_mode
-                                                ? 'destructive'
-                                                : 'outline'
-                                        }
+                                        variant={settings.attack_mode ? 'destructive' : 'outline'}
                                         className="group h-10 w-full text-[10px] font-black tracking-widest uppercase"
                                     >
                                         <Zap
                                             className={`mr-2 size-3.5 ${settings.attack_mode ? 'fill-current' : ''}`}
                                         />
-                                        {settings.attack_mode
-                                            ? 'Disable Attack Mode'
-                                            : 'Enable Attack Mode'}
+                                        {settings.attack_mode ? 'Disable Attack Mode' : 'Enable Attack Mode'}
                                     </Button>
                                 </Link>
                             </CardContent>
@@ -238,9 +211,7 @@ export default function FirewallOverview({
                                                 Allowed Requests
                                             </span>
                                             <div className="text-3xl font-black">
-                                                {formatCompactNumber(
-                                                    stats.allowed,
-                                                )}
+                                                {formatCompactNumber(stats.allowed)}
                                             </div>
                                             <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-500">
                                                 <ArrowUpRight className="size-3" />
@@ -252,13 +223,8 @@ export default function FirewallOverview({
                                         </div>
                                     </div>
                                     <div className="mt-6 h-[60px]">
-                                        <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
-                                        >
-                                            <AreaChart
-                                                data={timeSeries.slice(-10)}
-                                            >
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={timeSeries.slice(-10)}>
                                                 <Area
                                                     type="monotone"
                                                     dataKey="allowed"
@@ -281,10 +247,7 @@ export default function FirewallOverview({
                                                 Blocked Threats
                                             </span>
                                             <div className="text-3xl font-black text-red-500">
-                                                {formatCompactNumber(
-                                                    stats.denied +
-                                                        stats.challenged,
-                                                )}
+                                                {formatCompactNumber(stats.denied + stats.challenged)}
                                             </div>
                                             <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-500">
                                                 <ShieldCheck className="size-3" />
@@ -296,13 +259,8 @@ export default function FirewallOverview({
                                         </div>
                                     </div>
                                     <div className="mt-6 h-[60px]">
-                                        <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
-                                        >
-                                            <AreaChart
-                                                data={timeSeries.slice(-10)}
-                                            >
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={timeSeries.slice(-10)}>
                                                 <Area
                                                     type="monotone"
                                                     dataKey="denied"
@@ -329,8 +287,7 @@ export default function FirewallOverview({
                                         Security Traffic Analysis
                                     </CardTitle>
                                     <p className="text-[9px] font-medium text-muted-foreground">
-                                        Real-time threat mitigation across all
-                                        zones
+                                        Real-time threat mitigation across all zones
                                     </p>
                                 </div>
                                 <div className="flex gap-2">
@@ -360,59 +317,17 @@ export default function FirewallOverview({
                                         }}
                                     >
                                         <defs>
-                                            <linearGradient
-                                                id="colorAllowed"
-                                                x1="0"
-                                                y1="0"
-                                                x2="0"
-                                                y2="1"
-                                            >
-                                                <stop
-                                                    offset="5%"
-                                                    stopColor="#3b82f6"
-                                                    stopOpacity={0.3}
-                                                />
-                                                <stop
-                                                    offset="95%"
-                                                    stopColor="#3b82f6"
-                                                    stopOpacity={0}
-                                                />
+                                            <linearGradient id="colorAllowed" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                                             </linearGradient>
-                                            <linearGradient
-                                                id="colorThreat"
-                                                x1="0"
-                                                y1="0"
-                                                x2="0"
-                                                y2="1"
-                                            >
-                                                <stop
-                                                    offset="5%"
-                                                    stopColor="#ef4444"
-                                                    stopOpacity={0.3}
-                                                />
-                                                <stop
-                                                    offset="95%"
-                                                    stopColor="#ef4444"
-                                                    stopOpacity={0}
-                                                />
+                                            <linearGradient id="colorThreat" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                                             </linearGradient>
-                                            <linearGradient
-                                                id="colorChallenge"
-                                                x1="0"
-                                                y1="0"
-                                                x2="0"
-                                                y2="1"
-                                            >
-                                                <stop
-                                                    offset="5%"
-                                                    stopColor="#f59e0b"
-                                                    stopOpacity={0.3}
-                                                />
-                                                <stop
-                                                    offset="95%"
-                                                    stopColor="#f59e0b"
-                                                    stopOpacity={0}
-                                                />
+                                            <linearGradient id="colorChallenge" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
                                         <CartesianGrid
@@ -433,13 +348,10 @@ export default function FirewallOverview({
                                             tickFormatter={(str) => {
                                                 const date = new Date(str);
 
-                                                return date.toLocaleTimeString(
-                                                    [],
-                                                    {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit',
-                                                    },
-                                                );
+                                                return date.toLocaleTimeString([], {
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                });
                                             }}
                                         />
                                         <YAxis
@@ -452,57 +364,35 @@ export default function FirewallOverview({
                                             }}
                                         />
                                         <Tooltip
-                                            content={({
-                                                active,
-                                                payload,
-                                                label,
-                                            }) => {
-                                                if (
-                                                    active &&
-                                                    payload &&
-                                                    payload.length
-                                                ) {
+                                            content={({ active, payload, label }) => {
+                                                if (active && payload && payload.length) {
                                                     return (
                                                         <div className="animate-in rounded-xl border border-white/10 bg-[#09090b] p-4 shadow-2xl backdrop-blur-xl duration-200 fade-in zoom-in">
                                                             <p className="mb-3 border-b border-white/5 pb-2 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
-                                                                {label
-                                                                    ? new Date(
-                                                                          label,
-                                                                      ).toLocaleString()
-                                                                    : ''}
+                                                                {label ? new Date(label).toLocaleString() : ''}
                                                             </p>
                                                             <div className="space-y-2">
-                                                                {payload.map(
-                                                                    (
-                                                                        entry: any,
-                                                                        index: number,
-                                                                    ) => (
-                                                                        <div
-                                                                            key={
-                                                                                index
-                                                                            }
-                                                                            className="flex items-center justify-between gap-8"
-                                                                        >
-                                                                            <div className="flex items-center gap-2">
-                                                                                <div
-                                                                                    className="h-1.5 w-1.5 rounded-full"
-                                                                                    style={{
-                                                                                        backgroundColor:
-                                                                                            entry.color,
-                                                                                    }}
-                                                                                />
-                                                                                <span className="text-[11px] font-bold text-foreground/80">
-                                                                                    {
-                                                                                        entry.name
-                                                                                    }
-                                                                                </span>
-                                                                            </div>
-                                                                            <span className="text-[11px] font-black text-foreground">
-                                                                                {entry.value.toLocaleString()}
+                                                                {payload.map((entry: any, index: number) => (
+                                                                    <div
+                                                                        key={index}
+                                                                        className="flex items-center justify-between gap-8"
+                                                                    >
+                                                                        <div className="flex items-center gap-2">
+                                                                            <div
+                                                                                className="h-1.5 w-1.5 rounded-full"
+                                                                                style={{
+                                                                                    backgroundColor: entry.color,
+                                                                                }}
+                                                                            />
+                                                                            <span className="text-[11px] font-bold text-foreground/80">
+                                                                                {entry.name}
                                                                             </span>
                                                                         </div>
-                                                                    ),
-                                                                )}
+                                                                        <span className="text-[11px] font-black text-foreground">
+                                                                            {entry.value.toLocaleString()}
+                                                                        </span>
+                                                                    </div>
+                                                                ))}
                                                             </div>
                                                         </div>
                                                     );
@@ -571,9 +461,7 @@ export default function FirewallOverview({
                                         recentAlerts.map((alert: any) => (
                                             <Link
                                                 key={alert.id}
-                                                href={securityThreatHref(
-                                                    alert.hash,
-                                                )}
+                                                href={securityThreatHref(alert.hash)}
                                                 className="group flex items-center justify-between p-4 transition-all hover:bg-muted/50"
                                             >
                                                 <div className="flex flex-col gap-0.5">
@@ -582,15 +470,10 @@ export default function FirewallOverview({
                                                     </div>
                                                     <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
                                                         <Activity className="size-2.5" />
-                                                        {new Date(
-                                                            alert.last_seen_at,
-                                                        ).toLocaleTimeString(
-                                                            [],
-                                                            {
-                                                                hour: '2-digit',
-                                                                minute: '2-digit',
-                                                            },
-                                                        )}
+                                                        {new Date(alert.last_seen_at).toLocaleTimeString([], {
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                        })}
                                                     </div>
                                                 </div>
                                                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted opacity-0 transition-all group-hover:opacity-100">
@@ -614,8 +497,7 @@ export default function FirewallOverview({
                                         href={`/${teamSlug}/${projectSlug}/firewall/audit`}
                                         className="flex items-center justify-center gap-1 text-[9px] font-black tracking-widest text-primary uppercase hover:underline"
                                     >
-                                        View Full Audit Log{' '}
-                                        <ArrowDownRight className="size-3" />
+                                        View Full Audit Log <ArrowDownRight className="size-3" />
                                     </Link>
                                 </div>
                             </CardContent>
@@ -655,12 +537,8 @@ export default function FirewallOverview({
                                         <item.icon className="size-5" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h3 className="text-xs font-black tracking-tight uppercase">
-                                            {item.title}
-                                        </h3>
-                                        <p className="text-[10px] font-medium text-muted-foreground">
-                                            {item.desc}
-                                        </p>
+                                        <h3 className="text-xs font-black tracking-tight uppercase">{item.title}</h3>
+                                        <p className="text-[10px] font-medium text-muted-foreground">{item.desc}</p>
                                         <Badge
                                             className={`h-4 border-none px-1.5 text-[8px] font-black ${item.status ? 'bg-emerald-500' : 'bg-muted text-muted-foreground'}`}
                                         >
