@@ -6,7 +6,16 @@ use serde_json::{Value, json};
 use crate::models::{Asset, ConnectedRepository, Project, Team};
 use crate::support::repository_scan_service;
 
-const VALID_TYPES: [&str; 4] = ["server", "website", "api", "domain"];
+const VALID_TYPES: [&str; 8] = [
+    "server",
+    "website",
+    "api",
+    "domain",
+    "database",
+    "network_device",
+    "cloud_resource",
+    "mobile_app",
+];
 const VALID_ENVIRONMENTS: [&str; 3] = ["production", "uat", "development"];
 const VALID_CRITICALITIES: [&str; 4] = ["low", "medium", "high", "critical"];
 
@@ -29,6 +38,10 @@ fn extract_identifier(asset_type: &str, technical: &Value) -> Option<String> {
         "website" => str_field(technical, "url"),
         "api" => str_field(technical, "base_url"),
         "domain" => str_field(technical, "root_domain"),
+        "database" => str_field(technical, "host"),
+        "network_device" => str_field(technical, "ip"),
+        "cloud_resource" => str_field(technical, "resource_id"),
+        "mobile_app" => str_field(technical, "package_id"),
         _ => None,
     };
 

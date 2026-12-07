@@ -4,12 +4,16 @@ import {
     Building2,
     CheckCircle2,
     CircleDashed,
+    Cloud,
+    Database,
     GitBranch,
     Globe,
     Plus,
+    Router,
     Search,
     Server,
     ShieldAlert,
+    Smartphone,
     Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -22,8 +26,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-type AssetType = 'server' | 'website' | 'api' | 'domain' | 'repository';
-type ManualAssetType = 'server' | 'website' | 'api' | 'domain';
+type AssetType =
+    | 'server'
+    | 'website'
+    | 'api'
+    | 'domain'
+    | 'database'
+    | 'network_device'
+    | 'cloud_resource'
+    | 'mobile_app'
+    | 'repository';
+type ManualAssetType =
+    | 'server'
+    | 'website'
+    | 'api'
+    | 'domain'
+    | 'database'
+    | 'network_device'
+    | 'cloud_resource'
+    | 'mobile_app';
 
 type AssetDetails = {
     description: string | null;
@@ -78,6 +99,10 @@ const typeLabel: Record<AssetType, string> = {
     website: 'Website / Web app',
     api: 'API',
     domain: 'Domain',
+    database: 'Database',
+    network_device: 'Network device',
+    cloud_resource: 'Cloud resource',
+    mobile_app: 'Mobile app',
     repository: 'Code Repository',
 };
 
@@ -86,6 +111,10 @@ const typeIcon: Record<AssetType, typeof Globe> = {
     website: Globe,
     api: Building2,
     domain: Globe,
+    database: Database,
+    network_device: Router,
+    cloud_resource: Cloud,
+    mobile_app: Smartphone,
     repository: GitBranch,
 };
 
@@ -179,6 +208,14 @@ function technicalIdentifier(type: ManualAssetType, technical: Record<string, an
             return technical.base_url || '';
         case 'domain':
             return technical.root_domain || '';
+        case 'database':
+            return technical.host || '';
+        case 'network_device':
+            return technical.ip || '';
+        case 'cloud_resource':
+            return technical.resource_id || '';
+        case 'mobile_app':
+            return technical.package_id || '';
         default:
             return '';
     }
@@ -460,6 +497,10 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                         <SelectItem value="website">Website / Web app</SelectItem>
                                                         <SelectItem value="api">API</SelectItem>
                                                         <SelectItem value="domain">Domain</SelectItem>
+                                                        <SelectItem value="database">Database</SelectItem>
+                                                        <SelectItem value="network_device">Network device</SelectItem>
+                                                        <SelectItem value="cloud_resource">Cloud resource</SelectItem>
+                                                        <SelectItem value="mobile_app">Mobile app</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
@@ -830,6 +871,145 @@ export default function AssetsIndex({ assets }: { assets: AssetRow[] }) {
                                                     />
                                                     <span className="text-sm">Monitor domain expiry</span>
                                                 </label>
+                                            </div>
+                                        )}
+
+                                        {form.type === 'database' && (
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <Label>Engine and version</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'engine')}
+                                                        onChange={(e) => setTechnical('engine', e.target.value)}
+                                                        placeholder="PostgreSQL 16"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Host *</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'host')}
+                                                        onChange={(e) => setTechnical('host', e.target.value)}
+                                                        placeholder="db-prod-1.internal"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Port</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'port')}
+                                                        onChange={(e) => setTechnical('port', e.target.value)}
+                                                        placeholder="5432"
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {form.type === 'network_device' && (
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <Label>IP *</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'ip')}
+                                                        onChange={(e) => setTechnical('ip', e.target.value)}
+                                                        placeholder="10.0.0.1"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Vendor</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'vendor')}
+                                                        onChange={(e) => setTechnical('vendor', e.target.value)}
+                                                        placeholder="Cisco, Fortinet..."
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Model</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'model')}
+                                                        onChange={(e) => setTechnical('model', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Firmware version</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'firmware_version')}
+                                                        onChange={(e) =>
+                                                            setTechnical('firmware_version', e.target.value)
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {form.type === 'cloud_resource' && (
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <Label>Provider</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'provider')}
+                                                        onChange={(e) => setTechnical('provider', e.target.value)}
+                                                        placeholder="AWS, Azure, GCP..."
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Account / subscription ID</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'account_id')}
+                                                        onChange={(e) => setTechnical('account_id', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Region</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'region')}
+                                                        onChange={(e) => setTechnical('region', e.target.value)}
+                                                        placeholder="us-east-1"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Resource ID *</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'resource_id')}
+                                                        onChange={(e) => setTechnical('resource_id', e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {form.type === 'mobile_app' && (
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <Label>Platform</Label>
+                                                    <Select
+                                                        value={technicalField(form.technical, 'platform') || 'ios'}
+                                                        onValueChange={(value) => setTechnical('platform', value)}
+                                                    >
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="ios">iOS</SelectItem>
+                                                            <SelectItem value="android">Android</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <Label>Package / bundle ID *</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'package_id')}
+                                                        onChange={(e) => setTechnical('package_id', e.target.value)}
+                                                        placeholder="com.example.app"
+                                                    />
+                                                </div>
+                                                <div className="col-span-2 space-y-1.5">
+                                                    <Label>Build reference</Label>
+                                                    <Input
+                                                        value={technicalField(form.technical, 'build_reference')}
+                                                        onChange={(e) =>
+                                                            setTechnical('build_reference', e.target.value)
+                                                        }
+                                                        placeholder="Link or path to the latest build upload"
+                                                    />
+                                                </div>
                                             </div>
                                         )}
 
