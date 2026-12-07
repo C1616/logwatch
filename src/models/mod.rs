@@ -18,6 +18,7 @@ mod secret_scan;
 mod supply_chain_scan;
 mod team;
 mod team_invitation;
+mod threshold;
 mod user;
 
 pub use codeql_scan::CodeqlScan;
@@ -40,4 +41,5 @@ pub use secret_scan::SecretScan;
 pub use supply_chain_scan::SupplyChainScan;
 pub use team::Team;
 pub use team_invitation::TeamInvitation;
+pub use threshold::Threshold;
 pub use user::{User, UserFactory};

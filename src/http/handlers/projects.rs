@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 
 use crate::http::handlers::dashboard;
-use crate::models::{Project, Team};
+use crate::models::{Project, Team, Threshold};
 
 pub async fn create_page() -> Page {
     inertia::render("projects/create/index", props! {})
@@ -22,6 +22,23 @@ pub async fn settings(team: Team, project: Project) -> laravel::Result<Page> {
     let testing_context = settings.get("testing_context").and_then(Value::as_str).unwrap_or("");
     let ai_settings = settings.get("ai").cloned().unwrap_or_else(|| json!({}));
 
+    let thresholds: Vec<Value> = Threshold::query()
+        .filter(Threshold::project_id.eq(project.id))
+        .latest(Threshold::id)
+        .get()
+        .await?
+        .into_iter()
+        .map(|threshold| {
+            json!({
+                "id": threshold.id,
+                "type": threshold.r#type,
+                "key": threshold.key,
+                "value": threshold.value,
+                "is_enabled": threshold.is_enabled,
+            })
+        })
+        .collect();
+
     Ok(inertia::render(
         "projects/settings/index",
         props! {
@@ -35,7 +52,7 @@ pub async fn settings(team: Team, project: Project) -> laravel::Result<Page> {
                 "retention_days": project.retention_days,
                 "uptime_check_interval": project.uptime_check_interval,
                 "settings": settings,
-                "thresholds": Vec::<Value>::new(),
+                "thresholds": thresholds,
             }),
             integrations => Vec::<Value>::new(),
             alert_rules => Vec::<Value>::new(),

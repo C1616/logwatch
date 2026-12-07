@@ -51,6 +51,46 @@ pub async fn record_exception(project_id: i64, record_id: i64, hash: &str, title
     Ok(())
 }
 
+/// Groups a slow-performance detection into its issue by hash — creating one the first time this
+/// threshold is breached, otherwise bumping its occurrence count — mirroring `record_exception`
+/// but tagged `r#type: "performance"` (exceptions default to "exception") so the Issues page's
+/// own exceptions/performance view toggle can tell them apart. Returns the issue id and whether
+/// this call created it, so the caller only notifies on a breach it hasn't already alerted on.
+pub async fn record_slow_performance(project_id: i64, hash: &str, title: &str, message: &str) -> laravel::Result<(i64, bool)> {
+    let existing = Issue::query().filter(Issue::project_id.eq(project_id) & Issue::hash.eq(hash)).first().await?;
+
+    let now = laravel::now().timestamp();
+
+    match existing {
+        Some(mut issue) => {
+            update!(issue {
+                occurrences_count: issue.occurrences_count + 1,
+                last_seen_at: Some(now),
+                message: message.to_string(),
+            })
+            .await?;
+
+            Ok((issue.id, false))
+        }
+        None => {
+            let issue = create!(Issue {
+                project_id,
+                hash: hash.to_string(),
+                r#type: "performance".to_string(),
+                title: title.to_string(),
+                message: message.to_string(),
+                status: "open".to_string(),
+                occurrences_count: 1,
+                first_seen_at: Some(now),
+                last_seen_at: Some(now),
+            })
+            .await?;
+
+            Ok((issue.id, true))
+        }
+    }
+}
+
 /// A page of issues, most recently seen first, with the records-count and assignee each row
 /// needs — matching `IssueService::getPaginatedIssues`.
 pub async fn paginated_issues(project: &Project, filters: &Filters, current_user_id: i64) -> laravel::Result<Value> {

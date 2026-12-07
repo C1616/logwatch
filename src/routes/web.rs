@@ -3,7 +3,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     admin, code_scans, coming_soon, dashboard, findings, home, issues, notifications, onboarding, pr_reviews, projects,
-    registrations, repositories, rule_exceptions, sessions, supply_chain, team_invitations, team_members, teams,
+    registrations, repositories, rule_exceptions, sessions, supply_chain, team_invitations, team_members, teams, thresholds,
 };
 use crate::http::middleware::{ensure_instance_operator, ensure_team_membership};
 
@@ -93,6 +93,9 @@ pub fn routes(route: &mut Router) {
             route.get("/pr-reviews", pr_reviews::index);
             route.get("/code-scans", code_scans::index);
             route.get("/supply-chain", supply_chain::index);
+
+            route.post("/thresholds", thresholds::store);
+            route.delete("/thresholds/{threshold}", thresholds::destroy);
         });
 
         route.prefix("/admin").middleware(ensure_instance_operator).group(|route| {

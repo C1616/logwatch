@@ -23,6 +23,8 @@ pub struct NotificationPreferences {
     pub email_assignments: bool,
     #[serde(default = "default_true")]
     pub email_expiring_exceptions: bool,
+    #[serde(default = "default_true")]
+    pub email_slow_performance: bool,
 }
 
 fn default_true() -> bool {
@@ -41,6 +43,7 @@ impl Default for NotificationPreferences {
             email_scan_completion: false,
             email_assignments: true,
             email_expiring_exceptions: true,
+            email_slow_performance: true,
         }
     }
 }
@@ -72,6 +75,7 @@ impl NotificationPreferences {
             "scan_failed" => self.email_scan_failures,
             "scan_completed" => self.email_scan_completion,
             "exception_expiring" => self.email_expiring_exceptions,
+            "slow_performance" => self.email_slow_performance,
             _ => true,
         }
     }

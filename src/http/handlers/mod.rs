@@ -18,4 +18,5 @@ pub mod supply_chain;
 pub mod team_invitations;
 pub mod team_members;
 pub mod teams;
+pub mod thresholds;
 pub mod webhooks;

@@ -22,6 +22,7 @@ pub mod supply_chain_scanner;
 mod team_invitation_dto;
 mod team_member_dto;
 mod team_permissions;
+pub mod threshold_service;
 mod user_team;
 
 pub use instance_settings::{encrypted_or_existing, get_setting, set_setting};

@@ -33,6 +33,7 @@ type Preferences = {
     email_scan_completion: boolean;
     email_assignments: boolean;
     email_expiring_exceptions: boolean;
+    email_slow_performance: boolean;
 };
 
 const severityClass: Record<string, string> = {
@@ -165,6 +166,10 @@ export default function NotificationsIndex({
                                 {
                                     key: 'email_expiring_exceptions' as const,
                                     label: 'Accepted risks expiring soon',
+                                },
+                                {
+                                    key: 'email_slow_performance' as const,
+                                    label: 'Slow performance thresholds breached',
                                 },
                                 {
                                     key: 'email_scan_completion' as const,

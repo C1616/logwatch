@@ -112,6 +112,7 @@ fn preferences_json(user: &User) -> Value {
         "email_scan_completion": preferences.email_scan_completion,
         "email_assignments": preferences.email_assignments,
         "email_expiring_exceptions": preferences.email_expiring_exceptions,
+        "email_slow_performance": preferences.email_slow_performance,
     })
 }
 
@@ -123,6 +124,7 @@ pub struct UpdatePreferences {
     email_scan_completion: bool,
     email_assignments: bool,
     email_expiring_exceptions: bool,
+    email_slow_performance: bool,
 }
 
 pub async fn update_preferences(Authenticated(mut user): Authenticated<User>, Valid(form): Valid<UpdatePreferences>) -> laravel::Result<Redirect> {
@@ -132,6 +134,7 @@ pub async fn update_preferences(Authenticated(mut user): Authenticated<User>, Va
         "email_scan_completion": form.email_scan_completion,
         "email_assignments": form.email_assignments,
         "email_expiring_exceptions": form.email_expiring_exceptions,
+        "email_slow_performance": form.email_slow_performance,
     });
 
     update!(user { notification_preferences: Some(value.to_string()) }).await?;

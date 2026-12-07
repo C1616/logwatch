@@ -3,12 +3,12 @@ use laravel::queue::{Queueable, job};
 use serde_json::Value;
 
 use crate::models::{Project, Record};
-use crate::support::{fingerprint_for, ip_for, issue_service, message_for, rollup_writer, trace_id_for, user_key_for};
+use crate::support::{fingerprint_for, ip_for, issue_service, message_for, rollup_writer, threshold_service, trace_id_for, user_key_for};
 
 /// Writes a batch of ingested records for a project, and folds each one into the rollup tables
-/// the dashboard reads. Exception records are also grouped into issues. Alert thresholds and
-/// security/WAF analysis each read from `records` once their own modules land, rather than
-/// happening inline here.
+/// the dashboard reads. Exception records are also grouped into issues, and every record's
+/// duration (if any) is checked against the project's performance thresholds. Security/WAF
+/// analysis reads from `records` once its own module lands, rather than happening inline here.
 #[derive(Queueable)]
 pub struct ProcessIngestedRecords {
     pub project: Project,
@@ -44,6 +44,8 @@ impl ProcessIngestedRecords {
 
                     issue_service::record_exception(self.project.id, record.id, hash, title, message).await?;
                 }
+
+                threshold_service::check(&self.project, record_type, payload).await?;
             }
 
             Ok(())
